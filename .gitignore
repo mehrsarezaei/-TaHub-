@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Virtual Environments
+**/.venv/
+**/venv/
+**/.venvTAHUB/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Django
+*.log
+db.sqlite3
+media/
+staticfiles/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Python Packaging
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/settings.json
+
+# Operating System
+.DS_Store
+Thumbs.db

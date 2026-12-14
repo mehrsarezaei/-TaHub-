@@ -1,0 +1,27 @@
+[project]
+name = "tahub-backend"
+version = "0.1.0"
+description = "Backend API for TAHub"
+requires-python = ">=3.13,<3.14"
+
+dependencies = [
+    "Django>=5.2,<5.3",
+    "djangorestframework>=3.16,<4",
+    "psycopg[binary]>=3.2,<4",
+    "django-environ>=0.12,<1",
+    "drf-spectacular>=0.28,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+    "pytest-django>=4.11,<5",
+    "ruff>=0.11,<1",
+]
+
+[tool.setuptools]
+packages = []
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
