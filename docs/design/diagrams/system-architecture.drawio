@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="TAHub | System architecture | Target view" id="page1">
+    <mxGraphModel page="1" pageWidth="1600" pageHeight="1000" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="TAHub | System architecture | Target view" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="35" y="18" width="1530" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="Browser&lt;br&gt;Student / Professor / Admin" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#e9f2fc;strokeColor=#42617d;strokeWidth=1.5;fontSize=15;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="55" y="145" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" value="Next.js frontend&lt;br&gt;React / TypeScript / shadcn/ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#e9f2fc;strokeColor=#42617d;strokeWidth=1.5;fontSize=15;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="395" y="145" width="320" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="django" value="" style="rounded=1;arcSize=8;html=1;fillColor=#f6f8fb;strokeColor=#a4b5c8;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="790" y="90" width="765" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="djangolabel" value="Django application — Modular Monolith" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="802" y="95" width="741" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="REST API / DRF&lt;br&gt;Session authentication / CSRF" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#e9f2fc;strokeColor=#42617d;strokeWidth=1.5;fontSize=15;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="1015" y="160" width="315" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="modules" value="Internal modules&lt;br&gt;accounts / academics / courses&lt;br&gt;announcements / future modules" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#e9f2fc;strokeColor=#42617d;strokeWidth=1.5;fontSize=15;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="965" y="375" width="415" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="PostgreSQL&lt;br&gt;Application data" style="shape=cylinder3;boundedLbl=1;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#e9f2fc;strokeColor=#42617d;strokeWidth=1.5;fontSize=15;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="1050" y="700" width="250" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" value="Private file storage&lt;br&gt;Future file phases" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#f2f4f7;strokeColor=#42617d;strokeWidth=1.5;fontSize=15;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="610" y="710" width="275" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="aip" value="" style="rounded=1;arcSize=8;html=1;fillColor=#f6f8fb;strokeColor=#a4b5c8;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="40" y="425" width="470" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="aiplabel" value="Existing AI service (unchanged)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="52" y="430" width="446" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" value="Python / FastAPI&lt;br&gt;RAG and study tools" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#f2f4f7;strokeColor=#42617d;strokeWidth=1.5;fontSize=15;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="110" y="510" width="330" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="aistore" value="Internal RAG storage (existing)&lt;br&gt;SQLite file + PDF cache&lt;br&gt;Not a separate deployed DB server" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#f2f4f7;strokeColor=#42617d;strokeWidth=1.5;fontSize=15;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="90" y="720" width="370" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="HTTPS" style="edgeStyle=none;rounded=0;html=1;strokeColor=#536d84;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;endArrow=block;" parent="1" source="browser" target="frontend" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="JSON / cookie" style="edgeStyle=none;rounded=0;html=1;strokeColor=#536d84;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;endArrow=block;" parent="1" source="frontend" target="api" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="Internal calls" style="edgeStyle=none;rounded=0;html=1;strokeColor=#536d84;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;endArrow=block;" parent="1" source="api" target="modules" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="ORM / SQL" style="edgeStyle=none;rounded=0;html=1;strokeColor=#536d84;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;endArrow=block;" parent="1" source="modules" target="db" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Future files" style="edgeStyle=none;rounded=0;html=1;strokeColor=#536d84;strokeWidth=1.5;exitX=0;exitY=0.72;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;endArrow=block;dashed=1;" parent="1" source="modules" target="storage" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="461" />
+              <mxPoint x="750" y="680" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="Internal HTTP (future)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#536d84;strokeWidth=1.5;exitX=0;exitY=0.22;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;endArrow=block;dashed=1;" parent="1" source="modules" target="ai" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="401" />
+              <mxPoint x="550" y="552" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="Local storage" style="edgeStyle=none;rounded=0;html=1;strokeColor=#536d84;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;endArrow=block;" parent="1" source="ai" target="aistore" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="Solid = application path   |   Dashed = future integration   |   AI storage design is not being changed in this revision." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontStyle=0;fontColor=#172b43;" parent="1" vertex="1">
+          <mxGeometry x="40" y="930" width="1510" height="45" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
