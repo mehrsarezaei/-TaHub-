@@ -47,3 +47,116 @@
 ‏به ⁦[CONTRIBUTING.md](CONTRIBUTING.md)⁩ مراجعه کنید.
 
 </div>
+## راه‌اندازی بک‌اند (Backend Setup)
+
+### پیش‌نیازها
+
+- Python 3.13
+- Docker Desktop
+- Docker Compose
+- Git
+
+### ۱. دریافت پروژه
+
+```bash
+git clone <repository-url>
+cd TAHub
+```
+
+### ۲. تنظیم متغیرهای محیطی
+
+فایل `.env.example` را کپی کرده و نام نسخه کپی‌شده را به `.env` تغییر دهید.
+
+مقادیر محرمانه و تنظیمات محلی را در فایل `.env` وارد کنید.
+
+فایل `.env` نباید در Git ثبت شود.
+
+### ۳. اجرای PostgreSQL
+
+برای اجرای دیتابیس:
+
+```bash
+docker compose up -d db
+```
+
+بررسی وضعیت:
+
+```bash
+docker compose ps
+```
+
+### ۴. اجرای بک‌اند به‌صورت محلی
+
+وارد پوشه backend شوید:
+
+```bash
+cd backend
+```
+
+فعال‌سازی محیط مجازی در Windows PowerShell:
+
+```powershell
+.\.venvTAHUB\Scripts\Activate.ps1
+```
+
+نصب وابستگی‌ها:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+بررسی پروژه:
+
+```bash
+python manage.py check
+```
+
+اجرای سرور:
+
+```bash
+python manage.py runserver
+```
+
+آدرس توسعه:
+
+`http://127.0.0.1:8000/`
+
+### ۵. اجرای کامل بک‌اند با Docker
+
+از ریشه پروژه اجرا کنید:
+
+```bash
+docker compose up -d --build
+```
+
+بررسی سرویس‌ها:
+
+```bash
+docker compose ps
+```
+
+مشاهده لاگ بک‌اند:
+
+```bash
+docker compose logs -f backend
+```
+
+بررسی تنظیمات Django:
+
+```bash
+docker compose exec backend python manage.py check
+```
+
+### ۶. توقف سرویس‌ها
+
+```bash
+docker compose down
+```
+
+این دستور کانتینرها را متوقف می‌کند، اما Volume دیتابیس را حفظ می‌کند.
+
+از دستور `docker compose down -v` با احتیاط استفاده کنید؛ زیرا Volume دیتابیس را نیز حذف می‌کند.
+
+### نکته توسعه
+
+در حال حاضر Dockerfile برای محیط توسعه تنظیم شده است و از Django Development Server استفاده می‌کند. برای محیط Production باید تنظیمات اجرای جداگانه تعریف شود.
