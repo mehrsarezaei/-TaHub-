@@ -36,7 +36,92 @@
 
 ## ‏وضعیت توسعه
 
-‏این مخزن، نسخه جدید است و کد پروژه قبلی صرفاً مرجع بررسی و استفاده مجدد از بخش‌های مناسب خواهد بود. این بسته فعلاً شامل مستندات است؛ دستورهای نصب، اجرا، تست، استقرار و لینک دمو پس از ایجاد کد و تأیید محیط اجرا اضافه می‌شوند. هیچ اطلاعات محرمانه‌ای را ⁦`commit`⁩ نکنید.
+‏این مخزن، نسخه جدید است و کد پروژه قبلی صرفاً مرجع بررسی و استفاده مجدد از بخش‌های مناسب خواهد بود. زیرساخت اولیه بک‌اند شامل Django، DRF، PostgreSQL و Docker Compose آماده شده و بررسی‌های اولیه طبق گزارش مسئول بک‌اند موفق بوده‌اند. پیاده‌سازی مدل‌های دامنه، احراز هویت، تست‌های قابلیت‌ها و استقرار هنوز تکمیل نشده‌اند. هیچ اطلاعات محرمانه‌ای را ⁦`commit`⁩ نکنید.
+
+## راه‌اندازی بک‌اند (Backend Setup)
+
+### پیش‌نیازها
+
+- Python 3.13 (برای اجرای محلی)
+- Git و Docker Desktop با Docker Compose
+- VS Code (پیشنهادی)
+
+### ۱. تنظیم محیط
+
+از ریشه مخزن، فایل `.env.example` را به `.env` کپی کنید. رمز واقعی دیتابیس و کلید محرمانه Django را فقط در `.env` قرار دهید. برای توسعه، `DEBUG=True` و `ALLOWED_HOSTS=localhost,127.0.0.1` مناسب است. فایل `.env` نباید وارد Git شود.
+
+اگر پورت 5432 روی میزبان اشغال است، فقط `POSTGRES_PORT` را در `.env` (مثلاً به 5435) تغییر دهید. پورت داخلی کانتینر 5432 باقی می‌ماند.
+
+### ۲. اجرای محلی در ویندوز (PowerShell)
+
+از ریشه مخزن (اگر `.env` از قبل وجود دارد، دستور اول را رد کنید):
+
+</div>
+
+```powershell
+Copy-Item .env.example .env
+cd backend
+py -3.13 -m venv .venvTAHUB
+.\.venvTAHUB\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venvTAHUB\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+<div dir="rtl">
+
+دستور کپی را فقط وقتی اجرا کنید که `.env` وجود ندارد. کلید تولیدشده را در `SECRET_KEY` فایل `.env` ریشه قرار دهید و رمز دیتابیس را تنظیم کنید. در VS Code مفسر `backend/.venvTAHUB/Scripts/python.exe` را انتخاب کنید.
+
+</div>
+
+```powershell
+cd ..
+docker compose up -d db
+docker compose ps
+cd backend
+.\.venvTAHUB\Scripts\python.exe -m pip check
+.\.venvTAHUB\Scripts\python.exe manage.py check
+.\.venvTAHUB\Scripts\python.exe manage.py shell -c "from django.db import connection; connection.ensure_connection(); print('Database connected successfully')"
+.\.venvTAHUB\Scripts\python.exe manage.py runserver
+```
+
+<div dir="rtl">
+
+آدرس توسعه: [http://127.0.0.1:8000/](http://127.0.0.1:8000/). برای توقف سرور محلی از `Ctrl+C` استفاده کنید.
+
+### ۳. اجرای کامل با Docker Compose
+
+ابتدا سرور محلی را متوقف کنید تا پورت 8000 آزاد باشد. از ریشه مخزن و پس از تنظیم `.env` اجرا کنید:
+
+</div>
+
+```powershell
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+docker compose exec backend python manage.py check
+docker compose exec backend python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print('Database connected successfully')"
+```
+
+<div dir="rtl">
+
+در Docker، بک‌اند با نام سرویس `db` و پورت داخلی 5432 به دیتابیس متصل می‌شود. برای مشاهده لاگ و توقف سرویس‌ها:
+
+</div>
+
+```powershell
+docker compose logs --tail=50 backend
+docker compose down
+```
+
+<div dir="rtl">
+
+دستور `down` داده‌های Volume را حفظ می‌کند؛ از `down -v` برای توقف معمول استفاده نکنید، زیرا Volume و داده‌های دیتابیس را حذف می‌کند.
+
+### ۴. وضعیت فعلی و محدودیت‌ها
+
+- تا تعریف Custom User Model و تنظیم `AUTH_USER_MODEL` در WT-007، دستور `migrate` را اجرا نکنید. هشدار migration اجرا نشده در این مرحله طبیعی است.
+- بررسی تنظیمات و اتصال دیتابیس، تست زیرساخت است و به معنای تکمیل تست‌های احراز هویت یا قابلیت‌های محصول نیست.
+- Dockerfile فعلی برای توسعه و با Django `runserver` است؛ پیکربندی Production و HTTPS بعداً انجام می‌شود.
+- قرارداد API احراز هویت باید پیش از پیاده‌سازی با مسئول فرانت‌اند نهایی شود.
 
 ## ‏تغییرات نسخه مستندات
 
@@ -47,116 +132,3 @@
 ‏به ⁦[CONTRIBUTING.md](CONTRIBUTING.md)⁩ مراجعه کنید.
 
 </div>
-## راه‌اندازی بک‌اند (Backend Setup)
-
-### پیش‌نیازها
-
-- Python 3.13
-- Docker Desktop
-- Docker Compose
-- Git
-
-### ۱. دریافت پروژه
-
-```bash
-git clone <repository-url>
-cd TAHub
-```
-
-### ۲. تنظیم متغیرهای محیطی
-
-فایل `.env.example` را کپی کرده و نام نسخه کپی‌شده را به `.env` تغییر دهید.
-
-مقادیر محرمانه و تنظیمات محلی را در فایل `.env` وارد کنید.
-
-فایل `.env` نباید در Git ثبت شود.
-
-### ۳. اجرای PostgreSQL
-
-برای اجرای دیتابیس:
-
-```bash
-docker compose up -d db
-```
-
-بررسی وضعیت:
-
-```bash
-docker compose ps
-```
-
-### ۴. اجرای بک‌اند به‌صورت محلی
-
-وارد پوشه backend شوید:
-
-```bash
-cd backend
-```
-
-فعال‌سازی محیط مجازی در Windows PowerShell:
-
-```powershell
-.\.venvTAHUB\Scripts\Activate.ps1
-```
-
-نصب وابستگی‌ها:
-
-```bash
-python -m pip install -e ".[dev]"
-```
-
-بررسی پروژه:
-
-```bash
-python manage.py check
-```
-
-اجرای سرور:
-
-```bash
-python manage.py runserver
-```
-
-آدرس توسعه:
-
-`http://127.0.0.1:8000/`
-
-### ۵. اجرای کامل بک‌اند با Docker
-
-از ریشه پروژه اجرا کنید:
-
-```bash
-docker compose up -d --build
-```
-
-بررسی سرویس‌ها:
-
-```bash
-docker compose ps
-```
-
-مشاهده لاگ بک‌اند:
-
-```bash
-docker compose logs -f backend
-```
-
-بررسی تنظیمات Django:
-
-```bash
-docker compose exec backend python manage.py check
-```
-
-### ۶. توقف سرویس‌ها
-
-```bash
-docker compose down
-```
-
-این دستور کانتینرها را متوقف می‌کند، اما Volume دیتابیس را حفظ می‌کند.
-
-از دستور `docker compose down -v` با احتیاط استفاده کنید؛ زیرا Volume دیتابیس را نیز حذف می‌کند.
-
-### نکته توسعه
-
-در حال حاضر Dockerfile برای محیط توسعه تنظیم شده است و از Django Development Server استفاده می‌کند. برای محیط Production باید تنظیمات اجرای جداگانه تعریف شود.
