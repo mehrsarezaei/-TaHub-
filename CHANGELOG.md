@@ -1,0 +1,66 @@
+# TAHub Documentation Changelog
+
+## v1.0 — 22 Azar 1405
+
+### Updated from the six original project documents
+- Reframed the documents as the new TAHub version; the old Spring project is a reference only.
+- Clarified TA as a course-scoped assignment on a student account, not a global account role or same-offering membership.
+- Separated account deactivation from membership state; normal reactivation restores access to active memberships.
+- Defined student-number digits and admission-year range as admin-configurable settings.
+- Clarified public offering metadata and the Join Code input field; the actual Join Code is not exposed to non-members.
+- Defined `enrollment_source` on Membership and automatic enrollment from pending class-list entries.
+- Defined resource copying as creating new records for selected resources while preserving the previous offering's resources.
+- Kept simple DB constraints/transactions and simple application logs; deferred advanced concurrency, full audit logs, Redis, Celery and automated backups.
+- Marked bilingual UI and account reactivation request as Should.
+- Adopted Django Session Authentication, Modular Monolith, Monorepo and local Feature Branch + `--no-ff` Merge Commit workflow.
+- Added dated Work Tasks for the second-presentation milestone and P0/P1 completion.
+
+### Draw.io design views
+- Added editable Use Case, Activity, System Architecture and ERD diagrams under `docs/design/diagrams/`.
+- Figma remains the clickable prototype source; a review checklist was added, but the actual Figma file has not yet been inspected.
+
+### Important assumptions
+- The five-day extension is treated as a move from 22 to 27 Azar 1405 for planning. Confirm the exact deadline from the instructor's announcement.
+- Work Task assignees use team roles because member names were not confirmed in this conversation.
+- API paths and payloads are proposed v0.1 contracts and should be reviewed by the frontend/backend pair before implementation.
+
+
+## v1.1 — 22 Azar 1405
+
+- Corrected README line breaks and added direct links to the four editable draw.io files.
+- Updated Use Case actor links to reflect public offering metadata and professor/admin access.
+- Made the unique `(course_id, term_id, professor_id)` constraint visible in the ERD diagram.
+- Expanded API Contract to cover offering cancellation/restore, Join Code lifecycle, repeat offering/resource copy, membership leave/remove/restore, pending class-list entries, and telegram-link retrieval.
+- Marked WT-001 through WT-003 as `Review` because the deliverables exist but still require team approval and visual review in diagrams.net.
+
+
+## v1.2 — Documentation update
+
+- Consolidated all ten ADRs into `docs/adr.md`.
+- Added PNG previews and GitHub Mermaid pages for all four draw.io diagrams.
+- Corrected optional MAJOR and source RESOURCE cardinality arrows in the ERD.
+- Updated README navigation and clarified implementation status.
+
+
+## v1.3 — Documentation update
+
+- Redrew all four editable draw.io diagrams and generated PNGs from the same geometry.
+- Split the ERD into four readable subject areas with crow's-foot relationship markers; repeated references are not new tables.
+- Reworked the UML Use Case into role views with actors, system boundaries and use-case ellipses; improved the activity decisions and error paths.
+- Clarified that the existing AI SQLite file is internal storage, not a separately deployed database server. No AI service/storage implementation changed.
+- Consolidated detailed dated P0/P1 work tasks and editable checkboxes into the existing planning file. Added proposed direct owners, effort estimates and completion evidence fields.
+- Added ADR-011 for REST-oriented HTTP/JSON API; improved Markdown RTL and technical-term formatting.
+- Actual progress, hosting choice, instructor's extended submission cutoff and diagram rendering in diagrams.net/GitHub still require team verification.
+
+## v1.4 — Documentation
+
+- Improved bidirectional Markdown formatting without changing code fences or link targets.
+- Added three PNG activity diagrams for P0/P1.
+- Added UML include/extend relationships and priority tags to all Use Case representations.
+- AI architecture and work-task scope unchanged.
+
+## v1.5 — Editorial and bidirectional formatting
+
+- Reviewed all Markdown documents and normalized Persian prose, mixed-direction technical terms, headings, tables and task metadata.
+- Preserved existing feature IDs, API paths, task dates and status, diagram files and AI design decisions.
+- Updated the Markdown writing guide. No application code or GitHub repository was changed.
