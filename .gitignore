@@ -30,3 +30,14 @@ htmlcov/
 # Operating System
 .DS_Store
 Thumbs.db
+
+# Python packaging
+*.egg-info/
+
+# Virtual Environment
+**/.venv/
+**/venv/
+backend/.venvTAHUB/
+
+# Local VS Code settings
+.vscode/settings.json
