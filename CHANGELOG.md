@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-005 — API transport foundation (2026-12-17)
+
+- Added public API base URL example and shared JSON client with structured errors, 204 handling and optional CSRF header.
+- Kept mock pages disconnected; OD-02 and real authentication remain pending.
+- Recorded successful local lint/build on d8d73fa; API transport changes are not yet tested.
+
 ## WT-005 — i18n foundation (2026-12-17)
 
 - Selected next-intl 4.17.4; added Persian and English dictionaries and Persian-first request configuration.

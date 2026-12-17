@@ -27,6 +27,12 @@ npm run lint
 npm run build
 ```
 
+## API transport (WT-005.04)
+
+In the frontend directory, copy `.env.example` to `.env.local` (Windows CMD: `copy .env.example .env.local`). Restart the dev server after editing it. The example uses the draft API base `http://127.0.0.1:8000/api/v1/`; confirm the actual backend address with the team. Never put secrets in NEXT_PUBLIC variables.
+
+`src/lib/api/client.ts` provides JSON requests, typed results (204 returns undefined), stable error codes, HTTP status, optional cancellation and an optional CSRF token header. It includes browser credentials and disables caching. It does not obtain CSRF tokens, forward server-side session cookies or implement authentication. Use only after OD-02 is settled for authenticated requests. No real endpoint is called by the mock pages.
+
 ## Current scope and known limitations
 
 - The transferred login and dashboard pages are placeholders with mock data.
@@ -41,8 +47,8 @@ npm run build
 
 - `WT-005.01`: Next.js + TypeScript scaffold exists.
 - `WT-005.02`: shadcn/ui and Tailwind configuration exist.
-- `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure is implemented; runtime language switching and post-change lint/build and visual QA remain pending.
-- `WT-005.04`: layout exists; API base URL configuration remains pending.
-- `WT-005.05`: lint/build passed locally after installing next-intl (commit 4a924ad); rerun after the translation implementation.
+- `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure is implemented; post-change lint/build passed locally on d8d73fa per frontend lead; runtime language switching and visual QA remain pending.
+- `WT-005.04`: layout and API base URL/client prepared; integration and client tests pending.
+- `WT-005.05`: lint/build passed locally on the translation implementation (d8d73fa); rerun after API transport changes.
 
 See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [Figma review checklist](../docs/prototype/prototype-review-checklist.md).
