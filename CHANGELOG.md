@@ -1,3 +1,12 @@
+# TAHub Documentation Changelog
+
+## WT-005 — i18n foundation (2026-12-17)
+
+- Selected next-intl 4.17.4; added Persian and English dictionaries and Persian-first request configuration.
+- Localized mock login, dashboard and navigation without changing routes or authentication behavior.
+- Preserved Cache Components; runtime language switching and post-change lint/build and visual QA are pending.
+- Updated both READMEs and OD-03.
+
 ## WT-005 — RTL frontend foundation (2026-12-17, feature branch)
 
 - Confirmed the Next.js/TypeScript scaffold and shadcn/ui configuration already exist in `frontend/`.
@@ -8,7 +17,6 @@
 - Outstanding: i18n selection/infrastructure, Persian typography review, API base URL configuration, authentication and RTL visual QA.
 - Changes committed on `feature/WT-005-rtl-foundation`, not merged to `main`; no new lint/build verification has been executed yet.
 
-# TAHub Documentation Changelog
 
 ## v1.0 — 22 Azar 1405
 

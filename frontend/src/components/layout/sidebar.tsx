@@ -1,11 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navItems } from "@/config/nav";
 import { cn } from "@/lib/utils";
 
 export default function Sidebar() {
+  const t = useTranslations("Navigation");
   const pathname = usePathname();
 
   return (
@@ -22,7 +24,7 @@ export default function Sidebar() {
             )}
           >
             <Icon className="h-4 w-4" />
-            {title}
+            {t(title)}
           </Link>
         ))}
       </nav>

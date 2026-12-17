@@ -1,0 +1,18 @@
+{
+  "Login": {
+    "title": "ورود",
+    "description": "به TAHub خوش آمدید",
+    "email": "ایمیل",
+    "password": "رمز عبور"
+  },
+  "Navigation": {
+    "dashboard": "داشبورد",
+    "logout": "خروج"
+  },
+  "Dashboard": {
+    "students": "تعداد دانشجویان",
+    "courses": "درس‌های فعال",
+    "assignments": "تکالیف در انتظار",
+    "attendance": "میانگین حضور"
+  }
+}

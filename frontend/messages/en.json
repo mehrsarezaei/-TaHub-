@@ -1,0 +1,18 @@
+{
+  "Login": {
+    "title": "Sign in",
+    "description": "Welcome back to TAHub",
+    "email": "Email",
+    "password": "Password"
+  },
+  "Navigation": {
+    "dashboard": "Dashboard",
+    "logout": "Log out"
+  },
+  "Dashboard": {
+    "students": "Total Students",
+    "courses": "Active Courses",
+    "assignments": "Assignments Due",
+    "attendance": "Avg. Attendance"
+  }
+}

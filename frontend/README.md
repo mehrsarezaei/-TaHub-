@@ -32,8 +32,8 @@ npm run build
 - The transferred login and dashboard pages are placeholders with mock data.
 - Login currently navigates to the dashboard without server authentication; it is **not** a working security flow.
 - The HTML document defaults to `lang="fa"` and `dir="rtl"`. shadcn's component generator is configured for RTL; the sidebar border uses a direction-aware logical utility.
-- Existing text and UI components still require a detailed Figma review and Persian localization.
-- The i18n library is **not yet selected** (see `docs/planning/open-decisions.md` in the repository root).
+- Existing UI components still require a detailed Figma review and Persian visual QA.
+- `next-intl` 4.17.4 is selected. Translation dictionaries live in `messages/fa.json` and `messages/en.json`; `src/i18n/request.ts` currently selects Persian with Asia/Tehran time zone. Login, dashboard and navigation use translation keys. English messages are prepared, but runtime language switching is not implemented. Existing URLs and Cache Components settings are preserved.
 - API integration, cookie/CSRF handling and role-based access are not implemented. Do not treat the mock dashboard as protected.
 - The existing Geist font does not establish a final Persian typography choice. Select a Persian-capable font as part of design-system alignment.
 
@@ -41,8 +41,8 @@ npm run build
 
 - `WT-005.01`: Next.js + TypeScript scaffold exists.
 - `WT-005.02`: shadcn/ui and Tailwind configuration exist.
-- `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure remains pending.
+- `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure is implemented; runtime language switching and post-change lint/build and visual QA remain pending.
 - `WT-005.04`: layout exists; API base URL configuration remains pending.
-- `WT-005.05`: previous lint/build success was reported on 2026-12-17; checks must be rerun on this branch before marking completion.
+- `WT-005.05`: lint/build passed locally after installing next-intl (commit 4a924ad); rerun after the translation implementation.
 
 See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [Figma review checklist](../docs/prototype/prototype-review-checklist.md).
