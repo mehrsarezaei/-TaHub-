@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-005 — verification preparation (2026-12-17)
+
+- Recorded successful local lint/build on a821f50, including .env.local detection and six static pages.
+- Added mocked API transport tests using Node test runner and existing TypeScript dependency; execution pending.
+- Updated WT-005 task evidence; final acceptance and merge remain pending.
+
 ## WT-005 — API transport foundation (2026-12-17)
 
 - Added public API base URL example and shared JSON client with structured errors, 204 handling and optional CSRF header.
