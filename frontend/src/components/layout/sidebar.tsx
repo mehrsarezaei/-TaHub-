@@ -9,7 +9,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-60 shrink-0 border-r bg-background md:block">
+    <aside className="hidden w-60 shrink-0 border-e bg-background md:block">
       <div className="flex h-14 items-center border-b px-4 font-semibold">TAHub</div>
       <nav className="space-y-1 p-2">
         {navItems.map(({ title, href, icon: Icon }) => (
