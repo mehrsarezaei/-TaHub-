@@ -2,7 +2,7 @@
 
 # ‏نمودار روابط موجودیت‌ها (فازهای صفر و یک) — ⁦TAHub⁩
 
-‏**نسخه مستند:** ⁦1.0⁩ · **وضعیت:** مبنای توافق تیم · **آخرین به‌روزرسانی:** ۲۲ آذر ۱۴۰۵
+‏**نسخه مستند:** ⁦1.1⁩ · **وضعیت:** مبنای توافق تیم · **آخرین به‌روزرسانی:** ۲۵ آذر ۱۴۰۵
 
 > ‏نمودار رسمی ⁦`ERD`⁩ برای تحویل درس در فایل قابل ویرایش ⁦[erd-p0-p1.drawio](../design/diagrams/erd-p0-p1.drawio)⁩ ساخته شده است. طبق دستور درس، نمودارها در ⁦`draw.io`⁩ نگهداری می‌شوند؛ این ⁦`Markdown`⁩ توضیحات، قیود و تصمیم‌های مدل داده را ثبت می‌کند.
 
@@ -34,6 +34,8 @@
 - ‏⁦`USER.preferred_language`⁩ با مقدار پیش‌فرض ⁦`fa`⁩ برای زیرساخت دوزبانه در نظر گرفته می‌شود؛ ترجمه کامل انگلیسی و ⁦`UI`⁩ تنظیم زبان ⁦`Should`⁩ است.
 - ‏⁦`STUDENT_NUMBER_SETTINGS.digits`⁩ پیش‌فرض ۱۱ و قابل تنظیم در بازه ۴ تا ۲۰ است؛ ⁦`min_year`⁩ و ⁦`max_year`⁩ نیز قابل تنظیم‌اند و پیش‌فرض ۳۹۷ و ۴۱۰ هستند.
 - ‏⁦`INVITE_CODE.for_name`⁩ اختیاری و صرفاً برای یادآوری ادمین است.
+- `INVITE_CODE.code_hash` هش یکتا و غیرقابل‌بازیابی است؛ `code_suffix` چهار کاراکتر پایانی جهت نمایش ماسک‌شده نگهداری می‌شود. فیلد کد خام وجود ندارد. الگوریتم هش کلیددار در پیاده‌سازی تعیین می‌شود.
+- `USER.username` برای استاد و ادمین ۳ تا ۵۰ کاراکتر، غیرتماماً عددی، از حروف انگلیسی، ارقام، نقطه و آندرلاین و دارای قید یکتایی case-insensitive است؛ برای دانشجو null است.
 - ‏⁦`INVITE_CODE.used_by`⁩ در صورت مقدار داشتن باید ⁦`Unique/One-to-One`⁩ باشد تا یک حساب با چند کد مصرف‌شده پیوند نخورد.
 - ‏⁦`MEMBERSHIP.status`⁩ فقط ⁦`active / dropped / removed`⁩ است. غیرفعال بودن حساب با ⁦`USER.is_active`⁩ کنترل می‌شود و وضعیت ⁦`Membership`⁩ را تغییر نمی‌دهد.
 - ‏⁦`MEMBERSHIP.enrollment_source`⁩ مقادیر ⁦`join_code / class_list / manual`⁩ را ثبت می‌کند. در نسخه ⁦`P0/P1`⁩ دو مسیر اول فعال‌اند؛ ⁦`manual`⁩ برای مسیر افزودن مستقیم رزرو است.
@@ -54,7 +56,7 @@
 
 ## ‏۴. قیود دیتابیس
 
-- ‏⁦`Unique`⁩: ⁦`USER.student_number`⁩، ⁦`USER.username`⁩، ⁦`MAJOR.name`⁩، ⁦`COURSE.code`⁩، ⁦`TERM.code`⁩، ⁦`INVITE_CODE.code`⁩، ⁦`COURSE_OFFERING.join_code`⁩ (برای مقادیر غیر ⁦`NULL`⁩).
+- ‏⁦`Unique`⁩: ⁦`USER.student_number`⁩، ⁦`USER.username`⁩ (بدون حساسیت به بزرگی حروف)، ⁦`MAJOR.name`⁩، ⁦`COURSE.code`⁩، ⁦`TERM.code`⁩، ⁦`INVITE_CODE.code_hash`⁩، ⁦`COURSE_OFFERING.join_code`⁩ (برای مقادیر غیر ⁦`NULL`⁩).
 - ‏⁦`Unique`⁩: ⁦`(course_id, term_id, professor_id)`⁩ در ⁦`COURSE_OFFERING`⁩.
 - ‏⁦`Unique`⁩: ⁦`(offering_id, user_id)`⁩ در ⁦`MEMBERSHIP`⁩.
 - ‏⁦`Unique`⁩: ⁦`(offering_id, student_number)`⁩ در ⁦`CLASS_LIST_ENTRY`⁩.

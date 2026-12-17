@@ -38,7 +38,7 @@
         <mxCell id="U_header" value="USER" style="rounded=0;html=1;align=left;spacingLeft=8;fontSize=14;fontStyle=1;fillColor=#d9e9fb;strokeColor=#42617d;strokeWidth=1.5;" parent="1" vertex="1">
           <mxGeometry x="455" y="315" width="285" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="U_fields" value="PK id&lt;br&gt;role: student/professor/admin&lt;br&gt;full_name&lt;br&gt;student_number UK?&lt;br&gt;released_student_number?&lt;br&gt;username UK?&lt;br&gt;major_id FK?&lt;br&gt;email UK? (nullable)&lt;br&gt;preferred_language = fa&lt;br&gt;is_active&lt;br&gt;password (Django hash)" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=13;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+        <mxCell id="U_fields" value="PK id&lt;br&gt;role: student/professor/admin&lt;br&gt;full_name&lt;br&gt;student_number UK?&lt;br&gt;released_student_number?&lt;br&gt;username UK? (case-insensitive)&lt;br&gt;major_id FK?&lt;br&gt;email UK? (nullable)&lt;br&gt;preferred_language = fa&lt;br&gt;is_active&lt;br&gt;password (Django hash)" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=13;strokeColor=none;fillColor=none;" parent="1" vertex="1">
           <mxGeometry x="455" y="345" width="285" height="235" as="geometry" />
         </mxCell>
         <mxCell id="M" value="" style="rounded=0;html=1;fillColor=#ffffff;strokeColor=#42617d;strokeWidth=1.5;" parent="1" vertex="1">
@@ -56,7 +56,7 @@
         <mxCell id="I_header" value="INVITE_CODE" style="rounded=0;html=1;align=left;spacingLeft=8;fontSize=14;fontStyle=1;fillColor=#d9e9fb;strokeColor=#42617d;strokeWidth=1.5;" parent="1" vertex="1">
           <mxGeometry x="65" y="540" width="300" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="I_fields" value="PK id&lt;br&gt;code UK&lt;br&gt;for_name? (admin note)&lt;br&gt;created_by FK → USER&lt;br&gt;used_by OneToOne? → USER&lt;br&gt;expires_at&lt;br&gt;used_at?&lt;br&gt;revoked_at?" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=13;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+        <mxCell id="I_fields" value="PK id&lt;br&gt;code_hash UK&lt;br&gt;code_suffix (last 4)&lt;br&gt;for_name? (admin note)&lt;br&gt;created_by FK → USER&lt;br&gt;used_by OneToOne? → USER&lt;br&gt;expires_at&lt;br&gt;used_at?&lt;br&gt;revoked_at?" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=13;strokeColor=none;fillColor=none;" parent="1" vertex="1">
           <mxGeometry x="65" y="570" width="300" height="175" as="geometry" />
         </mxCell>
         <mxCell id="P" value="" style="rounded=0;html=1;fillColor=#ffffff;strokeColor=#42617d;strokeWidth=1.5;" parent="1" vertex="1">

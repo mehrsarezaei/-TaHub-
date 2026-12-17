@@ -1,8 +1,7 @@
 import { dashboardStats, type DashboardStat } from "@/lib/mock/dashboard";
 
-// Mock for now. When the backend is ready, only this file changes:
-// const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/dashboard/stats`);
-// return res.json() as Promise<DashboardStat[]>;
+// Keep mock data until a real dashboard endpoint is agreed.
+// Use the shared API client for future contracted endpoints.
 export async function getDashboardStats(): Promise<DashboardStat[]> {
   return dashboardStats;
 }

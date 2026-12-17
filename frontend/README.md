@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TAHub Frontend
 
-## Getting Started
+This is the frontend of the TAHub monorepo. The backend and shared project requirements are documented in the [root README](../README.md).
 
-First, run the development server:
+## Stack
+
+- Next.js App Router, React, TypeScript
+- Tailwind CSS and shadcn/ui (Radix Nova)
+- Persian-first interface with an RTL root layout
+
+## Local development
+
+From the repository root:
 
 ```bash
+cd frontend
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 (login: `/login`; dashboard: `/dashboard`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Quality checks:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+npm run test:api
+```
 
-## Learn More
+## API transport (WT-005.04)
 
-To learn more about Next.js, take a look at the following resources:
+In the frontend directory, copy `.env.example` to `.env.local` (Windows CMD: `copy .env.example .env.local`). Restart the dev server after editing it. The example uses the draft API base `http://127.0.0.1:8000/api/v1/`; confirm the actual backend address with the team. Never put secrets in NEXT_PUBLIC variables.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`src/lib/api/client.ts` provides JSON requests, typed results (204 returns undefined), stable error codes, HTTP status, optional cancellation and an optional CSRF token header. It includes browser credentials and disables caching. It does not obtain CSRF tokens, forward server-side session cookies or implement authentication. Use only after OD-02 is settled for authenticated requests. No real endpoint is called by the mock pages.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The API test script uses Node's built-in test runner and the existing TypeScript dependency, with mocked fetch; it does not contact Django.
 
-## Deploy on Vercel
+## Current scope and known limitations
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- The transferred login and dashboard pages are placeholders with mock data.
+- Login currently navigates to the dashboard without server authentication; it is **not** a working security flow.
+- The HTML document defaults to `lang="fa"` and `dir="rtl"`. shadcn's component generator is configured for RTL; the sidebar border uses a direction-aware logical utility.
+- Existing UI components still require a detailed Figma review and Persian visual QA.
+- `next-intl` 4.17.4 is selected. Translation dictionaries live in `messages/fa.json` and `messages/en.json`; `src/i18n/request.ts` currently selects Persian with Asia/Tehran time zone. Login, dashboard and navigation use translation keys. English messages are prepared, but runtime language switching is not implemented. Existing URLs and Cache Components settings are preserved.
+- API integration, cookie/CSRF handling and role-based access are not implemented. Do not treat the mock dashboard as protected.
+- The existing Geist font does not establish a final Persian typography choice. Select a Persian-capable font as part of design-system alignment.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## WT-005 implementation notes
+
+- `WT-005.01`: Next.js + TypeScript scaffold exists.
+- `WT-005.02`: shadcn/ui and Tailwind configuration exist.
+- `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure is implemented; post-change lint/build passed locally on d8d73fa per frontend lead; runtime language switching and visual QA remain pending.
+- `WT-005.04`: layout and API base URL/client prepared; lint/build passed on a821f50; mocked transport tests passed on ff7cc80; real integration pending.
+- `WT-005.05`: local lint/build passed on a821f50 (2026-12-17), including TypeScript and six static pages; final local lint/build and all eight mocked API scenarios passed on ff7cc80 (9/9 including parent test); working tree clean and .env.local ignored. Merge pending.
+
+See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [Figma review checklist](../docs/prototype/prototype-review-checklist.md).

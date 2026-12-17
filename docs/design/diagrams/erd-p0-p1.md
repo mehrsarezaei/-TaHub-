@@ -16,7 +16,7 @@ erDiagram
         string full_name
         string student_number UK "UK?"
         string released_student_number "?"
-        string username UK "UK?"
+        string username UK "case-insensitive; nullable"
         int major_id FK "FK?"
         string email UK "UK? (nullable)"
         string preferred_language "= fa"
@@ -35,7 +35,8 @@ erDiagram
     }
     INVITE_CODE {
         int id PK
-        string code UK "UK"
+        string code_hash UK "non-recoverable"
+        string code_suffix "last 4 chars"
         string for_name "? (admin note)"
         int created_by FK "FK → USER"
         int used_by FK,UK "OneToOne? → USER"

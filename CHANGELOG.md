@@ -1,5 +1,49 @@
 # TAHub Documentation Changelog
 
+## P0/P1 docs reconciliation (2026-12-17)
+
+- Reconciled the approved authentication contract v0.3.1 with the RTL/i18n/API-client work on WT-005.
+- Preserved the frontend branch's next-intl 4.17.4 decision and recorded the FE-reported lint/build and 9/9 mocked transport tests (not independently rerun).
+- Updated requirements, access/ERD notes, diagram source and PNG, Figma corrections, work tasks, OpenAPI preview and frontend cookie/CSRF integration guidance.
+- Offline structural checks: 7 operations, 37 request/response examples, and internal references passed. Formal OpenAPI conformance/Swagger and real end-to-end API tests remain pending.
+- Keep Figma changes, production same-origin proxy, runtime language selection and visual QA as separate implementation work.
+
+## WT-005 — final local verification (2026-12-17)
+
+- Frontend lead reported 9/9 Node tests passing (eight mocked API scenarios plus parent), lint/build success and six static pages on ff7cc80.
+- Working tree clean, branch synchronized and .env.local ignored.
+- Foundation ready for merge; real API integration and visual QA remain separate.
+
+## WT-005 — verification preparation (2026-12-17)
+
+- Recorded successful local lint/build on a821f50, including .env.local detection and six static pages.
+- Added mocked API transport tests using Node test runner and existing TypeScript dependency; execution pending.
+- Updated WT-005 task evidence; final acceptance and merge remain pending.
+
+## WT-005 — API transport foundation (2026-12-17)
+
+- Added public API base URL example and shared JSON client with structured errors, 204 handling and optional CSRF header.
+- Kept mock pages disconnected; OD-02 and real authentication remain pending.
+- Recorded successful local lint/build on d8d73fa; API transport changes are not yet tested.
+
+## WT-005 — i18n foundation (2026-12-17)
+
+- Selected next-intl 4.17.4; added Persian and English dictionaries and Persian-first request configuration.
+- Localized mock login, dashboard and navigation without changing routes or authentication behavior.
+- Preserved Cache Components; runtime language switching and post-change lint/build and visual QA are pending.
+- Updated both READMEs and OD-03.
+
+## WT-005 — RTL frontend foundation (2026-12-17, feature branch)
+
+- Confirmed the Next.js/TypeScript scaffold and shadcn/ui configuration already exist in `frontend/`.
+- Set root document language to Persian (`fa`) and direction to RTL.
+- Enabled shadcn RTL generation and changed the sidebar divider to a logical directional border.
+- Replaced generated application metadata with TAHub metadata.
+- Updated both the frontend and root README to show progress and outstanding work.
+- Outstanding: i18n selection/infrastructure, Persian typography review, API base URL configuration, authentication and RTL visual QA.
+- Changes committed on `feature/WT-005-rtl-foundation`, not merged to `main`; no new lint/build verification has been executed yet.
+
+
 ## v1.0 — 22 Azar 1405
 
 ### Updated from the six original project documents
