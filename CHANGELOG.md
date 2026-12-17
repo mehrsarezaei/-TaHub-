@@ -1,3 +1,13 @@
+## WT-005 — RTL frontend foundation (2026-12-17, feature branch)
+
+- Confirmed the Next.js/TypeScript scaffold and shadcn/ui configuration already exist in `frontend/`.
+- Set root document language to Persian (`fa`) and direction to RTL.
+- Enabled shadcn RTL generation and changed the sidebar divider to a logical directional border.
+- Replaced generated application metadata with TAHub metadata.
+- Updated both the frontend and root README to show progress and outstanding work.
+- Outstanding: i18n selection/infrastructure, Persian typography review, API base URL configuration, authentication and RTL visual QA.
+- Changes committed on `feature/WT-005-rtl-foundation`, not merged to `main`; no new lint/build verification has been executed yet.
+
 # TAHub Documentation Changelog
 
 ## v1.0 — 22 Azar 1405
