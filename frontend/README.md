@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TAHub Frontend
 
-## Getting Started
+This is the frontend of the TAHub monorepo. The backend and shared project requirements are documented in the [root README](../README.md).
 
-First, run the development server:
+## Stack
+
+- Next.js App Router, React, TypeScript
+- Tailwind CSS and shadcn/ui (Radix Nova)
+- Persian-first interface with an RTL root layout
+
+## Local development
+
+From the repository root:
 
 ```bash
+cd frontend
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 (login: `/login`; dashboard: `/dashboard`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Quality checks:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+```
 
-## Learn More
+## Current scope and known limitations
 
-To learn more about Next.js, take a look at the following resources:
+- The transferred login and dashboard pages are placeholders with mock data.
+- Login currently navigates to the dashboard without server authentication; it is **not** a working security flow.
+- The HTML document defaults to `lang="fa"` and `dir="rtl"`. shadcn's component generator is configured for RTL; the sidebar border uses a direction-aware logical utility.
+- Existing text and UI components still require a detailed Figma review and Persian localization.
+- The i18n library is **not yet selected** (see `docs/planning/open-decisions.md` in the repository root).
+- API integration, cookie/CSRF handling and role-based access are not implemented. Do not treat the mock dashboard as protected.
+- The existing Geist font does not establish a final Persian typography choice. Select a Persian-capable font as part of design-system alignment.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## WT-005 implementation notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `WT-005.01`: Next.js + TypeScript scaffold exists.
+- `WT-005.02`: shadcn/ui and Tailwind configuration exist.
+- `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure remains pending.
+- `WT-005.04`: layout exists; API base URL configuration remains pending.
+- `WT-005.05`: previous lint/build success was reported on 2026-12-17; checks must be rerun on this branch before marking completion.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [Figma review checklist](../docs/prototype/prototype-review-checklist.md).
