@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-005 — final local verification (2026-12-17)
+
+- Frontend lead reported 9/9 Node tests passing (eight mocked API scenarios plus parent), lint/build success and six static pages on ff7cc80.
+- Working tree clean, branch synchronized and .env.local ignored.
+- Foundation ready for merge; real API integration and visual QA remain separate.
+
 ## WT-005 — verification preparation (2026-12-17)
 
 - Recorded successful local lint/build on a821f50, including .env.local detection and six static pages.

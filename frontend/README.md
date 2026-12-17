@@ -51,7 +51,7 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 - `WT-005.01`: Next.js + TypeScript scaffold exists.
 - `WT-005.02`: shadcn/ui and Tailwind configuration exist.
 - `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure is implemented; post-change lint/build passed locally on d8d73fa per frontend lead; runtime language switching and visual QA remain pending.
-- `WT-005.04`: layout and API base URL/client prepared; lint/build passed on a821f50; mocked transport tests added, execution and real integration pending.
-- `WT-005.05`: local lint/build passed on a821f50 (2026-12-17), including TypeScript and six static pages; final review and mocked API test execution pending.
+- `WT-005.04`: layout and API base URL/client prepared; lint/build passed on a821f50; mocked transport tests passed on ff7cc80; real integration pending.
+- `WT-005.05`: local lint/build passed on a821f50 (2026-12-17), including TypeScript and six static pages; final local lint/build and all eight mocked API scenarios passed on ff7cc80 (9/9 including parent test); working tree clean and .env.local ignored. Merge pending.
 
 See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [Figma review checklist](../docs/prototype/prototype-review-checklist.md).
