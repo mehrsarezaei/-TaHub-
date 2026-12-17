@@ -1,0 +1,694 @@
+openapi: 3.0.3
+info:
+  title: TAHub Authentication API — contract preview
+  version: 0.3.1
+  description: Agreed authentication scope only. Not yet implemented. CSRF and session cookies are browser managed. Other
+    P0/P1 operations remain in Markdown. Invitation codes are stored only as a non-recoverable hash; raw code is exposed
+    once to the admin upon creation. Invite management endpoints are outside this preview.
+servers:
+- url: /api/v1
+paths:
+  /auth/students/:
+    post:
+      operationId: registerStudent
+      summary: Register student and start session
+      tags:
+      - Authentication
+      security: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+              example:
+                id: 1
+                full_name: علی احمدی
+                role: student
+                student_number: '40312345678'
+                username: null
+                major:
+                  id: 1
+                  name: مهندسی کامپیوتر
+                preferred_language: fa
+          headers:
+            Set-Cookie:
+              description: Session cookie set or expired; CSRF cookie may also rotate. Browser manages cookies.
+              schema:
+                type: string
+        '400':
+          description: REQUIRED_FIELD, INVALID_FULL_NAME, INVALID_PASSWORD, PASSWORD_MISMATCH, INVALID_INPUT, INVALID_STUDENT_NUMBER,
+            INVALID_MAJOR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                REQUIRED_FIELD:
+                  value:
+                    code: REQUIRED_FIELD
+                    message: درخواست معتبر نیست.
+                    field: full_name
+                INVALID_FULL_NAME:
+                  value:
+                    code: INVALID_FULL_NAME
+                    message: درخواست معتبر نیست.
+                    field: full_name
+                INVALID_PASSWORD:
+                  value:
+                    code: INVALID_PASSWORD
+                    message: درخواست معتبر نیست.
+                    field: password
+                PASSWORD_MISMATCH:
+                  value:
+                    code: PASSWORD_MISMATCH
+                    message: درخواست معتبر نیست.
+                    field: password_confirm
+                INVALID_INPUT:
+                  value:
+                    code: INVALID_INPUT
+                    message: درخواست معتبر نیست.
+                    field: null
+                INVALID_STUDENT_NUMBER:
+                  value:
+                    code: INVALID_STUDENT_NUMBER
+                    message: درخواست معتبر نیست.
+                    field: student_number
+                INVALID_MAJOR:
+                  value:
+                    code: INVALID_MAJOR
+                    message: درخواست معتبر نیست.
+                    field: major_id
+        '403':
+          description: CSRF_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                CSRF_FAILED:
+                  value:
+                    code: CSRF_FAILED
+                    message: درخواست معتبر نیست.
+                    field: null
+        '409':
+          description: STUDENT_NUMBER_ALREADY_EXISTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                STUDENT_NUMBER_ALREADY_EXISTS:
+                  value:
+                    code: STUDENT_NUMBER_ALREADY_EXISTS
+                    message: درخواست معتبر نیست.
+                    field: student_number
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        description: Token from GET /auth/csrf/; send browser CSRF cookie too. Refresh after login or registration.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentRegistration'
+            example:
+              full_name: علی احمدی
+              student_number: '40312345678'
+              major_id: 1
+              password: ExamplePassword123
+              password_confirm: ExamplePassword123
+      description: Requires CSRF cookie and X-CSRFToken even for anonymous requests. Fetch a fresh token after successful
+        login or registration.
+  /auth/professors/:
+    post:
+      operationId: registerProfessor
+      summary: Register professor and start session
+      tags:
+      - Authentication
+      security: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+              example:
+                id: 2
+                full_name: رضا محمدی
+                role: professor
+                student_number: null
+                username: reza.mohammadi
+                major: null
+                preferred_language: fa
+          headers:
+            Set-Cookie:
+              description: Session cookie set or expired; CSRF cookie may also rotate. Browser manages cookies.
+              schema:
+                type: string
+        '400':
+          description: REQUIRED_FIELD, INVALID_FULL_NAME, INVALID_PASSWORD, PASSWORD_MISMATCH, INVALID_INPUT, INVALID_INVITE_CODE,
+            INVALID_USERNAME
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                REQUIRED_FIELD:
+                  value:
+                    code: REQUIRED_FIELD
+                    message: درخواست معتبر نیست.
+                    field: full_name
+                INVALID_FULL_NAME:
+                  value:
+                    code: INVALID_FULL_NAME
+                    message: درخواست معتبر نیست.
+                    field: full_name
+                INVALID_PASSWORD:
+                  value:
+                    code: INVALID_PASSWORD
+                    message: درخواست معتبر نیست.
+                    field: password
+                PASSWORD_MISMATCH:
+                  value:
+                    code: PASSWORD_MISMATCH
+                    message: درخواست معتبر نیست.
+                    field: password_confirm
+                INVALID_INPUT:
+                  value:
+                    code: INVALID_INPUT
+                    message: درخواست معتبر نیست.
+                    field: null
+                INVALID_INVITE_CODE:
+                  value:
+                    code: INVALID_INVITE_CODE
+                    message: کد دعوت معتبر نیست.
+                    field: invite_code
+                INVALID_USERNAME:
+                  value:
+                    code: INVALID_USERNAME
+                    message: درخواست معتبر نیست.
+                    field: username
+        '403':
+          description: CSRF_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                CSRF_FAILED:
+                  value:
+                    code: CSRF_FAILED
+                    message: درخواست معتبر نیست.
+                    field: null
+        '409':
+          description: USERNAME_ALREADY_EXISTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                USERNAME_ALREADY_EXISTS:
+                  value:
+                    code: USERNAME_ALREADY_EXISTS
+                    message: درخواست معتبر نیست.
+                    field: username
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        description: Token from GET /auth/csrf/; send browser CSRF cookie too. Refresh after login or registration.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfessorRegistration'
+            example:
+              invite_code: AB12CD34EF
+              full_name: رضا محمدی
+              username: reza.mohammadi
+              password: ExamplePassword123
+              password_confirm: ExamplePassword123
+      description: Requires CSRF cookie and X-CSRFToken even for anonymous requests. Fetch a fresh token after successful
+        login or registration.
+  /auth/login/:
+    post:
+      operationId: login
+      summary: Log in
+      tags:
+      - Authentication
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+              example:
+                id: 1
+                full_name: علی احمدی
+                role: student
+                student_number: '40312345678'
+                username: null
+                major:
+                  id: 1
+                  name: مهندسی کامپیوتر
+                preferred_language: fa
+          headers:
+            Set-Cookie:
+              description: Session cookie set or expired; CSRF cookie may also rotate. Browser manages cookies.
+              schema:
+                type: string
+        '400':
+          description: REQUIRED_FIELD, INVALID_INPUT, INVALID_CREDENTIALS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                REQUIRED_FIELD:
+                  value:
+                    code: REQUIRED_FIELD
+                    message: درخواست معتبر نیست.
+                    field: full_name
+                INVALID_INPUT:
+                  value:
+                    code: INVALID_INPUT
+                    message: درخواست معتبر نیست.
+                    field: null
+                INVALID_CREDENTIALS:
+                  value:
+                    code: INVALID_CREDENTIALS
+                    message: شناسه یا رمز عبور اشتباه است.
+                    field: null
+        '403':
+          description: ACCOUNT_INACTIVE, CSRF_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                ACCOUNT_INACTIVE:
+                  value:
+                    code: ACCOUNT_INACTIVE
+                    message: درخواست معتبر نیست.
+                    field: null
+                CSRF_FAILED:
+                  value:
+                    code: CSRF_FAILED
+                    message: درخواست معتبر نیست.
+                    field: null
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        description: Token from GET /auth/csrf/; send browser CSRF cookie too. Refresh after login or registration.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            example:
+              identifier: '40312345678'
+              password: ExamplePassword123
+      description: Requires CSRF cookie and X-CSRFToken even for anonymous requests. Fetch a fresh token after successful
+        login or registration.
+  /auth/logout/:
+    post:
+      operationId: logout
+      summary: End session
+      tags:
+      - Authentication
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: No content
+          headers:
+            Set-Cookie:
+              description: Session cookie set or expired; CSRF cookie may also rotate. Browser manages cookies.
+              schema:
+                type: string
+        '401':
+          description: NOT_AUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                NOT_AUTHENTICATED:
+                  value:
+                    code: NOT_AUTHENTICATED
+                    message: درخواست معتبر نیست.
+                    field: null
+        '403':
+          description: CSRF_FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                CSRF_FAILED:
+                  value:
+                    code: CSRF_FAILED
+                    message: درخواست معتبر نیست.
+                    field: null
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        description: Token from GET /auth/csrf/; send browser CSRF cookie too. Refresh after login or registration.
+        schema:
+          type: string
+  /auth/me/:
+    get:
+      operationId: me
+      summary: Current user
+      tags:
+      - Authentication
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+              example:
+                id: 1
+                full_name: علی احمدی
+                role: student
+                student_number: '40312345678'
+                username: null
+                major:
+                  id: 1
+                  name: مهندسی کامپیوتر
+                preferred_language: fa
+        '401':
+          description: NOT_AUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                NOT_AUTHENTICATED:
+                  value:
+                    code: NOT_AUTHENTICATED
+                    message: درخواست معتبر نیست.
+                    field: null
+  /auth/csrf/:
+    get:
+      operationId: csrf
+      summary: Get CSRF token and cookie
+      tags:
+      - Authentication
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Csrf'
+              example:
+                csrf_token: example-token
+          headers:
+            Set-Cookie:
+              description: CSRF cookie
+              schema:
+                type: string
+  /majors/:
+    get:
+      operationId: listMajors
+      summary: Search and list majors
+      tags:
+      - Academics
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MajorPage'
+              example:
+                count: 1
+                next: null
+                previous: null
+                results:
+                - id: 1
+                  name: مهندسی کامپیوتر
+        '400':
+          description: INVALID_INPUT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INVALID_INPUT:
+                  value:
+                    code: INVALID_INPUT
+                    message: درخواست معتبر نیست.
+                    field: null
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                NOT_FOUND:
+                  value:
+                    code: NOT_FOUND
+                    message: درخواست معتبر نیست.
+                    field: null
+      parameters:
+      - name: query
+        in: query
+        schema:
+          type: string
+        description: Search all matching majors before pagination.
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        description: 20 results per page.
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sessionid
+      description: Django session cookie managed by browser; do not enter manually.
+  schemas:
+    Major:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+    StudentRegistration:
+      type: object
+      required:
+      - full_name
+      - student_number
+      - major_id
+      - password
+      - password_confirm
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        student_number:
+          type: string
+          minLength: 4
+          maxLength: 20
+          pattern: ^[0-9]+$
+          description: Length and first three digits validated against database settings.
+        major_id:
+          type: integer
+          minimum: 1
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+          format: password
+          writeOnly: true
+        password_confirm:
+          type: string
+          minLength: 8
+          maxLength: 64
+          format: password
+          writeOnly: true
+    ProfessorRegistration:
+      type: object
+      required:
+      - invite_code
+      - full_name
+      - username
+      - password
+      - password_confirm
+      properties:
+        invite_code:
+          type: string
+          minLength: 10
+          maxLength: 10
+          writeOnly: true
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: ^(?![0-9]+$)[A-Za-z0-9_.]+$
+          description: Case-insensitive uniqueness.
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+          format: password
+          writeOnly: true
+        password_confirm:
+          type: string
+          minLength: 8
+          maxLength: 64
+          format: password
+          writeOnly: true
+    Login:
+      type: object
+      required:
+      - identifier
+      - password
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          format: password
+          writeOnly: true
+    UserSummary:
+      type: object
+      required:
+      - id
+      - full_name
+      - role
+      - student_number
+      - username
+      - major
+      - preferred_language
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        role:
+          type: string
+          enum:
+          - student
+          - professor
+          - admin
+        student_number:
+          type: string
+          minLength: 4
+          maxLength: 20
+          pattern: ^[0-9]+$
+          description: Length and first three digits validated against database settings.
+          nullable: true
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: ^(?![0-9]+$)[A-Za-z0-9_.]+$
+          description: Case-insensitive uniqueness.
+          nullable: true
+        major:
+          type: object
+          nullable: true
+          required:
+          - id
+          - name
+          properties:
+            id:
+              type: integer
+              minimum: 1
+            name:
+              type: string
+              minLength: 1
+              maxLength: 100
+        preferred_language:
+          type: string
+          enum:
+          - fa
+          - en
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      - field
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        field:
+          type: string
+          nullable: true
+    Csrf:
+      type: object
+      required:
+      - csrf_token
+      properties:
+        csrf_token:
+          type: string
+    MajorPage:
+      type: object
+      required:
+      - count
+      - next
+      - previous
+      - results
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Major'

@@ -20,6 +20,9 @@
 
 ## ‏قرارداد رابط و تصمیم‌ها
 - [API Contract P0/P1](api/api-contract-p0-p1.md)
+- [OpenAPI — Authentication preview](api/openapi.yaml)
+- [راهنمای اتصال فرانت‌اند به API](api/frontend-integration.md)
+- [گزارش بازبینی یکپارچه مستندات](planning/documentation-sync-2026-12-17.md)
 - ‏[همه تصمیم‌های معماری](adr.md)
 
 ## ‏برنامه‌ریزی و کیفیت
@@ -27,6 +30,7 @@
 - ‏[تصمیم‌های باز](planning/open-decisions.md)
 - [Test Plan P0/P1](testing/test-plan-p0-p1.md)
 - [Prototype Checklist](prototype/prototype-review-checklist.md)
+- [Figma P0/P1 — اصلاحات موردنیاز](prototype/figma-review-p0-p1.md)
 - [Hosting Plan](deployment/hosting-plan.md)
 
 </div>

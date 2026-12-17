@@ -1,5 +1,13 @@
 # TAHub Documentation Changelog
 
+## P0/P1 docs reconciliation (2026-12-17)
+
+- Reconciled the approved authentication contract v0.3.1 with the RTL/i18n/API-client work on WT-005.
+- Preserved the frontend branch's next-intl 4.17.4 decision and recorded the FE-reported lint/build and 9/9 mocked transport tests (not independently rerun).
+- Updated requirements, access/ERD notes, diagram source and PNG, Figma corrections, work tasks, OpenAPI preview and frontend cookie/CSRF integration guidance.
+- Offline structural checks: 7 operations, 37 request/response examples, and internal references passed. Formal OpenAPI conformance/Swagger and real end-to-end API tests remain pending.
+- Keep Figma changes, production same-origin proxy, runtime language selection and visual QA as separate implementation work.
+
 ## WT-005 — final local verification (2026-12-17)
 
 - Frontend lead reported 9/9 Node tests passing (eight mocked API scenarios plus parent), lint/build success and six static pages on ff7cc80.
