@@ -1,6 +1,11 @@
 # TAHub Documentation Changelog
 
-## WT-008 — authentication UI foundation (2026-12-18)
+## WT-008 — authentication UI visual refresh (2026-12-18)
+
+- Refined the existing login screen without adding a new route or page: navy feature panel, floating notification/task preview cards, orange accents, white login card and dotted neutral form surface.
+- Added staged entrance, ambient background and floating-card motion with `prefers-reduced-motion` support.
+- Preserved Yekan typography, existing form fields, password visibility behavior and the non-authenticating integration-pending notice.
+- Updated frontend README. Figma visual sync and local lint/build/browser QA remain pending.
 
 - Configured the supplied Yekan regular WOFF webfont as the global UI font; the font binary must be placed at `frontend/public/fonts/yekan-regular.woff`.
 
