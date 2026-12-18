@@ -1,41 +1,129 @@
 "use client";
 
+import { useState } from "react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const t = useTranslations("Login");
-  const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<"identifier" | "password", string>>>({});
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    // TODO: replace with real login call when the backend is ready
-    router.push("/dashboard");
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNotice("");
+    const form = new FormData(event.currentTarget);
+    const next: typeof errors = {};
+    const identifier = String(form.get("identifier") || "").trim();
+    const password = String(form.get("password") || "");
+    if (!identifier) next.identifier = t("identifierRequired");
+    if (!password) next.password = t("passwordRequired");
+    setErrors(next);
+    const first = Object.keys(next)[0];
+    if (first) {
+      const field = event.currentTarget.elements.namedItem(first);
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
+    setNotice(t("backendPending"));
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">{t("email")}</Label>
-            <Input id="email" type="email" dir="ltr" placeholder="you@example.com" required />
+    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white ring-1 ring-[#24384D]/5 p-4 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
+      <div className="mb-7 flex size-12 items-center justify-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
+        <LockKeyhole aria-hidden="true" className="size-5" />
+      </div>
+
+      <div className="space-y-3">
+        <p className="text-xs font-bold tracking-wide text-[#356AE6]">{t("eyebrow")}</p>
+        <h2 className="text-3xl font-bold tracking-tight text-[#24384D]">{t("title")}</h2>
+        <span className="block h-1 w-12 rounded-full bg-[#F08B3E]" />
+        <p className="text-sm leading-7 text-[#69798A]">{t("description")}</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
+        <div className="space-y-2">
+          <Label htmlFor="identifier" className="text-sm font-semibold text-[#24384D]">{t("identifier")}</Label>
+          <div className="relative">
+            <UserRound aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Input
+              id="identifier"
+              name="identifier"
+              aria-invalid={Boolean(errors.identifier)}
+              aria-describedby={errors.identifier ? "identifier-error" : undefined}
+              aria-required="true"
+              type="text"
+              dir="auto"
+              autoComplete="username"
+              placeholder={t("identifierPlaceholder")}
+              required
+              className="aria-invalid:!border-red-500 auth-bidi-input h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
+            />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">{t("password")}</Label>
-            <Input id="password" type="password" required />
+          {errors.identifier && (
+            <p id="identifier-error" role="alert" className="text-xs leading-6 text-red-700">{errors.identifier}</p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="password" className="text-sm font-semibold text-[#24384D]">{t("password")}</Label>
+          <div className="relative">
+            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Input
+              id="password"
+              name="password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "password-error" : undefined}
+              aria-required="true"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              className="aria-invalid:!border-red-500 h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
+            />
+            <button
+              type="button"
+              aria-controls="password"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+              className="auth-password-toggle absolute end-1.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#596B7D] transition hover:bg-[#EEF3F8] hover:text-[#356AE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#356AE6]"
+            >
+              {showPassword ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+            </button>
           </div>
-          <Button type="submit" className="w-full">{t("title")}</Button>
-        </form>
-      </CardContent>
-    </Card>
+          {errors.password && (
+            <p id="password-error" role="alert" className="text-xs leading-6 text-red-700">{errors.password}</p>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          className="group h-13 w-full rounded-xl bg-[#24384D] text-sm font-bold text-white shadow-lg shadow-[#24384D]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68] hover:shadow-xl"
+        >
+          <span>{t("submit")}</span>
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+        </Button>
+
+        {notice && (
+          <p role="status" aria-live="polite" className="rounded-xl border border-[#D8E7F5] bg-[#F1F6FC] px-4 py-3 text-sm leading-6 text-[#355A7A]">
+            {notice}
+          </p>
+        )}
+      </form>
+
+      <div className="mt-7 space-y-3 border-t border-[#E8EDF2] pt-6 text-center">
+        <p className="text-sm text-[#596B7D]">{t("noAccount")}</p>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-bold text-[#356AE6]">
+          <Link href="/register/student" className="transition hover:text-[#24384D] hover:underline underline-offset-4">{t("studentRegister")}</Link>
+          <span className="text-[#CBD5DF]" aria-hidden="true">|</span>
+          <Link href="/register/professor" className="transition hover:text-[#24384D] hover:underline underline-offset-4">{t("professorRegister")}</Link>
+        </div>
+      </div>
+    </div>
   );
 }

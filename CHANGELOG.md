@@ -1,5 +1,70 @@
 # TAHub Documentation Changelog
 
+## WT-009 — browser QA follow-up (2026-12-18)
+
+- Frontend lead confirmed English/LTR rendering and reduced-motion browser checks. No permanent locale change or application code change was made.
+- Font permission and weight review deferred; Figma excluded from current work. Real authentication integration remains pending; no merge performed.
+
+## WT-009 — final local UI verification (2026-12-18)
+
+- Frontend lead supplied successful lint/build/TypeScript logs, 8/8 static generation and 9/9 mocked API transport tests with zero failures on 4754b77.
+- Branch clean and synchronized; development server ready and student registration returned HTTP 200.
+- UI subtasks .01 and .02 remain complete; real API integration, font permission, English/LTR and reduced-motion browser QA, and Figma review remain open. No merge performed.
+
+## WT-009 — UI progress and documentation reconciliation (2026-12-18)
+
+- Recorded completed login/registration UI subtasks .01 and .02 and frontend-lead confirmation of validation, placeholder and responsive/keyboard checks.
+- Reconciled README and work tasks; WT-005 is merged, WT-009 remains In Progress. Real API/session integration and acceptance remain pending.
+- Latest full lint/build/test:api evidence, reduced-motion and English browser QA, font redistribution permission and Figma review remain open.
+
+## WT-009 — accessibility and responsive refinements (2026-12-18)
+
+- Improved keyboard focus, password toggle targets, hint contrast, small-screen spacing and reduced-motion behavior across auth pages.
+- Corrected shared feature badge translation rendering. Preliminary validation was manually confirmed by the frontend lead.
+- Yekan redistribution permission and browser QA remain pending; no additional font assets added.
+
+## WT-009 — preliminary field validation (2026-12-18)
+
+- Added localized field-specific errors, accessible error associations and first-invalid-field focus to login and both registration forms.
+- Normalize Persian and Arabic student-number digits to ASCII without changing passwords or backend validation policy.
+- No real API requests; local lint/build/browser checks pending.
+
+- WT-009: corrected mixed-direction professor placeholders with explicit RTL embedding and nested LTR examples; browser recheck pending.
+
+## WT-009 — bidirectional credential placeholders (2026-12-18)
+
+- Corrected placeholder direction and alignment for login identifier, student number, professor invitation code and username without changing credential value direction.
+- Isolated Latin examples in Persian translations and removed uppercase/expanded tracking from invitation placeholder text. Browser verification pending.
+
+## WT-009 — direction-aware authentication styling (2026-12-18)
+
+- Replaced physical auth icon, preview card and ambient orb offsets with logical inline positioning; mirrored submit arrows and hover motion by direction.
+- Retained LTR numeric/English registration fields and automatic login identifier direction; used symmetric padding where field direction can differ from layout direction.
+- Preserved the palette and decorative gradient direction. Translation-stage checks were reported successful by the frontend lead; fresh checks and RTL/LTR browser QA remain pending.
+
+## WT-009 — authentication translations (2026-12-18)
+
+- Added Persian and English messages for both registration pages and the shared authentication layout; preserved the existing visual design and preliminary validation.
+- Registration UI and page transitions were previously built successfully locally on the branch ending at 529788e. New translation changes require fresh lint/build/browser checks.
+- Real authentication, direction-aware styling and field-level validation remain pending.
+
+## WT-009 — authentication UI visual refresh (2026-12-18)
+
+- Refined the existing login screen without adding a new route or page: navy feature panel, floating notification/task preview cards, orange accents, white login card and dotted neutral form surface.
+- Added staged entrance, ambient background and floating-card motion with `prefers-reduced-motion` support.
+- Preserved the original Persian tagline and restyled it with a bold dimensional orange text-shadow treatment inspired by the supplied reference.
+- Preserved Yekan typography, existing form fields, password visibility behavior and the non-authenticating integration-pending notice.
+- Updated frontend README. Figma visual sync and local lint/build/browser QA remain pending.
+
+- Configured the supplied Yekan regular WOFF webfont as the global UI font; the font binary must be placed at `frontend/public/fonts/yekan-regular.woff`.
+
+- Replaced the centered placeholder login card with a responsive split authentication layout.
+- Added Persian-first student number/username and password fields, password visibility control, registration entry points and an explicit backend-integration notice.
+- Applied the warm neutral and blue `#356AE6` visual direction to the shared theme tokens.
+- Updated Persian and English login dictionaries and the frontend README.
+- At this historical login-only step, registration pages were not yet implemented; no real authentication, session, CSRF or route protection was implemented; lint/build and browser QA are pending.
+
+
 ## P0/P1 docs reconciliation (2026-12-17)
 
 - Reconciled the approved authentication contract v0.3.1 with the RTL/i18n/API-client work on WT-005.
