@@ -1,9 +1,18 @@
 {
   "Login": {
-    "title": "ورود",
-    "description": "به TAHub خوش آمدید",
-    "email": "ایمیل",
-    "password": "رمز عبور"
+    "title": "خوش آمدید",
+    "eyebrow": "ورود به حساب کاربری",
+    "description": "برای ادامه، با شماره دانشجویی یا نام کاربری خود وارد شوید.",
+    "identifier": "شماره دانشجویی یا نام کاربری",
+    "identifierPlaceholder": "شناسه کاربری خود را وارد کنید",
+    "password": "رمز عبور",
+    "showPassword": "نمایش رمز عبور",
+    "hidePassword": "مخفی کردن رمز عبور",
+    "submit": "ورود به TAHub",
+    "noAccount": "هنوز حساب کاربری ندارید؟",
+    "studentRegister": "ثبت‌نام دانشجو",
+    "professorRegister": "ثبت‌نام استاد",
+    "backendPending": "رابط ورود آماده است؛ اتصال امن به سرویس احراز هویت در مرحله بعد انجام می‌شود."
   },
   "Navigation": {
     "dashboard": "داشبورد",
