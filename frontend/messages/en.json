@@ -1,9 +1,18 @@
 {
   "Login": {
-    "title": "Sign in",
-    "description": "Welcome back to TAHub",
-    "email": "Email",
-    "password": "Password"
+    "title": "Welcome back",
+    "eyebrow": "SIGN IN TO YOUR ACCOUNT",
+    "description": "Continue with your student number or username.",
+    "identifier": "Student number or username",
+    "identifierPlaceholder": "Enter your account identifier",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in to TAHub",
+    "noAccount": "Don't have an account yet?",
+    "studentRegister": "Student registration",
+    "professorRegister": "Professor registration",
+    "backendPending": "The login interface is ready. Secure authentication service integration is the next step."
   },
   "Navigation": {
     "dashboard": "Dashboard",
