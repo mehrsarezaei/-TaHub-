@@ -46,6 +46,13 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 - API integration, cookie/CSRF handling and role-based access are not implemented. Do not treat the mock dashboard as protected.
 - The existing Geist font does not establish a final Persian typography choice. Select a Persian-capable font as part of design-system alignment.
 
+## Authentication UI (WT-008 preparation)
+
+- The login screen has a responsive split layout, Persian-first copy, student-number/username identifier, password visibility toggle and a blue `#356AE6` accent on a warm neutral background.
+- Login submission is intentionally non-authenticating until the backend session/CSRF flow is implemented; the page displays an explicit integration-pending notice and never redirects to the mock dashboard.
+- Student and professor registration links are visual entry points for the next UI step; their destination pages and real registration flows are not implemented yet.
+- The auth layout and login page use the existing `next-intl` dictionaries. English copy is prepared, but runtime locale switching remains out of scope.
+
 ## WT-005 implementation notes
 
 - `WT-005.01`: Next.js + TypeScript scaffold exists.
