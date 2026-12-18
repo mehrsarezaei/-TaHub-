@@ -4,6 +4,7 @@
 
 - Refined the existing login screen without adding a new route or page: navy feature panel, floating notification/task preview cards, orange accents, white login card and dotted neutral form surface.
 - Added staged entrance, ambient background and floating-card motion with `prefers-reduced-motion` support.
+- Preserved the original Persian tagline and restyled it with a bold dimensional orange text-shadow treatment inspired by the supplied reference.
 - Preserved Yekan typography, existing form fields, password visibility behavior and the non-authenticating integration-pending notice.
 - Updated frontend README. Figma visual sync and local lint/build/browser QA remain pending.
 
