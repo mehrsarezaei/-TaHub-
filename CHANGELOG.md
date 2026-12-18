@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-009 — final local UI verification (2026-12-18)
+
+- Frontend lead supplied successful lint/build/TypeScript logs, 8/8 static generation and 9/9 mocked API transport tests with zero failures on 4754b77.
+- Branch clean and synchronized; development server ready and student registration returned HTTP 200.
+- UI subtasks .01 and .02 remain complete; real API integration, font permission, English/LTR and reduced-motion browser QA, and Figma review remain open. No merge performed.
+
 ## WT-009 — UI progress and documentation reconciliation (2026-12-18)
 
 - Recorded completed login/registration UI subtasks .01 and .02 and frontend-lead confirmation of validation, placeholder and responsive/keyboard checks.
