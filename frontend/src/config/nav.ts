@@ -1,7 +1,7 @@
-import { LayoutDashboard, type LucideIcon } from "lucide-react";
+import { BookOpen, LayoutDashboard, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
-  title: "dashboard";
+  title: "dashboard" | "courses";
   href: string;
   icon: LucideIcon;
 };
@@ -9,4 +9,5 @@ export type NavItem = {
 // Add new pages here as you build them
 export const navItems: NavItem[] = [
   { title: "dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { title: "courses", href: "/courses", icon: BookOpen },
 ];

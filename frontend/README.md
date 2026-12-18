@@ -77,3 +77,13 @@ See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [
 - Frontend lead confirmed English/LTR rendering (temporary locale and dictionary switch) and reduced-motion browser checks on 2026-12-18. These are user-reported checks, not an independent browser audit. Font redistribution permission and weight review are deferred; Figma review is outside the current UI work. Resolve font permission before public redistribution.
 - WT-009.03–.06 and actual login integration remain pending backend readiness. Use the existing API client and approved contract for majors/search/pagination, CSRF/session renewal, registration auto-login, current user, logout, protected routes, role access, localized error codes, loading/duplicate-submit/network handling and same-origin proxy. Map camelCase form fields to contract snake_case when sending requests. No new mock API is needed.
 - WT-009 remains In Progress; UI completion is not authentication acceptance.
+
+
+## WT-011.05 early UI preview
+
+- Dashboard links to both demo flows, not a role selector or authenticated dashboard.
+- `/courses` shows sample offerings and local search. `/courses/[id]` renders only public metadata; join form is shown only when enrollment is open. Try `/courses/demo-1` (open) and `/courses/demo-2` (closed).
+- `/courses/new` selects a reference course and displays a read-only sample current term, consistent with the planned `POST /offerings/` payload.
+- Form submissions perform local checks only. They neither call APIs nor create data or validate/generate join codes. No secret codes are embedded in fixtures.
+- Both translation dictionaries are supplied; Persian remains the default. Runtime language switching remains pending.
+- Backend integration, authorization, real data/search, and WT-011 acceptance tests remain pending. Do not mark WT-011.05 complete until the real endpoints are wired and verified. Verify lint, build, API transport tests and mobile/RTL rendering locally.
