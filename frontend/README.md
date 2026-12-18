@@ -74,3 +74,5 @@ WT-009 translation refactor: frontend lead reported local checks and browser rev
 - Auth credential placeholders follow the interface direction independently of LTR/auto input values; mixed Persian/Latin examples use explicit RTL embedding around LTR examples. Browser verification pending.
 
 - WT-009 preliminary validation: localized field-specific errors, invalid-field borders and focus on the first invalid field. Student registration normalizes Persian/Arabic digits to ASCII; the 4–20 digit check is preliminary only. Backend uniqueness, invitation validity and actual registration remain pending. Local checks pending.
+
+- Auth accessibility refinement: explicit keyboard focus, larger password toggle targets, improved hint contrast, narrow-screen spacing and reduced-motion handling. Browser QA pending. Yekan Regular is the only bundled face; heavier weights are synthesized by the browser. Redistribution license is not verified: obtain the original source/license before merge or replace with an approved font. No additional font files added.

@@ -282,3 +282,31 @@ html[dir="ltr"] .auth-bidi-input::placeholder {
   text-align: left;
   unicode-bidi: isolate;
 }
+
+/* Auth-only keyboard focus, touch targets and motion preferences. */
+.auth-screen :is(input, select, button, a):focus-visible {
+  outline: 2px solid #356AE6;
+  outline-offset: 2px;
+}
+.auth-screen .auth-password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 0.5rem;
+}
+.auth-screen input::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-screen *, .auth-screen *::before, .auth-screen *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .auth-screen button:hover, .auth-screen a:hover {
+    translate: none !important;
+  }
+  .auth-screen button:hover svg { translate: none !important; }
+}

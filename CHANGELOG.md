@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-009 — accessibility and responsive refinements (2026-12-18)
+
+- Improved keyboard focus, password toggle targets, hint contrast, small-screen spacing and reduced-motion behavior across auth pages.
+- Corrected shared feature badge translation rendering. Preliminary validation was manually confirmed by the frontend lead.
+- Yekan redistribution permission and browser QA remain pending; no additional font assets added.
+
 ## WT-009 — preliminary field validation (2026-12-18)
 
 - Added localized field-specific errors, accessible error associations and first-invalid-field focus to login and both registration forms.

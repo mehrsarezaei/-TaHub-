@@ -56,11 +56,11 @@ export default function StudentRegisterPage() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white p-6 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
+    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white p-4 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
 
       <div className="mb-6 flex size-12 items-center justify-center rounded-2xl bg-[#24384D] text-white shadow-lg">
-        <GraduationCap className="size-6" />
+        <GraduationCap aria-hidden="true" className="size-6" />
       </div>
 
       <div className="space-y-3">
@@ -83,7 +83,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="fullName">{shared("fullName")}</Label>
           <div className="relative">
-            <UserRound className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <UserRound aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="fullName"
               name="fullName"
@@ -105,7 +105,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="studentNumber">{t("studentNumber")}</Label>
           <div className="relative">
-            <Hash className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Hash aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="studentNumber"
               name="studentNumber"
@@ -129,7 +129,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="majorId">{t("major")}</Label>
           <div className="relative">
-            <BookOpen className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <BookOpen aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <select
               id="majorId"
               name="majorId"
@@ -149,7 +149,7 @@ export default function StudentRegisterPage() {
           {errors.majorId && (
             <p id="majorId-error" role="alert" className="text-xs leading-6 text-red-700">{errors.majorId}</p>
           )}
-          <p id="majorId-hint" className="text-xs text-[#91A0AE]">
+          <p id="majorId-hint" className="text-xs text-[#596B7D]">
             {t("majorHint")}
           </p>
         </div>
@@ -157,7 +157,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="password">{shared("password")}</Label>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="password"
               name="password"
@@ -173,9 +173,10 @@ export default function StudentRegisterPage() {
             />
             <button
               type="button"
+              aria-controls="password"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? shared("hidePassword") : shared("showPassword")}
-              className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
+              className="auth-password-toggle absolute end-1.5 top-1/2 -translate-y-1/2 text-[#596B7D] hover:text-[#356AE6]"
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -188,7 +189,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="confirmPassword">{shared("confirmPassword")}</Label>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="confirmPassword"
               name="confirmPassword"
@@ -204,9 +205,10 @@ export default function StudentRegisterPage() {
             />
             <button
               type="button"
+              aria-controls="confirmPassword"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               aria-label={showConfirmPassword ? shared("hidePassword") : shared("showPassword")}
-              className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
+              className="auth-password-toggle absolute end-1.5 top-1/2 -translate-y-1/2 text-[#596B7D] hover:text-[#356AE6]"
             >
               {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -227,12 +229,12 @@ export default function StudentRegisterPage() {
           className="group h-13 w-full rounded-xl bg-[#24384D] font-bold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68]"
         >
           {t("submit")}
-          <ArrowRight className="size-4 transition-transform rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
         </Button>
       </form>
 
       <div className="mt-7 border-t border-[#E8EDF2] pt-6 text-center">
-        <p className="text-sm text-[#7B8794]">
+        <p className="text-sm text-[#596B7D]">
           {shared("hasAccount")}
         </p>
         <Link

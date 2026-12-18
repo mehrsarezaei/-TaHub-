@@ -34,10 +34,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white ring-1 ring-[#24384D]/5 p-6 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
+    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white ring-1 ring-[#24384D]/5 p-4 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
       <div className="mb-7 flex size-12 items-center justify-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
-        <LockKeyhole className="size-5" />
+        <LockKeyhole aria-hidden="true" className="size-5" />
       </div>
 
       <div className="space-y-3">
@@ -51,7 +51,7 @@ export default function LoginPage() {
         <div className="space-y-2">
           <Label htmlFor="identifier" className="text-sm font-semibold text-[#24384D]">{t("identifier")}</Label>
           <div className="relative">
-            <UserRound className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <UserRound aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="identifier"
               name="identifier"
@@ -74,7 +74,7 @@ export default function LoginPage() {
         <div className="space-y-2">
           <Label htmlFor="password" className="text-sm font-semibold text-[#24384D]">{t("password")}</Label>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="password"
               name="password"
@@ -88,11 +88,12 @@ export default function LoginPage() {
             />
             <button
               type="button"
+              aria-controls="password"
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-              className="absolute end-3.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7D8B99] transition hover:bg-[#EEF3F8] hover:text-[#356AE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#356AE6]"
+              className="auth-password-toggle absolute end-1.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#596B7D] transition hover:bg-[#EEF3F8] hover:text-[#356AE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#356AE6]"
             >
-              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              {showPassword ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
             </button>
           </div>
           {errors.password && (
@@ -105,7 +106,7 @@ export default function LoginPage() {
           className="group h-13 w-full rounded-xl bg-[#24384D] text-sm font-bold text-white shadow-lg shadow-[#24384D]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68] hover:shadow-xl"
         >
           <span>{t("submit")}</span>
-          <ArrowRight className="size-4 transition-transform duration-300 rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
         </Button>
 
         {notice && (
@@ -116,7 +117,7 @@ export default function LoginPage() {
       </form>
 
       <div className="mt-7 space-y-3 border-t border-[#E8EDF2] pt-6 text-center">
-        <p className="text-sm text-[#7B8794]">{t("noAccount")}</p>
+        <p className="text-sm text-[#596B7D]">{t("noAccount")}</p>
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-bold text-[#356AE6]">
           <Link href="/register/student" className="transition hover:text-[#24384D] hover:underline underline-offset-4">{t("studentRegister")}</Link>
           <span className="text-[#CBD5DF]" aria-hidden="true">|</span>

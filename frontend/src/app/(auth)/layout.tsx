@@ -10,7 +10,7 @@ const featureItems = [
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("AuthLayout");
   return (
-    <main className="min-h-screen bg-[#F5F7FA] text-[#18283A] lg:grid lg:grid-cols-2">
+    <main className="auth-screen min-h-screen bg-[#F5F7FA] text-[#18283A] lg:grid lg:grid-cols-2">
       <section className="relative order-2 hidden min-h-screen overflow-hidden bg-[#24384D] px-10 py-10 text-white lg:order-1 lg:flex lg:flex-col lg:justify-between xl:px-16">
         <div className="auth-orb auth-orb-one" aria-hidden="true" />
         <div className="auth-orb auth-orb-two" aria-hidden="true" />
@@ -39,9 +39,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
           <div className="flex flex-wrap gap-2 auth-enter auth-delay-2">
             {featureItems.map(({ icon: Icon, label }) => (
-              <div key={t(label)} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-[#E7EDF4] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[#F08B3E]/60 hover:bg-white/15">
+              <div key={label} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-[#E7EDF4] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[#F08B3E]/60 hover:bg-white/15">
                 <Icon className="size-4 text-[#F5A15F]" />
-                {label}
+                {t(label)}
               </div>
             ))}
           </div>
@@ -52,9 +52,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                 <span className="flex size-10 items-center justify-center rounded-xl bg-[#EEF3F8] text-[#355A7A]"><Bell className="size-5" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold">{t("notification")}</p>
-                  <p className="mt-1 text-xs text-[#718096]">{t("grade")}</p>
+                  <p className="mt-1 text-xs text-[#596B7D]">{t("grade")}</p>
                 </div>
-                <span className="flex size-6 items-center justify-center rounded-full bg-[#F08B3E] text-xs font-bold text-white">{t("count")}</span>
+                <span className="flex size-6 items-center justify-center rounded-full bg-[#F08B3E] text-xs font-bold text-[#24384D]">{t("count")}</span>
               </div>
             </div>
 
@@ -63,7 +63,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                 <span className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E7] text-[#D9772B]"><ClipboardCheck className="size-5" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold">{t("assignment")}</p>
-                  <p className="mt-1 text-xs text-[#718096]">{t("deadline")}</p>
+                  <p className="mt-1 text-xs text-[#596B7D]">{t("deadline")}</p>
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E8EDF2]"><div className="h-full w-2/3 rounded-full bg-[#F08B3E]" /></div>
                 </div>
               </div>
@@ -82,8 +82,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <p className="relative z-10 text-xs text-[#AAB8C7]">{t("footer")}</p>
       </section>
 
-      <section className="auth-pattern order-1 flex min-h-screen items-center justify-center bg-[#F7F9FC] px-5 py-10 lg:order-2 lg:px-10">
-        <div className="w-full max-w-md auth-form-enter">{children}</div>
+      <section className="auth-pattern order-1 flex min-h-screen items-center justify-center bg-[#F7F9FC] px-3 py-6 sm:px-5 sm:py-10 lg:order-2 lg:px-10">
+        <div className="w-full min-w-0 max-w-md auth-form-enter">{children}</div>
       </section>
     </main>
   );
