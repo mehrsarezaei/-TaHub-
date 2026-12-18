@@ -1,5 +1,10 @@
 # TAHub Documentation Changelog
 
+## WT-009 — browser QA follow-up (2026-12-18)
+
+- Frontend lead confirmed English/LTR rendering and reduced-motion browser checks. No permanent locale change or application code change was made.
+- Font permission and weight review deferred; Figma excluded from current work. Real authentication integration remains pending; no merge performed.
+
 ## WT-009 — final local UI verification (2026-12-18)
 
 - Frontend lead supplied successful lint/build/TypeScript logs, 8/8 static generation and 9/9 mocked API transport tests with zero failures on 4754b77.
