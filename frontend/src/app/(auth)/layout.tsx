@@ -25,10 +25,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative z-10 max-w-xl space-y-8">
           <div className="space-y-5 auth-enter auth-delay-1">
             <p className="text-xs font-bold tracking-[0.18em] text-[#F5A15F]">TAHUB · YOUR UNIVERSITY, CONNECTED</p>
-            <h1 className="text-4xl font-bold leading-[1.4] tracking-tight xl:text-5xl">
+            <h1 className="text-4xl font-extrabold leading-[1.35] tracking-tight xl:text-5xl">
               دانشگاهت،
               <br />
-              <span className="text-[#F08B3E]">یک‌جا و همیشه همراهت.</span>
+              <span className="inline-block text-5xl font-black text-[#FF9A4D] drop-shadow-[0_3px_18px_rgba(240,139,62,0.22)] xl:text-[3.5rem]">از کلاس تا آینده، همراه تو.</span>
             </h1>
             <p className="max-w-md text-base leading-8 text-[#D3DDE7]">
               درس‌ها، تکالیف و ارتباط با استادها را در یک فضای ساده و منظم مدیریت کن.
