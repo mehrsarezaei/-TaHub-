@@ -19,19 +19,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="rounded-[2rem] border border-[#2858C8] bg-[#356AE6] p-6 text-white shadow-2xl shadow-[#234BAA]/20 sm:p-9">
       <div className="space-y-3">
-        <div className="mb-7 flex size-12 items-center justify-center rounded-2xl bg-[#356AE6]/10 text-[#356AE6] lg:hidden">
+        <div className="mb-7 flex size-12 items-center justify-center rounded-2xl bg-white/15 text-white lg:hidden">
           <UserRound className="size-6" />
         </div>
-        <p className="text-sm font-semibold text-[#356AE6]">{t("eyebrow")}</p>
-        <h2 className="text-3xl font-bold tracking-tight text-[#202124]">{t("title")}</h2>
-        <p className="text-sm leading-7 text-[#737780]">{t("description")}</p>
+        <p className="text-sm font-semibold text-blue-100">{t("eyebrow")}</p>
+        <h2 className="text-3xl font-bold tracking-tight text-white">{t("title")}</h2>
+        <p className="text-sm leading-7 text-blue-100">{t("description")}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         <div className="space-y-2">
-          <Label htmlFor="identifier" className="text-sm text-[#30343B]">{t("identifier")}</Label>
+          <Label htmlFor="identifier" className="text-sm text-white">{t("identifier")}</Label>
           <div className="relative">
             <UserRound className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#9297A1]" />
             <Input
@@ -42,15 +42,13 @@ export default function LoginPage() {
               autoComplete="username"
               placeholder={t("identifierPlaceholder")}
               required
-              className="h-12 rounded-xl border-[#E5E7EB] bg-white pr-10 text-sm placeholder:text-[#A3A7AF] focus-visible:border-[#356AE6] focus-visible:ring-[#356AE6]/20"
+              className="h-12 rounded-xl border-white bg-white pr-10 text-sm text-[#202124] placeholder:text-[#A3A7AF] focus-visible:border-white focus-visible:ring-white/40"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="text-sm text-[#30343B]">{t("password")}</Label>
-          </div>
+          <Label htmlFor="password" className="text-sm text-white">{t("password")}</Label>
           <div className="relative">
             <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#9297A1]" />
             <Input
@@ -59,7 +57,7 @@ export default function LoginPage() {
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               required
-              className="h-12 rounded-xl border-[#E5E7EB] bg-white px-10 text-sm focus-visible:border-[#356AE6] focus-visible:ring-[#356AE6]/20"
+              className="h-12 rounded-xl border-white bg-white px-10 text-sm text-[#202124] focus-visible:border-white focus-visible:ring-white/40"
             />
             <button
               type="button"
@@ -74,24 +72,24 @@ export default function LoginPage() {
 
         <Button
           type="submit"
-          className="h-12 w-full rounded-xl bg-[#356AE6] text-sm font-semibold text-white shadow-sm shadow-[#356AE6]/20 transition hover:bg-[#2858C8]"
+          className="h-12 w-full rounded-xl bg-white text-sm font-bold text-[#2858C8] shadow-sm transition hover:bg-blue-50"
         >
           {t("submit")}
         </Button>
 
         {notice && (
-          <p role="status" aria-live="polite" className="rounded-xl border border-[#D9E5FF] bg-[#F2F6FF] px-4 py-3 text-sm leading-6 text-[#2858C8]">
+          <p role="status" aria-live="polite" className="rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm leading-6 text-white">
             {notice}
           </p>
         )}
       </form>
 
-      <div className="space-y-3 border-t border-[#ECEEF1] pt-6 text-center">
-        <p className="text-sm text-[#737780]">{t("noAccount")}</p>
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-semibold text-[#356AE6]">
-          <Link href="/register/student" className="transition hover:text-[#234BAA]">{t("studentRegister")}</Link>
-          <span className="text-[#D1D5DB]" aria-hidden="true">|</span>
-          <Link href="/register/professor" className="transition hover:text-[#234BAA]">{t("professorRegister")}</Link>
+      <div className="mt-7 space-y-3 border-t border-white/25 pt-6 text-center">
+        <p className="text-sm text-blue-100">{t("noAccount")}</p>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-semibold text-white">
+          <Link href="/register/student" className="underline decoration-white/50 underline-offset-4 transition hover:decoration-white">{t("studentRegister")}</Link>
+          <span className="text-white/50" aria-hidden="true">|</span>
+          <Link href="/register/professor" className="underline decoration-white/50 underline-offset-4 transition hover:decoration-white">{t("professorRegister")}</Link>
         </div>
       </div>
     </div>
