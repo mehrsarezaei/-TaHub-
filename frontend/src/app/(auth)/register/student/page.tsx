@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   Eye,
@@ -18,6 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function StudentRegisterPage() {
+  const t = useTranslations("StudentRegistration");
+  const shared = useTranslations("Registration");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
@@ -37,32 +39,32 @@ export default function StudentRegisterPage() {
     const confirmPassword = String(form.get("confirmPassword") || "");
 
     if (!fullName || !studentNumber || !majorId || !password || !confirmPassword) {
-      setError("لطفاً تمام فیلدها را تکمیل کنید.");
+      setError(shared("required"));
       return;
     }
 
     if (fullName.length > 100) {
-      setError("نام و نام خانوادگی نباید بیشتر از ۱۰۰ کاراکتر باشد.");
+      setError(shared("nameLength"));
       return;
     }
 
     if (!/^[0-9]{4,20}$/.test(studentNumber)) {
-      setError("شماره دانشجویی باید بین ۴ تا ۲۰ رقم باشد.");
+      setError(t("studentNumberError"));
       return;
     }
 
     if (password.length < 8 || password.length > 64) {
-      setError("رمز عبور باید بین ۸ تا ۶۴ کاراکتر باشد.");
+      setError(shared("passwordLength"));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("رمز عبور و تکرار آن یکسان نیستند.");
+      setError(shared("passwordMismatch"));
       return;
     }
 
     setNotice(
-      "اعتبارسنجی اولیه موفق بود. اتصال ثبت‌نام به سرویس احراز هویت در مرحله بعد انجام می‌شود."
+      t("pending")
     );
   }
 
@@ -76,23 +78,23 @@ export default function StudentRegisterPage() {
 
       <div className="space-y-3">
         <p className="text-xs font-bold text-[#356AE6]">
-          ایجاد حساب کاربری
+          {shared("eyebrow")}
         </p>
 
         <h1 className="text-3xl font-bold tracking-tight">
-          ثبت‌نام دانشجو
+          {t("title")}
         </h1>
 
         <span className="block h-1 w-12 rounded-full bg-[#F08B3E]" />
 
         <p className="text-sm leading-7 text-[#69798A]">
-          برای پیوستن به TAHub اطلاعات خود را وارد کنید.
+          {t("description")}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
         <div className="space-y-2">
-          <Label htmlFor="fullName">نام و نام خانوادگی</Label>
+          <Label htmlFor="fullName">{shared("fullName")}</Label>
           <div className="relative">
             <UserRound className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -101,14 +103,14 @@ export default function StudentRegisterPage() {
               type="text"
               autoComplete="name"
               maxLength={100}
-              placeholder="نام کامل خود را وارد کنید"
+              placeholder={shared("fullNamePlaceholder")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 focus-visible:border-[#356AE6]"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="studentNumber">شماره دانشجویی</Label>
+          <Label htmlFor="studentNumber">{t("studentNumber")}</Label>
           <div className="relative">
             <Hash className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -118,14 +120,14 @@ export default function StudentRegisterPage() {
               inputMode="numeric"
               dir="ltr"
               autoComplete="off"
-              placeholder="شماره دانشجویی"
+              placeholder={t("studentNumber")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 text-left focus-visible:border-[#356AE6]"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="majorId">رشته تحصیلی</Label>
+          <Label htmlFor="majorId">{t("major")}</Label>
           <div className="relative">
             <BookOpen className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <select
@@ -135,19 +137,19 @@ export default function StudentRegisterPage() {
               className="h-12 w-full appearance-none rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] outline-none transition focus:border-[#356AE6] focus:ring-4 focus:ring-[#356AE6]/10"
             >
               <option value="" disabled>
-                رشته تحصیلی خود را انتخاب کنید
+                {t("majorPlaceholder")}
               </option>
               {/* گزینه‌های واقعی رشته‌ها در WT-009.03 از API دریافت می‌شوند. */}
-              <option value="1">مهندسی کامپیوتر (نمونه نمایشی)</option>
+              <option value="1">{t("majorSample")}</option>
             </select>
           </div>
           <p className="text-xs text-[#91A0AE]">
-            فهرست رشته‌ها در مرحله اتصال API از سامانه دریافت خواهد شد.
+            {t("majorHint")}
           </p>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password">رمز عبور</Label>
+          <Label htmlFor="password">{shared("password")}</Label>
           <div className="relative">
             <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -157,13 +159,13 @@ export default function StudentRegisterPage() {
               autoComplete="new-password"
               minLength={8}
               maxLength={64}
-              placeholder="حداقل ۸ کاراکتر"
+              placeholder={shared("passwordPlaceholder")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "مخفی کردن رمز" : "نمایش رمز"}
+              aria-label={showPassword ? shared("hidePassword") : shared("showPassword")}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -172,7 +174,7 @@ export default function StudentRegisterPage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">تکرار رمز عبور</Label>
+          <Label htmlFor="confirmPassword">{shared("confirmPassword")}</Label>
           <div className="relative">
             <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -182,13 +184,13 @@ export default function StudentRegisterPage() {
               autoComplete="new-password"
               minLength={8}
               maxLength={64}
-              placeholder="رمز عبور را دوباره وارد کنید"
+              placeholder={shared("confirmPlaceholder")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              aria-label={showConfirmPassword ? "مخفی کردن رمز" : "نمایش رمز"}
+              aria-label={showConfirmPassword ? shared("hidePassword") : shared("showPassword")}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
             >
               {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -212,20 +214,20 @@ export default function StudentRegisterPage() {
           type="submit"
           className="group h-13 w-full rounded-xl bg-[#24384D] font-bold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68]"
         >
-          ایجاد حساب دانشجویی
+          {t("submit")}
           <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
         </Button>
       </form>
 
       <div className="mt-7 border-t border-[#E8EDF2] pt-6 text-center">
         <p className="text-sm text-[#7B8794]">
-          قبلاً حساب کاربری ساخته‌اید؟
+          {shared("hasAccount")}
         </p>
         <Link
           href="/login"
           className="mt-3 inline-block text-sm font-bold text-[#356AE6] hover:underline"
         >
-          بازگشت به صفحه ورود
+          {shared("back")}
         </Link>
       </div>
     </div>

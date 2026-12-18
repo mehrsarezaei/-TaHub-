@@ -1,6 +1,12 @@
 # TAHub Documentation Changelog
 
-## WT-008 — authentication UI visual refresh (2026-12-18)
+## WT-009 — authentication translations (2026-12-18)
+
+- Added Persian and English messages for both registration pages and the shared authentication layout; preserved the existing visual design and preliminary validation.
+- Registration UI and page transitions were previously built successfully locally on the branch ending at 529788e. New translation changes require fresh lint/build/browser checks.
+- Real authentication, direction-aware styling and field-level validation remain pending.
+
+## WT-009 — authentication UI visual refresh (2026-12-18)
 
 - Refined the existing login screen without adding a new route or page: navy feature panel, floating notification/task preview cards, orange accents, white login card and dotted neutral form surface.
 - Added staged entrance, ambient background and floating-card motion with `prefers-reduced-motion` support.

@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   Eye,
@@ -18,6 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function ProfessorRegisterPage() {
+  const t = useTranslations("ProfessorRegistration");
+  const shared = useTranslations("Registration");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
@@ -37,17 +39,17 @@ export default function ProfessorRegisterPage() {
     const confirmPassword = String(form.get("confirmPassword") || "");
 
     if (!inviteCode || !fullName || !username || !password || !confirmPassword) {
-      setError("لطفاً تمام فیلدها را تکمیل کنید.");
+      setError(shared("required"));
       return;
     }
 
     if (!/^[A-Za-z0-9]{10}$/.test(inviteCode)) {
-      setError("کد دعوت باید دقیقاً ۱۰ کاراکتر انگلیسی و عددی باشد.");
+      setError(t("inviteError"));
       return;
     }
 
     if (fullName.length > 100) {
-      setError("نام و نام خانوادگی نباید بیشتر از ۱۰۰ کاراکتر باشد.");
+      setError(shared("nameLength"));
       return;
     }
 
@@ -57,23 +59,23 @@ export default function ProfessorRegisterPage() {
       !/^(?![0-9]+$)[A-Za-z0-9_.]+$/.test(username)
     ) {
       setError(
-        "نام کاربری باید ۳ تا ۵۰ کاراکتر و شامل حروف انگلیسی، عدد، نقطه یا آندرلاین باشد و فقط عدد نباشد."
+        t("usernameError")
       );
       return;
     }
 
     if (password.length < 8 || password.length > 64) {
-      setError("رمز عبور باید بین ۸ تا ۶۴ کاراکتر باشد.");
+      setError(shared("passwordLength"));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("رمز عبور و تکرار آن یکسان نیستند.");
+      setError(shared("passwordMismatch"));
       return;
     }
 
     setNotice(
-      "اطلاعات اولیه معتبر است. بررسی کد دعوت و ایجاد حساب در مرحله اتصال API انجام می‌شود."
+      t("pending")
     );
   }
 
@@ -87,23 +89,23 @@ export default function ProfessorRegisterPage() {
 
       <div className="space-y-3">
         <p className="text-xs font-bold text-[#356AE6]">
-          ایجاد حساب کاربری
+          {shared("eyebrow")}
         </p>
 
         <h1 className="text-3xl font-bold tracking-tight">
-          ثبت‌نام استاد
+          {t("title")}
         </h1>
 
         <span className="block h-1 w-12 rounded-full bg-[#F08B3E]" />
 
         <p className="text-sm leading-7 text-[#69798A]">
-          برای ایجاد حساب استاد، اطلاعات خود و کد دعوت معتبر را وارد کنید.
+          {t("description")}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
         <div className="space-y-2">
-          <Label htmlFor="inviteCode">کد دعوت استاد</Label>
+          <Label htmlFor="inviteCode">{t("inviteCode")}</Label>
           <div className="relative">
             <KeyRound className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -113,17 +115,17 @@ export default function ProfessorRegisterPage() {
               dir="ltr"
               maxLength={10}
               autoComplete="off"
-              placeholder="مثلاً AB12CD34EF"
+              placeholder={t("invitePlaceholder")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 text-left uppercase tracking-widest focus-visible:border-[#356AE6]"
             />
           </div>
           <p className="text-xs leading-6 text-[#91A0AE]">
-            کد دعوت ۱۰ کاراکتری را از مدیر سامانه دریافت کنید.
+            {t("inviteHint")}
           </p>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="fullName">نام و نام خانوادگی</Label>
+          <Label htmlFor="fullName">{shared("fullName")}</Label>
           <div className="relative">
             <UserRound className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -132,14 +134,14 @@ export default function ProfessorRegisterPage() {
               type="text"
               autoComplete="name"
               maxLength={100}
-              placeholder="نام کامل خود را وارد کنید"
+              placeholder={shared("fullNamePlaceholder")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 focus-visible:border-[#356AE6]"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="username">نام کاربری</Label>
+          <Label htmlFor="username">{t("username")}</Label>
           <div className="relative">
             <AtSign className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -150,17 +152,17 @@ export default function ProfessorRegisterPage() {
               autoComplete="username"
               minLength={3}
               maxLength={50}
-              placeholder="مثلاً reza.mohammadi"
+              placeholder={t("usernamePlaceholder")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 text-left focus-visible:border-[#356AE6]"
             />
           </div>
           <p className="text-xs leading-6 text-[#91A0AE]">
-            ۳ تا ۵۰ کاراکتر؛ حروف انگلیسی، عدد، نقطه و آندرلاین.
+            {t("usernameHint")}
           </p>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password">رمز عبور</Label>
+          <Label htmlFor="password">{shared("password")}</Label>
           <div className="relative">
             <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -170,13 +172,13 @@ export default function ProfessorRegisterPage() {
               autoComplete="new-password"
               minLength={8}
               maxLength={64}
-              placeholder="حداقل ۸ کاراکتر"
+              placeholder={shared("passwordPlaceholder")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "مخفی کردن رمز" : "نمایش رمز"}
+              aria-label={showPassword ? shared("hidePassword") : shared("showPassword")}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -185,7 +187,7 @@ export default function ProfessorRegisterPage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">تکرار رمز عبور</Label>
+          <Label htmlFor="confirmPassword">{shared("confirmPassword")}</Label>
           <div className="relative">
             <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
@@ -195,13 +197,13 @@ export default function ProfessorRegisterPage() {
               autoComplete="new-password"
               minLength={8}
               maxLength={64}
-              placeholder="رمز عبور را دوباره وارد کنید"
+              placeholder={shared("confirmPlaceholder")}
               className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              aria-label={showConfirmPassword ? "مخفی کردن رمز" : "نمایش رمز"}
+              aria-label={showConfirmPassword ? shared("hidePassword") : shared("showPassword")}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
             >
               {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -225,20 +227,20 @@ export default function ProfessorRegisterPage() {
           type="submit"
           className="group h-13 w-full rounded-xl bg-[#24384D] font-bold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68]"
         >
-          ایجاد حساب استادی
+          {t("submit")}
           <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
         </Button>
       </form>
 
       <div className="mt-7 border-t border-[#E8EDF2] pt-6 text-center">
         <p className="text-sm text-[#7B8794]">
-          قبلاً حساب کاربری ساخته‌اید؟
+          {shared("hasAccount")}
         </p>
         <Link
           href="/login"
           className="mt-3 inline-block text-sm font-bold text-[#356AE6] hover:underline"
         >
-          بازگشت به صفحه ورود
+          {shared("back")}
         </Link>
       </div>
     </div>
