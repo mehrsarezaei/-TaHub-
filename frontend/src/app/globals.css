@@ -4,7 +4,7 @@
   font-family: "Yekan";
   src: url("/fonts/yekan-regular.woff") format("woff");
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400;
   font-display: swap;
 }
 @import "tw-animate-css";
