@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { normalizeDigits } from "@/lib/auth/validation";
 import { useTranslations } from "next-intl";
 import {
   ArrowRight,
@@ -22,50 +23,36 @@ export default function StudentRegisterPage() {
   const shared = useTranslations("Registration");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<"fullName" | "studentNumber" | "majorId" | "password" | "confirmPassword", string>>>({});
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
     setNotice("");
-
     const form = new FormData(event.currentTarget);
-
+    const next: typeof errors = {};
     const fullName = String(form.get("fullName") || "").trim();
-    const studentNumber = String(form.get("studentNumber") || "").trim();
+    const studentNumber = normalizeDigits(String(form.get("studentNumber") || "").trim());
     const majorId = String(form.get("majorId") || "");
     const password = String(form.get("password") || "");
     const confirmPassword = String(form.get("confirmPassword") || "");
-
-    if (!fullName || !studentNumber || !majorId || !password || !confirmPassword) {
-      setError(shared("required"));
+    if (!fullName) next.fullName = shared("fullNameRequired");
+    else if (fullName.length > 100) next.fullName = shared("nameLength");
+    if (!studentNumber) next.studentNumber = t("studentNumberRequired");
+    else if (!/^[0-9]{4,20}$/.test(studentNumber)) next.studentNumber = t("studentNumberError");
+    if (!majorId) next.majorId = t("majorRequired");
+    if (!password) next.password = shared("passwordRequired");
+    else if (password.length < 8 || password.length > 64) next.password = shared("passwordLength");
+    if (!confirmPassword) next.confirmPassword = shared("confirmRequired");
+    else if (password !== confirmPassword) next.confirmPassword = shared("passwordMismatch");
+    setErrors(next);
+    const first = Object.keys(next)[0];
+    if (first) {
+      const field = event.currentTarget.elements.namedItem(first);
+      if (field instanceof HTMLElement) field.focus();
       return;
     }
-
-    if (fullName.length > 100) {
-      setError(shared("nameLength"));
-      return;
-    }
-
-    if (!/^[0-9]{4,20}$/.test(studentNumber)) {
-      setError(t("studentNumberError"));
-      return;
-    }
-
-    if (password.length < 8 || password.length > 64) {
-      setError(shared("passwordLength"));
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError(shared("passwordMismatch"));
-      return;
-    }
-
-    setNotice(
-      t("pending")
-    );
+    setNotice(t("pending"));
   }
 
   return (
@@ -100,13 +87,19 @@ export default function StudentRegisterPage() {
             <Input
               id="fullName"
               name="fullName"
+              aria-invalid={Boolean(errors.fullName)}
+              aria-describedby={errors.fullName ? "fullName-error" : undefined}
+              aria-required="true"
               type="text"
               autoComplete="name"
               maxLength={100}
               placeholder={shared("fullNamePlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] ps-10 focus-visible:border-[#356AE6]"
+              className="aria-invalid:!border-red-500 h-12 rounded-xl border-2 border-[#D8E1E8] ps-10 focus-visible:border-[#356AE6]"
             />
           </div>
+          {errors.fullName && (
+            <p id="fullName-error" role="alert" className="text-xs leading-6 text-red-700">{errors.fullName}</p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -116,14 +109,21 @@ export default function StudentRegisterPage() {
             <Input
               id="studentNumber"
               name="studentNumber"
+              aria-invalid={Boolean(errors.studentNumber)}
+              aria-describedby={errors.studentNumber ? "studentNumber-error" : undefined}
+              aria-required="true"
               type="text"
               inputMode="numeric"
+              onChange={(event) => { event.currentTarget.value = normalizeDigits(event.currentTarget.value); }}
               dir="ltr"
               autoComplete="off"
               placeholder={t("studentNumber")}
-              className="auth-bidi-input h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
+              className="aria-invalid:!border-red-500 auth-bidi-input h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
             />
           </div>
+          {errors.studentNumber && (
+            <p id="studentNumber-error" role="alert" className="text-xs leading-6 text-red-700">{errors.studentNumber}</p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -133,8 +133,11 @@ export default function StudentRegisterPage() {
             <select
               id="majorId"
               name="majorId"
+              aria-invalid={Boolean(errors.majorId)}
+              aria-describedby={errors.majorId ? "majorId-hint majorId-error" : "majorId-hint"}
+              aria-required="true"
               defaultValue=""
-              className="h-12 w-full appearance-none rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] outline-none transition focus:border-[#356AE6] focus:ring-4 focus:ring-[#356AE6]/10"
+              className="aria-invalid:!border-red-500 h-12 w-full appearance-none rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] outline-none transition focus:border-[#356AE6] focus:ring-4 focus:ring-[#356AE6]/10"
             >
               <option value="" disabled>
                 {t("majorPlaceholder")}
@@ -143,7 +146,10 @@ export default function StudentRegisterPage() {
               <option value="1">{t("majorSample")}</option>
             </select>
           </div>
-          <p className="text-xs text-[#91A0AE]">
+          {errors.majorId && (
+            <p id="majorId-error" role="alert" className="text-xs leading-6 text-red-700">{errors.majorId}</p>
+          )}
+          <p id="majorId-hint" className="text-xs text-[#91A0AE]">
             {t("majorHint")}
           </p>
         </div>
@@ -155,12 +161,15 @@ export default function StudentRegisterPage() {
             <Input
               id="password"
               name="password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "password-error" : undefined}
+              aria-required="true"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               minLength={8}
               maxLength={64}
               placeholder={shared("passwordPlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
+              className="aria-invalid:!border-red-500 h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
             />
             <button
               type="button"
@@ -171,6 +180,9 @@ export default function StudentRegisterPage() {
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
+          {errors.password && (
+            <p id="password-error" role="alert" className="text-xs leading-6 text-red-700">{errors.password}</p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -180,12 +192,15 @@ export default function StudentRegisterPage() {
             <Input
               id="confirmPassword"
               name="confirmPassword"
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
+              aria-required="true"
               type={showConfirmPassword ? "text" : "password"}
               autoComplete="new-password"
               minLength={8}
               maxLength={64}
               placeholder={shared("confirmPlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
+              className="aria-invalid:!border-red-500 h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
             />
             <button
               type="button"
@@ -196,13 +211,10 @@ export default function StudentRegisterPage() {
               {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
+          {errors.confirmPassword && (
+            <p id="confirmPassword-error" role="alert" className="text-xs leading-6 text-red-700">{errors.confirmPassword}</p>
+          )}
         </div>
-
-        {error && (
-          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
 
         {notice && (
           <p role="status" className="rounded-xl border border-[#D8E7F5] bg-[#F1F6FC] px-4 py-3 text-sm leading-6 text-[#355A7A]">

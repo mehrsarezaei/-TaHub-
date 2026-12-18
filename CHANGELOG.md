@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-009 — preliminary field validation (2026-12-18)
+
+- Added localized field-specific errors, accessible error associations and first-invalid-field focus to login and both registration forms.
+- Normalize Persian and Arabic student-number digits to ASCII without changing passwords or backend validation policy.
+- No real API requests; local lint/build/browser checks pending.
+
 - WT-009: corrected mixed-direction professor placeholders with explicit RTL embedding and nested LTR examples; browser recheck pending.
 
 ## WT-009 — bidirectional credential placeholders (2026-12-18)

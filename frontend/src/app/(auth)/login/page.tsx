@@ -12,9 +12,24 @@ export default function LoginPage() {
   const t = useTranslations("Login");
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<"identifier" | "password", string>>>({});
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setNotice("");
+    const form = new FormData(event.currentTarget);
+    const next: typeof errors = {};
+    const identifier = String(form.get("identifier") || "").trim();
+    const password = String(form.get("password") || "");
+    if (!identifier) next.identifier = t("identifierRequired");
+    if (!password) next.password = t("passwordRequired");
+    setErrors(next);
+    const first = Object.keys(next)[0];
+    if (first) {
+      const field = event.currentTarget.elements.namedItem(first);
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
     setNotice(t("backendPending"));
   }
 
@@ -32,7 +47,7 @@ export default function LoginPage() {
         <p className="text-sm leading-7 text-[#69798A]">{t("description")}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="identifier" className="text-sm font-semibold text-[#24384D]">{t("identifier")}</Label>
           <div className="relative">
@@ -40,14 +55,20 @@ export default function LoginPage() {
             <Input
               id="identifier"
               name="identifier"
+              aria-invalid={Boolean(errors.identifier)}
+              aria-describedby={errors.identifier ? "identifier-error" : undefined}
+              aria-required="true"
               type="text"
               dir="auto"
               autoComplete="username"
               placeholder={t("identifierPlaceholder")}
               required
-              className="auth-bidi-input h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
+              className="aria-invalid:!border-red-500 auth-bidi-input h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
             />
           </div>
+          {errors.identifier && (
+            <p id="identifier-error" role="alert" className="text-xs leading-6 text-red-700">{errors.identifier}</p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -57,10 +78,13 @@ export default function LoginPage() {
             <Input
               id="password"
               name="password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "password-error" : undefined}
+              aria-required="true"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               required
-              className="h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
+              className="aria-invalid:!border-red-500 h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
             />
             <button
               type="button"
@@ -71,6 +95,9 @@ export default function LoginPage() {
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
+          {errors.password && (
+            <p id="password-error" role="alert" className="text-xs leading-6 text-red-700">{errors.password}</p>
+          )}
         </div>
 
         <Button

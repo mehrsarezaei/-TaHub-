@@ -72,3 +72,5 @@ See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [
 WT-009 translation refactor: frontend lead reported local checks and browser review successful; detailed logs not supplied. Direction-aware auth styling now uses logical icon/card positioning and mirrored submit arrows; fresh local checks and RTL/LTR browser verification remain pending. Numeric and English registration inputs retain LTR direction with symmetric padding to avoid icon overlap. API integration and field-level validation remain separate steps.
 
 - Auth credential placeholders follow the interface direction independently of LTR/auto input values; mixed Persian/Latin examples use explicit RTL embedding around LTR examples. Browser verification pending.
+
+- WT-009 preliminary validation: localized field-specific errors, invalid-field borders and focus on the first invalid field. Student registration normalizes Persian/Arabic digits to ASCII; the 4–20 digit check is preliminary only. Backend uniqueness, invitation validity and actual registration remain pending. Local checks pending.

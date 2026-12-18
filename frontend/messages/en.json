@@ -12,7 +12,9 @@
     "noAccount": "Don't have an account yet?",
     "studentRegister": "Student registration",
     "professorRegister": "Professor registration",
-    "backendPending": "The login interface is ready. Secure authentication service integration is the next step."
+    "backendPending": "The login interface is ready. Secure authentication service integration is the next step.",
+    "identifierRequired": "Enter your student number or username.",
+    "passwordRequired": "Enter your password."
   },
   "Navigation": {
     "dashboard": "Dashboard",
@@ -39,7 +41,10 @@
     "passwordLength": "Password must be 8 to 64 characters.",
     "passwordMismatch": "Passwords do not match.",
     "hasAccount": "Already have an account?",
-    "back": "Back to sign in"
+    "back": "Back to sign in",
+    "fullNameRequired": "Enter your full name.",
+    "passwordRequired": "Enter your password.",
+    "confirmRequired": "Confirm your password."
   },
   "StudentRegistration": {
     "title": "Student registration",
@@ -51,7 +56,9 @@
     "majorSample": "Computer engineering (demo option)",
     "majorHint": "Majors will be loaded from the API during integration.",
     "pending": "Initial validation passed. Registration service integration is pending.",
-    "submit": "Create student account"
+    "submit": "Create student account",
+    "studentNumberRequired": "Enter your student number.",
+    "majorRequired": "Select your major."
   },
   "ProfessorRegistration": {
     "title": "Professor registration",
@@ -65,7 +72,9 @@
     "usernameHint": "3 to 50 characters: Latin letters, digits, periods and underscores.",
     "usernameError": "Username must contain 3 to 50 Latin letters, digits, periods or underscores and cannot be entirely numeric.",
     "pending": "Initial validation passed. Invitation verification and account creation require API integration.",
-    "submit": "Create professor account"
+    "submit": "Create professor account",
+    "inviteRequired": "Enter your invitation code.",
+    "usernameRequired": "Enter your username."
   },
   "AuthLayout": {
     "courses": "Course management",
