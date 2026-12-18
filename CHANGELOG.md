@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-009 — UI progress and documentation reconciliation (2026-12-18)
+
+- Recorded completed login/registration UI subtasks .01 and .02 and frontend-lead confirmation of validation, placeholder and responsive/keyboard checks.
+- Reconciled README and work tasks; WT-005 is merged, WT-009 remains In Progress. Real API/session integration and acceptance remain pending.
+- Latest full lint/build/test:api evidence, reduced-motion and English browser QA, font redistribution permission and Figma review remain open.
+
 ## WT-009 — accessibility and responsive refinements (2026-12-18)
 
 - Improved keyboard focus, password toggle targets, hint contrast, small-screen spacing and reduced-motion behavior across auth pages.
@@ -45,7 +51,7 @@
 - Added Persian-first student number/username and password fields, password visibility control, registration entry points and an explicit backend-integration notice.
 - Applied the warm neutral and blue `#356AE6` visual direction to the shared theme tokens.
 - Updated Persian and English login dictionaries and the frontend README.
-- No real authentication, session, CSRF, registration pages or route protection is implemented in this UI-only step; lint/build and browser QA are pending.
+- At this historical login-only step, registration pages were not yet implemented; no real authentication, session, CSRF or route protection was implemented; lint/build and browser QA are pending.
 
 
 ## P0/P1 docs reconciliation (2026-12-17)

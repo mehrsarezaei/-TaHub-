@@ -38,7 +38,7 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 
 ## Current scope and known limitations
 
-- The transferred login and dashboard pages are placeholders with mock data.
+- The authentication forms are implemented as UI-only flows; the dashboard still uses mock data.
 - Login displays an integration-pending notice and does not authenticate or redirect. The mock dashboard is not protected.
 - The HTML document defaults to `lang="fa"` and `dir="rtl"`. shadcn's component generator is configured for RTL; the sidebar border uses a direction-aware logical utility.
 - Existing UI components still require a detailed Figma review and Persian visual QA.
@@ -48,11 +48,11 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 
 ## Typography
 
-- The UI uses the Yekan regular webfont. Place `yekan-regular.woff` at `frontend/public/fonts/yekan-regular.woff`; the global stylesheet loads it with `font-display: swap`. Only the regular weight is included in the supplied archive, so browsers synthesize heavier weights until matching bold font files are supplied.
+- The UI uses the Yekan regular webfont. The existing file is tracked at `frontend/public/fonts/yekan-regular.woff`; the global stylesheet loads it with `font-display: swap`. Only the regular weight is bundled; heavier weights are synthesized. Redistribution permission is unverified and must be resolved before merge; do not add further font files without a verified license.
 
 ## Authentication UI (WT-009)
 
-- The login screen uses a responsive split layout: a navy feature panel with floating preview cards on the left and a white sign-in card on a subtle dotted surface on the right.
+- The login screen uses a responsive split layout: a navy feature panel with floating preview cards on the inline-start side and a white sign-in card on a subtle dotted surface on the inline-end side.
 - Visual palette: navy `#24384D`, blue `#356AE6`, orange `#F08B3E`, and cool neutral surfaces. Yekan remains the global Persian font.
 - Added staged entrance, floating-card and ambient-orb animations, with `prefers-reduced-motion` support. The original Persian tagline is emphasized with a dimensional orange extruded-text treatment. Hover and focus states remain usable without animation.
 - Login submission is intentionally non-authenticating until the backend session/CSRF flow is implemented; the page displays an explicit integration-pending notice and never redirects to the mock dashboard.
@@ -69,10 +69,11 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 
 See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [Figma review checklist](../docs/prototype/prototype-review-checklist.md).
 
-WT-009 translation refactor: frontend lead reported local checks and browser review successful; detailed logs not supplied. Direction-aware auth styling now uses logical icon/card positioning and mirrored submit arrows; fresh local checks and RTL/LTR browser verification remain pending. Numeric and English registration inputs retain LTR direction with symmetric padding to avoid icon overlap. API integration and field-level validation remain separate steps.
+## WT-009 progress and verification
 
-- Auth credential placeholders follow the interface direction independently of LTR/auto input values; mixed Persian/Latin examples use explicit RTL embedding around LTR examples. Browser verification pending.
-
-- WT-009 preliminary validation: localized field-specific errors, invalid-field borders and focus on the first invalid field. Student registration normalizes Persian/Arabic digits to ASCII; the 4–20 digit check is preliminary only. Backend uniqueness, invitation validity and actual registration remain pending. Local checks pending.
-
-- Auth accessibility refinement: explicit keyboard focus, larger password toggle targets, improved hint contrast, narrow-screen spacing and reduced-motion handling. Browser QA pending. Yekan Regular is the only bundled face; heavier weights are synthesized by the browser. Redistribution license is not verified: obtain the original source/license before merge or replace with an approved font. No additional font files added.
+- WT-009.01 and .02: UI forms implemented, with Persian/English dictionaries, logical positioning, bidirectional placeholders, localized field errors, first-invalid-field focus, and password visibility controls. Student registration normalizes Persian/Arabic digits; 4–20 digits is a preliminary check, not the backend's configurable policy.
+- Accessibility refinements include keyboard focus, larger toggle targets, hint contrast, narrow-screen spacing and reduced-motion CSS.
+- Evidence: build succeeded on 529788e (eight generated static pages, including both registration routes). Translation checks were reported successful; the frontend lead confirmed placeholder corrections, validation scenarios and seven manual responsive/keyboard/readability checks. No independent browser audit or latest full command logs are available.
+- Before merge: rerun lint, build and test:api; verify reduced motion and English/LTR rendering, resolve font redistribution permission and complete separate Figma review.
+- WT-009.03–.06 and actual login integration remain pending backend readiness. Use the existing API client and approved contract for majors/search/pagination, CSRF/session renewal, registration auto-login, current user, logout, protected routes, role access, localized error codes, loading/duplicate-submit/network handling and same-origin proxy. Map camelCase form fields to contract snake_case when sending requests. No new mock API is needed.
+- WT-009 remains In Progress; UI completion is not authentication acceptance.
