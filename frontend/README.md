@@ -46,6 +46,10 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 - API integration, cookie/CSRF handling and role-based access are not implemented. Do not treat the mock dashboard as protected.
 - The existing Geist font does not establish a final Persian typography choice. Select a Persian-capable font as part of design-system alignment.
 
+## Typography
+
+- The UI uses the Yekan regular webfont. Place `yekan-regular.woff` at `frontend/public/fonts/yekan-regular.woff`; the global stylesheet loads it with `font-display: swap`. Only the regular weight is included in the supplied archive, so browsers synthesize heavier weights until matching bold font files are supplied.
+
 ## Authentication UI (WT-008 preparation)
 
 - The login screen has a responsive split layout, Persian-first copy, student-number/username identifier, password visibility toggle and a blue `#356AE6` accent on a warm neutral background.
