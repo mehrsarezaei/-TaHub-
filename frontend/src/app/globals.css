@@ -231,3 +231,19 @@
     transform: none !important;
   }
 }
+
+
+/* Bold, dimensional orange headline inspired by the supplied reference */
+.auth-tagline-3d {
+  color: #FF9848;
+  letter-spacing: -0.035em;
+  -webkit-text-stroke: 0.35px #F28A39;
+  text-shadow:
+    0 1px 0 #F28A39,
+    0 2px 0 #E77C30,
+    0 3px 0 #D96D27,
+    0 4px 0 #C95F20,
+    0 5px 0 #B9541D,
+    0 7px 1px rgba(11, 24, 37, 0.18),
+    0 10px 14px rgba(11, 24, 37, 0.24);
+}
