@@ -1,5 +1,7 @@
 # TAHub Documentation Changelog
 
+- WT-009: corrected mixed-direction professor placeholders with explicit RTL embedding and nested LTR examples; browser recheck pending.
+
 ## WT-009 — bidirectional credential placeholders (2026-12-18)
 
 - Corrected placeholder direction and alignment for login identifier, student number, professor invitation code and username without changing credential value direction.
