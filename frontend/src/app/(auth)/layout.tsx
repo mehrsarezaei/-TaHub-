@@ -47,7 +47,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
 
           <div className="relative h-64 max-w-lg auth-enter auth-delay-3" aria-label={t("preview")}>
-            <div className="auth-float auth-float-one absolute right-0 top-0 w-[min(82%,340px)] rounded-2xl border border-white/70 bg-white p-4 text-[#24384D] shadow-2xl shadow-black/20">
+            <div className="auth-float auth-float-one absolute start-0 top-0 w-[min(82%,340px)] rounded-2xl border border-white/70 bg-white p-4 text-[#24384D] shadow-2xl shadow-black/20">
               <div className="flex items-center gap-3">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-[#EEF3F8] text-[#355A7A]"><Bell className="size-5" /></span>
                 <div className="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               </div>
             </div>
 
-            <div className="auth-float auth-float-two absolute left-0 top-24 w-[min(82%,360px)] rounded-2xl border border-white/70 bg-white p-4 text-[#24384D] shadow-2xl shadow-black/20">
+            <div className="auth-float auth-float-two absolute end-0 top-24 w-[min(82%,360px)] rounded-2xl border border-white/70 bg-white p-4 text-[#24384D] shadow-2xl shadow-black/20">
               <div className="flex items-center gap-3">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E7] text-[#D9772B]"><ClipboardCheck className="size-5" /></span>
                 <div className="min-w-0 flex-1">
@@ -69,7 +69,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               </div>
             </div>
 
-            <div className="auth-float auth-float-three absolute bottom-0 right-10 w-[min(76%,320px)] rounded-2xl border border-white/70 bg-white p-4 text-[#24384D] shadow-2xl shadow-black/20">
+            <div className="auth-float auth-float-three absolute bottom-0 start-10 w-[min(76%,320px)] rounded-2xl border border-white/70 bg-white p-4 text-[#24384D] shadow-2xl shadow-black/20">
               <div className="flex items-center gap-3">
                 <span className="size-2.5 rounded-full bg-emerald-500" />
                 <p className="text-sm font-bold">{t("collaboration")}</p>

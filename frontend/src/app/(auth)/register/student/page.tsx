@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  ArrowLeft,
+  ArrowRight,
   Eye,
   EyeOff,
   GraduationCap,
@@ -96,7 +96,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="fullName">{shared("fullName")}</Label>
           <div className="relative">
-            <UserRound className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <UserRound className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="fullName"
               name="fullName"
@@ -104,7 +104,7 @@ export default function StudentRegisterPage() {
               autoComplete="name"
               maxLength={100}
               placeholder={shared("fullNamePlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 focus-visible:border-[#356AE6]"
+              className="h-12 rounded-xl border-2 border-[#D8E1E8] ps-10 focus-visible:border-[#356AE6]"
             />
           </div>
         </div>
@@ -112,7 +112,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="studentNumber">{t("studentNumber")}</Label>
           <div className="relative">
-            <Hash className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Hash className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="studentNumber"
               name="studentNumber"
@@ -121,7 +121,7 @@ export default function StudentRegisterPage() {
               dir="ltr"
               autoComplete="off"
               placeholder={t("studentNumber")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 text-left focus-visible:border-[#356AE6]"
+              className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
             />
           </div>
         </div>
@@ -129,7 +129,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="majorId">{t("major")}</Label>
           <div className="relative">
-            <BookOpen className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <BookOpen className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <select
               id="majorId"
               name="majorId"
@@ -151,7 +151,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="password">{shared("password")}</Label>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="password"
               name="password"
@@ -166,7 +166,7 @@ export default function StudentRegisterPage() {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? shared("hidePassword") : shared("showPassword")}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
+              className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -176,7 +176,7 @@ export default function StudentRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="confirmPassword">{shared("confirmPassword")}</Label>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="confirmPassword"
               name="confirmPassword"
@@ -191,7 +191,7 @@ export default function StudentRegisterPage() {
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               aria-label={showConfirmPassword ? shared("hidePassword") : shared("showPassword")}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
+              className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
             >
               {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -215,7 +215,7 @@ export default function StudentRegisterPage() {
           className="group h-13 w-full rounded-xl bg-[#24384D] font-bold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68]"
         >
           {t("submit")}
-          <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+          <ArrowRight className="size-4 transition-transform rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
         </Button>
       </form>
 

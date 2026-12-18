@@ -161,7 +161,7 @@
   width: 25rem;
   height: 25rem;
   top: 12%;
-  left: -12rem;
+  inset-inline-end: -12rem;
   background: radial-gradient(circle, rgba(240,139,62,.18), transparent 68%);
   animation: auth-orb-drift 14s ease-in-out infinite alternate;
 }
@@ -169,7 +169,7 @@
 .auth-orb-two {
   width: 30rem;
   height: 30rem;
-  right: -15rem;
+  inset-inline-start: -15rem;
   bottom: -8rem;
   background: radial-gradient(circle, rgba(83,139,190,.25), transparent 68%);
   animation: auth-orb-drift 18s ease-in-out infinite alternate-reverse;

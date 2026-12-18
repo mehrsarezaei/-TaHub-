@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-009 — direction-aware authentication styling (2026-12-18)
+
+- Replaced physical auth icon, preview card and ambient orb offsets with logical inline positioning; mirrored submit arrows and hover motion by direction.
+- Retained LTR numeric/English registration fields and automatic login identifier direction; used symmetric padding where field direction can differ from layout direction.
+- Preserved the palette and decorative gradient direction. Translation-stage checks were reported successful by the frontend lead; fresh checks and RTL/LTR browser QA remain pending.
+
 ## WT-009 — authentication translations (2026-12-18)
 
 - Added Persian and English messages for both registration pages and the shared authentication layout; preserved the existing visual design and preliminary validation.

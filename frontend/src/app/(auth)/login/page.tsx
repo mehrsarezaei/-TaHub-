@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ export default function LoginPage() {
         <div className="space-y-2">
           <Label htmlFor="identifier" className="text-sm font-semibold text-[#24384D]">{t("identifier")}</Label>
           <div className="relative">
-            <UserRound className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <UserRound className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="identifier"
               name="identifier"
@@ -45,7 +45,7 @@ export default function LoginPage() {
               autoComplete="username"
               placeholder={t("identifierPlaceholder")}
               required
-              className="h-13 rounded-xl border-2 border-[#D8E1E8] bg-white pr-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
+              className="h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
             />
           </div>
         </div>
@@ -53,7 +53,7 @@ export default function LoginPage() {
         <div className="space-y-2">
           <Label htmlFor="password" className="text-sm font-semibold text-[#24384D]">{t("password")}</Label>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="password"
               name="password"
@@ -66,7 +66,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7D8B99] transition hover:bg-[#EEF3F8] hover:text-[#356AE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#356AE6]"
+              className="absolute end-3.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7D8B99] transition hover:bg-[#EEF3F8] hover:text-[#356AE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#356AE6]"
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -78,7 +78,7 @@ export default function LoginPage() {
           className="group h-13 w-full rounded-xl bg-[#24384D] text-sm font-bold text-white shadow-lg shadow-[#24384D]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68] hover:shadow-xl"
         >
           <span>{t("submit")}</span>
-          <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" />
+          <ArrowRight className="size-4 transition-transform duration-300 rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
         </Button>
 
         {notice && (

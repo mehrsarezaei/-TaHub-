@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  ArrowLeft,
+  ArrowRight,
   Eye,
   EyeOff,
   KeyRound,
@@ -107,7 +107,7 @@ export default function ProfessorRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="inviteCode">{t("inviteCode")}</Label>
           <div className="relative">
-            <KeyRound className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <KeyRound className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="inviteCode"
               name="inviteCode"
@@ -116,7 +116,7 @@ export default function ProfessorRegisterPage() {
               maxLength={10}
               autoComplete="off"
               placeholder={t("invitePlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 text-left uppercase tracking-widest focus-visible:border-[#356AE6]"
+              className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start uppercase tracking-widest focus-visible:border-[#356AE6]"
             />
           </div>
           <p className="text-xs leading-6 text-[#91A0AE]">
@@ -127,7 +127,7 @@ export default function ProfessorRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="fullName">{shared("fullName")}</Label>
           <div className="relative">
-            <UserRound className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <UserRound className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="fullName"
               name="fullName"
@@ -135,7 +135,7 @@ export default function ProfessorRegisterPage() {
               autoComplete="name"
               maxLength={100}
               placeholder={shared("fullNamePlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 focus-visible:border-[#356AE6]"
+              className="h-12 rounded-xl border-2 border-[#D8E1E8] ps-10 focus-visible:border-[#356AE6]"
             />
           </div>
         </div>
@@ -143,7 +143,7 @@ export default function ProfessorRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="username">{t("username")}</Label>
           <div className="relative">
-            <AtSign className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <AtSign className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="username"
               name="username"
@@ -153,7 +153,7 @@ export default function ProfessorRegisterPage() {
               minLength={3}
               maxLength={50}
               placeholder={t("usernamePlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] pr-10 text-left focus-visible:border-[#356AE6]"
+              className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
             />
           </div>
           <p className="text-xs leading-6 text-[#91A0AE]">
@@ -164,7 +164,7 @@ export default function ProfessorRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="password">{shared("password")}</Label>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="password"
               name="password"
@@ -179,7 +179,7 @@ export default function ProfessorRegisterPage() {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? shared("hidePassword") : shared("showPassword")}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
+              className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -189,7 +189,7 @@ export default function ProfessorRegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="confirmPassword">{shared("confirmPassword")}</Label>
           <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <LockKeyhole className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
             <Input
               id="confirmPassword"
               name="confirmPassword"
@@ -204,7 +204,7 @@ export default function ProfessorRegisterPage() {
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               aria-label={showConfirmPassword ? shared("hidePassword") : shared("showPassword")}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
+              className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#7D8B99] hover:text-[#356AE6]"
             >
               {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -228,7 +228,7 @@ export default function ProfessorRegisterPage() {
           className="group h-13 w-full rounded-xl bg-[#24384D] font-bold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68]"
         >
           {t("submit")}
-          <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+          <ArrowRight className="size-4 transition-transform rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
         </Button>
       </form>
 
