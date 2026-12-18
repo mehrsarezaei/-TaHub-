@@ -19,7 +19,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] border border-[#D8E1EA] bg-white p-6 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
+    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white ring-1 ring-[#24384D]/5 p-6 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
       <div className="mb-7 flex size-12 items-center justify-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
         <LockKeyhole className="size-5" />
