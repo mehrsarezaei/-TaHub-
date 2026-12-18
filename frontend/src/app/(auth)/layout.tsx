@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <h1 className="text-4xl font-extrabold leading-[1.35] tracking-tight xl:text-5xl">
               دانشگاهت،
               <br />
-              <span className="inline-block text-5xl font-black text-[#FF9A4D] drop-shadow-[0_3px_18px_rgba(240,139,62,0.22)] xl:text-[3.5rem]">از کلاس تا آینده، همراه تو.</span>
+              <span className="relative inline-block text-5xl font-black tracking-tight text-[#FF9A4D] drop-shadow-[0_3px_18px_rgba(240,139,62,0.28)] xl:text-[3.5rem] after:absolute after:-bottom-2 after:right-0 after:h-1.5 after:w-2/3 after:rounded-full after:bg-gradient-to-l after:from-[#FF9A4D] after:to-[#FF9A4D]/0">یک‌جا و همیشه همراهت.</span>
             </h1>
             <p className="max-w-md text-base leading-8 text-[#D3DDE7]">
               درس‌ها، تکالیف و ارتباط با استادها را در یک فضای ساده و منظم مدیریت کن.
