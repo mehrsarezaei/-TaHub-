@@ -2,6 +2,8 @@
 
 ## WT-008 — authentication UI foundation (2026-12-18)
 
+- Configured the supplied Yekan regular WOFF webfont as the global UI font; the font binary must be placed at `frontend/public/fonts/yekan-regular.woff`.
+
 - Replaced the centered placeholder login card with a responsive split authentication layout.
 - Added Persian-first student number/username and password fields, password visibility control, registration entry points and an explicit backend-integration notice.
 - Applied the warm neutral and blue `#356AE6` visual direction to the shared theme tokens.
