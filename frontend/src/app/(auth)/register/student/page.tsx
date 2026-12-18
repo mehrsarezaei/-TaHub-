@@ -121,7 +121,7 @@ export default function StudentRegisterPage() {
               dir="ltr"
               autoComplete="off"
               placeholder={t("studentNumber")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
+              className="auth-bidi-input h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
             />
           </div>
         </div>

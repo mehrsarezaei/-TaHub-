@@ -270,3 +270,15 @@
   }
 }
 
+
+/* Placeholder direction follows the interface, not the credential value. */
+html[dir="rtl"] .auth-bidi-input::placeholder {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+}
+html[dir="ltr"] .auth-bidi-input::placeholder {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}

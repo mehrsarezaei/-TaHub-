@@ -70,3 +70,5 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [Figma review checklist](../docs/prototype/prototype-review-checklist.md).
 
 WT-009 translation refactor: frontend lead reported local checks and browser review successful; detailed logs not supplied. Direction-aware auth styling now uses logical icon/card positioning and mirrored submit arrows; fresh local checks and RTL/LTR browser verification remain pending. Numeric and English registration inputs retain LTR direction with symmetric padding to avoid icon overlap. API integration and field-level validation remain separate steps.
+
+- Auth credential placeholders follow the interface direction independently of LTR/auto input values; mixed Persian/Latin examples use bidi isolation. Browser verification pending.

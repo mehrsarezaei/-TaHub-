@@ -45,7 +45,7 @@ export default function LoginPage() {
               autoComplete="username"
               placeholder={t("identifierPlaceholder")}
               required
-              className="h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
+              className="auth-bidi-input h-13 rounded-xl border-2 border-[#D8E1E8] bg-white px-10 text-sm text-[#24384D] transition-colors focus-visible:border-[#356AE6] focus-visible:ring-4 focus-visible:ring-[#356AE6]/10"
             />
           </div>
         </div>

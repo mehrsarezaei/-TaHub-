@@ -116,7 +116,7 @@ export default function ProfessorRegisterPage() {
               maxLength={10}
               autoComplete="off"
               placeholder={t("invitePlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start uppercase tracking-widest focus-visible:border-[#356AE6]"
+              className="auth-bidi-input h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal focus-visible:border-[#356AE6]"
             />
           </div>
           <p className="text-xs leading-6 text-[#91A0AE]">
@@ -153,7 +153,7 @@ export default function ProfessorRegisterPage() {
               minLength={3}
               maxLength={50}
               placeholder={t("usernamePlaceholder")}
-              className="h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
+              className="auth-bidi-input h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
             />
           </div>
           <p className="text-xs leading-6 text-[#91A0AE]">

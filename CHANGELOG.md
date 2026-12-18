@@ -1,5 +1,10 @@
 # TAHub Documentation Changelog
 
+## WT-009 — bidirectional credential placeholders (2026-12-18)
+
+- Corrected placeholder direction and alignment for login identifier, student number, professor invitation code and username without changing credential value direction.
+- Isolated Latin examples in Persian translations and removed uppercase/expanded tracking from invitation placeholder text. Browser verification pending.
+
 ## WT-009 — direction-aware authentication styling (2026-12-18)
 
 - Replaced physical auth icon, preview card and ambient orb offsets with logical inline positioning; mirrored submit arrows and hover motion by direction.
