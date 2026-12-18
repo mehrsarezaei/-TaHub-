@@ -1,5 +1,14 @@
 # TAHub Documentation Changelog
 
+## WT-008 — authentication UI foundation (2026-12-18)
+
+- Replaced the centered placeholder login card with a responsive split authentication layout.
+- Added Persian-first student number/username and password fields, password visibility control, registration entry points and an explicit backend-integration notice.
+- Applied the warm neutral and blue `#356AE6` visual direction to the shared theme tokens.
+- Updated Persian and English login dictionaries and the frontend README.
+- No real authentication, session, CSRF, registration pages or route protection is implemented in this UI-only step; lint/build and browser QA are pending.
+
+
 ## P0/P1 docs reconciliation (2026-12-17)
 
 - Reconciled the approved authentication contract v0.3.1 with the RTL/i18n/API-client work on WT-005.
