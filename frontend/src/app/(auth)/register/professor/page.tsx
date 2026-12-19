@@ -1,0 +1,250 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  KeyRound,
+  LockKeyhole,
+  UserRound,
+  AtSign,
+  GraduationCap,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export default function ProfessorRegisterPage() {
+  const t = useTranslations("ProfessorRegistration");
+  const shared = useTranslations("Registration");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<"inviteCode" | "fullName" | "username" | "password" | "confirmPassword", string>>>({});
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNotice("");
+    const form = new FormData(event.currentTarget);
+    const next: typeof errors = {};
+    const inviteCode = String(form.get("inviteCode") || "").trim();
+    const fullName = String(form.get("fullName") || "").trim();
+    const username = String(form.get("username") || "").trim();
+    const password = String(form.get("password") || "");
+    const confirmPassword = String(form.get("confirmPassword") || "");
+    if (!inviteCode) next.inviteCode = t("inviteRequired");
+    else if (!/^[A-Za-z0-9]{10}$/.test(inviteCode)) next.inviteCode = t("inviteError");
+    if (!fullName) next.fullName = shared("fullNameRequired");
+    else if (fullName.length > 100) next.fullName = shared("nameLength");
+    if (!username) next.username = t("usernameRequired");
+    else if (username.length < 3 || username.length > 50 || !/^(?![0-9]+$)[A-Za-z0-9_.]+$/.test(username)) next.username = t("usernameError");
+    if (!password) next.password = shared("passwordRequired");
+    else if (password.length < 8 || password.length > 64) next.password = shared("passwordLength");
+    if (!confirmPassword) next.confirmPassword = shared("confirmRequired");
+    else if (password !== confirmPassword) next.confirmPassword = shared("passwordMismatch");
+    setErrors(next);
+    const first = Object.keys(next)[0];
+    if (first) {
+      const field = event.currentTarget.elements.namedItem(first);
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
+    setNotice(t("pending"));
+  }
+
+  return (
+    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white p-4 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
+
+      <div className="mb-6 flex size-12 items-center justify-center rounded-2xl bg-[#24384D] text-white shadow-lg">
+        <GraduationCap aria-hidden="true" className="size-6" />
+      </div>
+
+      <div className="space-y-3">
+        <p className="text-xs font-bold text-[#356AE6]">
+          {shared("eyebrow")}
+        </p>
+
+        <h1 className="text-3xl font-bold tracking-tight">
+          {t("title")}
+        </h1>
+
+        <span className="block h-1 w-12 rounded-full bg-[#F08B3E]" />
+
+        <p className="text-sm leading-7 text-[#69798A]">
+          {t("description")}
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+        <div className="space-y-2">
+          <Label htmlFor="inviteCode">{t("inviteCode")}</Label>
+          <div className="relative">
+            <KeyRound aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Input
+              id="inviteCode"
+              name="inviteCode"
+              aria-invalid={Boolean(errors.inviteCode)}
+              aria-describedby={errors.inviteCode ? "inviteCode-hint inviteCode-error" : "inviteCode-hint"}
+              aria-required="true"
+              type="text"
+              dir="ltr"
+              maxLength={10}
+              autoComplete="off"
+              placeholder={t("invitePlaceholder")}
+              className="aria-invalid:!border-red-500 auth-bidi-input h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal focus-visible:border-[#356AE6]"
+            />
+          </div>
+          {errors.inviteCode && (
+            <p id="inviteCode-error" role="alert" className="text-xs leading-6 text-red-700">{errors.inviteCode}</p>
+          )}
+          <p id="inviteCode-hint" className="text-xs leading-6 text-[#596B7D]">
+            {t("inviteHint")}
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="fullName">{shared("fullName")}</Label>
+          <div className="relative">
+            <UserRound aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Input
+              id="fullName"
+              name="fullName"
+              aria-invalid={Boolean(errors.fullName)}
+              aria-describedby={errors.fullName ? "fullName-error" : undefined}
+              aria-required="true"
+              type="text"
+              autoComplete="name"
+              maxLength={100}
+              placeholder={shared("fullNamePlaceholder")}
+              className="aria-invalid:!border-red-500 h-12 rounded-xl border-2 border-[#D8E1E8] ps-10 focus-visible:border-[#356AE6]"
+            />
+          </div>
+          {errors.fullName && (
+            <p id="fullName-error" role="alert" className="text-xs leading-6 text-red-700">{errors.fullName}</p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="username">{t("username")}</Label>
+          <div className="relative">
+            <AtSign aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Input
+              id="username"
+              name="username"
+              aria-invalid={Boolean(errors.username)}
+              aria-describedby={errors.username ? "username-hint username-error" : "username-hint"}
+              aria-required="true"
+              type="text"
+              dir="ltr"
+              autoComplete="username"
+              minLength={3}
+              maxLength={50}
+              placeholder={t("usernamePlaceholder")}
+              className="aria-invalid:!border-red-500 auth-bidi-input h-12 rounded-xl border-2 border-[#D8E1E8] px-10 text-start focus-visible:border-[#356AE6]"
+            />
+          </div>
+          {errors.username && (
+            <p id="username-error" role="alert" className="text-xs leading-6 text-red-700">{errors.username}</p>
+          )}
+          <p id="username-hint" className="text-xs leading-6 text-[#596B7D]">
+            {t("usernameHint")}
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="password">{shared("password")}</Label>
+          <div className="relative">
+            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Input
+              id="password"
+              name="password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "password-error" : undefined}
+              aria-required="true"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={64}
+              placeholder={shared("passwordPlaceholder")}
+              className="aria-invalid:!border-red-500 h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
+            />
+            <button
+              type="button"
+              aria-controls="password"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? shared("hidePassword") : shared("showPassword")}
+              className="auth-password-toggle absolute end-1.5 top-1/2 -translate-y-1/2 text-[#596B7D] hover:text-[#356AE6]"
+            >
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+          </div>
+          {errors.password && (
+            <p id="password-error" role="alert" className="text-xs leading-6 text-red-700">{errors.password}</p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="confirmPassword">{shared("confirmPassword")}</Label>
+          <div className="relative">
+            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#91A0AE]" />
+            <Input
+              id="confirmPassword"
+              name="confirmPassword"
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
+              aria-required="true"
+              type={showConfirmPassword ? "text" : "password"}
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={64}
+              placeholder={shared("confirmPlaceholder")}
+              className="aria-invalid:!border-red-500 h-12 rounded-xl border-2 border-[#D8E1E8] px-10 focus-visible:border-[#356AE6]"
+            />
+            <button
+              type="button"
+              aria-controls="confirmPassword"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              aria-label={showConfirmPassword ? shared("hidePassword") : shared("showPassword")}
+              className="auth-password-toggle absolute end-1.5 top-1/2 -translate-y-1/2 text-[#596B7D] hover:text-[#356AE6]"
+            >
+              {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+          </div>
+          {errors.confirmPassword && (
+            <p id="confirmPassword-error" role="alert" className="text-xs leading-6 text-red-700">{errors.confirmPassword}</p>
+          )}
+        </div>
+
+        {notice && (
+          <p role="status" className="rounded-xl border border-[#D8E7F5] bg-[#F1F6FC] px-4 py-3 text-sm leading-6 text-[#355A7A]">
+            {notice}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          className="group h-13 w-full rounded-xl bg-[#24384D] font-bold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68]"
+        >
+          {t("submit")}
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+        </Button>
+      </form>
+
+      <div className="mt-7 border-t border-[#E8EDF2] pt-6 text-center">
+        <p className="text-sm text-[#596B7D]">
+          {shared("hasAccount")}
+        </p>
+        <Link
+          href="/login"
+          className="mt-3 inline-block text-sm font-bold text-[#356AE6] hover:underline"
+        >
+          {shared("back")}
+        </Link>
+      </div>
+    </div>
+  );
+}

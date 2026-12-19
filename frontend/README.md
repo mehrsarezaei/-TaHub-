@@ -38,13 +38,26 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 
 ## Current scope and known limitations
 
-- The transferred login and dashboard pages are placeholders with mock data.
-- Login currently navigates to the dashboard without server authentication; it is **not** a working security flow.
+- The authentication forms are implemented as UI-only flows; the dashboard still uses mock data.
+- Login displays an integration-pending notice and does not authenticate or redirect. The mock dashboard is not protected.
 - The HTML document defaults to `lang="fa"` and `dir="rtl"`. shadcn's component generator is configured for RTL; the sidebar border uses a direction-aware logical utility.
 - Existing UI components still require a detailed Figma review and Persian visual QA.
 - `next-intl` 4.17.4 is selected. Translation dictionaries live in `messages/fa.json` and `messages/en.json`; `src/i18n/request.ts` currently selects Persian with Asia/Tehran time zone. Login, dashboard and navigation use translation keys. English messages are prepared, but runtime language switching is not implemented. Existing URLs and Cache Components settings are preserved.
 - API integration, cookie/CSRF handling and role-based access are not implemented. Do not treat the mock dashboard as protected.
-- The existing Geist font does not establish a final Persian typography choice. Select a Persian-capable font as part of design-system alignment.
+- Yekan Regular is configured; font redistribution permission and weight rendering remain to be verified.
+
+## Typography
+
+- The UI uses the Yekan regular webfont. The existing file is tracked at `frontend/public/fonts/yekan-regular.woff`; the global stylesheet loads it with `font-display: swap`. Only the regular weight is bundled; heavier weights are synthesized. Redistribution permission is unverified and must be resolved before merge; do not add further font files without a verified license.
+
+## Authentication UI (WT-009)
+
+- The login screen uses a responsive split layout: a navy feature panel with floating preview cards on the inline-start side and a white sign-in card on a subtle dotted surface on the inline-end side.
+- Visual palette: navy `#24384D`, blue `#356AE6`, orange `#F08B3E`, and cool neutral surfaces. Yekan remains the global Persian font.
+- Added staged entrance, floating-card and ambient-orb animations, with `prefers-reduced-motion` support. The original Persian tagline is emphasized with a dimensional orange extruded-text treatment. Hover and focus states remain usable without animation.
+- Login submission is intentionally non-authenticating until the backend session/CSRF flow is implemented; the page displays an explicit integration-pending notice and never redirects to the mock dashboard.
+- Student and professor registration pages exist with preliminary local validation and shared page-entry motion. Real registration flows are not implemented.
+- The auth layout, login and both registration pages use the `next-intl` Persian and English dictionaries. English copy is prepared, but runtime locale switching remains out of scope.
 
 ## WT-005 implementation notes
 
@@ -52,6 +65,15 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 - `WT-005.02`: shadcn/ui and Tailwind configuration exist.
 - `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure is implemented; post-change lint/build passed locally on d8d73fa per frontend lead; runtime language switching and visual QA remain pending.
 - `WT-005.04`: layout and API base URL/client prepared; lint/build passed on a821f50; mocked transport tests passed on ff7cc80; real integration pending.
-- `WT-005.05`: local lint/build passed on a821f50 (2026-12-17), including TypeScript and six static pages; final local lint/build and all eight mocked API scenarios passed on ff7cc80 (9/9 including parent test); working tree clean and .env.local ignored. Merge pending.
+- `WT-005.05`: local lint/build passed on a821f50 (2026-12-17), including TypeScript and six static pages; final local lint/build and all eight mocked API scenarios passed on ff7cc80 (9/9 including parent test); working tree clean and .env.local ignored. WT-005 merged in fe263cc.
 
 See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [Figma review checklist](../docs/prototype/prototype-review-checklist.md).
+
+## WT-009 progress and verification
+
+- WT-009.01 and .02: UI forms implemented, with Persian/English dictionaries, logical positioning, bidirectional placeholders, localized field errors, first-invalid-field focus, and password visibility controls. Student registration normalizes Persian/Arabic digits; 4–20 digits is a preliminary check, not the backend's configurable policy.
+- Accessibility refinements include keyboard focus, larger toggle targets, hint contrast, narrow-screen spacing and reduced-motion CSS.
+- Evidence: build succeeded on 529788e (eight generated static pages, including both registration routes). Translation checks were reported successful; the frontend lead confirmed placeholder corrections, validation scenarios and seven manual responsive/keyboard/readability checks. Final local logs on 4754b77 confirm ESLint, production build and TypeScript success, 8/8 static generation, 9/9 mocked API transport tests (zero failures), clean synchronized branch, dev server ready and student registration HTTP 200. No independent browser audit was performed.
+- Frontend lead confirmed English/LTR rendering (temporary locale and dictionary switch) and reduced-motion browser checks on 2026-12-18. These are user-reported checks, not an independent browser audit. Font redistribution permission and weight review are deferred; Figma review is outside the current UI work. Resolve font permission before public redistribution.
+- WT-009.03–.06 and actual login integration remain pending backend readiness. Use the existing API client and approved contract for majors/search/pagination, CSRF/session renewal, registration auto-login, current user, logout, protected routes, role access, localized error codes, loading/duplicate-submit/network handling and same-origin proxy. Map camelCase form fields to contract snake_case when sending requests. No new mock API is needed.
+- WT-009 remains In Progress; UI completion is not authentication acceptance.
