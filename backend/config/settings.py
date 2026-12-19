@@ -49,6 +49,10 @@ INSTALLED_APPS = [
     # Third-party apps
     "rest_framework",
     "drf_spectacular",
+
+    # Local apps
+    "apps.accounts.apps.AccountsConfig",
+    "apps.academics.apps.AcademicsConfig",
 ]
 
 MIDDLEWARE = [
@@ -150,3 +154,5 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
+
+AUTH_USER_MODEL = "accounts.User"
