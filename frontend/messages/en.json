@@ -183,5 +183,18 @@
     "admin": "Administrator",
     "studentOnly": "Only students can join with a code.",
     "demoOnly": "Local rehearsal only. Use fictional details and a test password."
+  },
+  "Rehearsal": {
+    "demo": "Local rehearsal with temporary data",
+    "loading": "Loading offerings…",
+    "missing": "Offering not found in this rehearsal.",
+    "failure": "Request failed. Refresh the page.",
+    "members": "Course members",
+    "refresh": "Refresh member list",
+    "empty": "No members yet.",
+    "joined": "Enrolled. View my courses",
+    "duplicate": "You already offer this course this term.",
+    "created": "Offering created. Share this code with the test student before leaving this page.",
+    "wrong": "Incorrect code for this offering."
   }
 }

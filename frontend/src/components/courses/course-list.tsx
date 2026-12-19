@@ -1,5 +1,6 @@
 "use client";
 
+import { rehearsal, useOfferings } from "./rehearsal";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -9,11 +10,14 @@ import { demoOfferings, demoTerm } from "@/lib/mock/courses";
 
 export default function CourseList() {
   const t = useTranslations("Courses");
+  const r = useTranslations("Rehearsal");
+  const remote = useOfferings();
   const [query, setQuery] = useState("");
   const q = query.trim().toLocaleLowerCase();
-  const offerings = demoOfferings.filter(({ course, professor }) =>
-    [course.code, t(course.title), t(professor)].some((value) => value.toLocaleLowerCase().includes(q))
+  const offerings = (rehearsal ? remote.items ?? [] : demoOfferings).filter(({ course, professor }) =>
+    [course.code, t(course.title), rehearsal ? professor : t(professor)].some((value) => value.toLocaleLowerCase().includes(q))
   );
+  if (rehearsal && !remote.items) return <p role="status">{r(remote.failed ? "failure" : "loading")}</p>;
   return (
     <>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-[#B9C9D8] bg-white p-3 shadow-sm sm:px-5">
@@ -43,7 +47,7 @@ export default function CourseList() {
               }>
               <dl className="flex flex-wrap justify-between gap-4 rounded-2xl bg-[#F5F7FA] p-4 text-sm">
                 <div><dt className="text-[#52677A]">{t("courseCode")}</dt><dd className="mt-1"><bdi dir="ltr">{course.code}</bdi></dd></div>
-                <div><dt className="text-[#52677A]">{t("professor")}</dt><dd className="mt-1">{t(professor)}</dd></div>
+                <div><dt className="text-[#52677A]">{t("professor")}</dt><dd className="mt-1">{rehearsal ? <bdi>{professor}</bdi> : t(professor)}</dd></div>
                 <div><dt className="text-[#52677A]">{t("term")}</dt><dd className="mt-1"><bdi dir="ltr">{demoTerm}</bdi></dd></div>
               </dl>
               <Link href={`/courses/${id}`} className={`mt-auto ${courseAction}`}>

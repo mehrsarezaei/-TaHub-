@@ -30,7 +30,7 @@ function user(value?: SessionUser) {
   return value;
 }
 
-async function csrf() {
+export async function csrf() {
   const result = await apiRequest<{ csrf_token: string }>("auth/csrf/", { sameOrigin: true });
   if (typeof result?.csrf_token !== "string" || !result.csrf_token.trim()) invalid();
   return result.csrf_token;

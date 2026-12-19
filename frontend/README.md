@@ -106,4 +106,10 @@ Stop any running Next dev server. Run `npm run dev:mock` from frontend and use t
 - Register a new student using a different number or a professor using DEMO123456 (once per process).
 - Refresh after signing in, check the account name and role, sign out, then open /dashboard to confirm redirection. Try a wrong password and a duplicate number.
 - Ctrl+C clears all mock accounts and resets the invitation on restart. Normal npm run dev uses your configured mode again.
-- Run npm run test:mock for HTTP checks. This mock approximates registration validation and session behavior. It cannot verify Django CSRF policy, database persistence, authorization or course creation and enrollment. Courses remain UI samples.
+- Run npm run test:mock for HTTP checks. This mock approximates registration validation and session behavior. It cannot verify Django policy, authorization or database persistence.
+
+### Course rehearsal (dev:mock only)
+
+Use two isolated browser profiles on the same local origin. As demo.prof, open /courses/new and create an offering. Save the code before opening the roster. In a separate student session open /courses, select the offering and enter its code. Refresh /my-courses, then refresh the professor roster. The student and other professors cannot read that roster. The list starts empty on each restart. No enrollment survives a mock server restart.
+
+The process uses a temporary in-memory map with demo-only identifiers and response fields. The Django P1 integration, final schemas and PostgreSQL evidence for WT-011/012 remain pending. Normal preview and Django authentication modes retain static course previews.

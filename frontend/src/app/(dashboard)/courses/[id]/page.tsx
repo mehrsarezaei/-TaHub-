@@ -1,3 +1,4 @@
+import RehearsalDetails from "@/components/courses/rehearsal-details";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { BookOpen, KeyRound, LockKeyhole } from "lucide-react";
@@ -12,6 +13,9 @@ export function generateStaticParams() {
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1") {
+    return <RehearsalDetails key={id} id={id} />;
+  }
   const offering = demoOfferings.find((item) => item.id === id);
   if (!offering) notFound();
   const t = await getTranslations("Courses");
