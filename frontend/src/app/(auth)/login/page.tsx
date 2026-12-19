@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
+  const sessionText = useTranslations("Session");
   const t = useTranslations("Login");
   const [showPassword, setShowPassword] = useState(false);
   const { busy, notice, setNotice, submit, busyLabel } = useAuthSubmit();
@@ -51,6 +52,9 @@ export default function LoginPage() {
         <p className="text-sm leading-7 text-[#69798A]">{t("description")}</p>
       </div>
 
+      {process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1" && (
+        <p className="mt-4 rounded-xl bg-orange-50 p-3 text-sm text-orange-950">{sessionText("demoOnly")}</p>
+      )}
       <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="identifier" className="text-sm font-semibold text-[#24384D]">{t("identifier")}</Label>

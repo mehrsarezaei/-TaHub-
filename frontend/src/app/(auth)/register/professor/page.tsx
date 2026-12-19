@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function ProfessorRegisterPage() {
+  const sessionText = useTranslations("Session");
   const t = useTranslations("ProfessorRegistration");
   const shared = useTranslations("Registration");
   const [showPassword, setShowPassword] = useState(false);
@@ -82,6 +83,9 @@ export default function ProfessorRegisterPage() {
         </p>
       </div>
 
+      {process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1" && (
+        <p className="mt-4 rounded-xl bg-orange-50 p-3 text-sm text-orange-950">{sessionText("demoOnly")}</p>
+      )}
       <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="inviteCode">{t("inviteCode")}</Label>

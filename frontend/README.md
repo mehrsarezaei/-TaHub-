@@ -97,3 +97,13 @@ See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [
 ## My courses preview (WT-016.02)
 
 Open `/my-courses` from desktop or mobile navigation. Switch between sample student and professor views. The current term is selected initially. Try 1404-2 for archived offerings and 1404-1 for an empty list. All terms resets the filter. Cards summarize existing memberships or teaching assignments without linking to a non-member join form. The switch is only a preview control and is hidden in API mode. Replace sample data with authenticated `GET /my/offerings/` and derive the role from the session during integration.
+
+## Local authentication rehearsal
+
+Stop any running Next dev server. Run `npm run dev:mock` from frontend and use the printed 127.0.0.1 address with /login. No .env changes or Django installation are needed. This command starts a loopback-only temporary API and Next dev. Use only fictional credentials. Avoid running two Next instances in the same directory.
+
+- Student: 40312345678. Professor: demo.prof. Both demo passwords: DemoOnly123!
+- Register a new student using a different number or a professor using DEMO123456 (once per process).
+- Refresh after signing in, check the account name and role, sign out, then open /dashboard to confirm redirection. Try a wrong password and a duplicate number.
+- Ctrl+C clears all mock accounts and resets the invitation on restart. Normal npm run dev uses your configured mode again.
+- Run npm run test:mock for HTTP checks. This mock approximates registration validation and session behavior. It cannot verify Django CSRF policy, database persistence, authorization or course creation and enrollment. Courses remain UI samples.

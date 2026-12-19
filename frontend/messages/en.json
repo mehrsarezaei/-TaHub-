@@ -181,6 +181,7 @@
     "student": "Student",
     "professor": "Professor",
     "admin": "Administrator",
-    "studentOnly": "Only students can join with a code."
+    "studentOnly": "Only students can join with a code.",
+    "demoOnly": "Local rehearsal only. Use fictional details and a test password."
   }
 }
