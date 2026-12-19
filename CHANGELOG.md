@@ -1,5 +1,10 @@
 # TAHub Documentation Changelog
 
+## Frontend rehearsal and Django handoff (2026-12-19)
+
+- Recorded auth client checks (ef7f124), browser rehearsal (a8881cf, a9a8e8d) and local HTTP test evidence in the [second presentation guide](docs/planning/presentation-2-rehearsal.md).
+- Updated [integration instructions](docs/api/frontend-integration.md) for preview, mock and Django auth. Live course integration, server authorization and database verification remain open.
+
 ## WT-009 — browser QA follow-up (2026-12-18)
 
 - Frontend lead confirmed English/LTR rendering and reduced-motion browser checks. No permanent locale change or application code change was made.
