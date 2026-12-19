@@ -1,4 +1,7 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useSessionUser } from "@/components/auth/session-gate";
 import Link from "next/link";
 import { ArrowRight, BookOpen, GraduationCap, Sparkles } from "lucide-react";
 
@@ -25,8 +28,11 @@ function ReadingIllustration() {
   );
 }
 
-export default async function DashboardPage() {
-  const t = await getTranslations("Courses");
+export default function DashboardPage() {
+  const t = useTranslations("Courses");
+  const user = useSessionUser();
+  const visible = paths.filter((path) => !user || user.role === "admin" ||
+    (user.role === "student" ? path.href === "/courses" : path.href === "/courses/new"));
 
   return (
     <section className="mx-auto max-w-5xl space-y-6">
@@ -45,7 +51,7 @@ export default async function DashboardPage() {
       </header>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        {paths.map(({ href, icon: Icon, title, description, action }) => (
+        {visible.map(({ href, icon: Icon, title, description, action }) => (
           <article key={href} className="auth-enter auth-delay-1 flex">
             <Link href={href} className="group relative flex w-full flex-col overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white p-6 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] transition duration-300 hover:border-[#7597C2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#356AE6] motion-safe:hover:-translate-y-1 motion-reduce:transition-none sm:p-8">
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />

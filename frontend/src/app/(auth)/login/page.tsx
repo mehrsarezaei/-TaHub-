@@ -1,8 +1,11 @@
 "use client";
 
+import { liveAuth } from "@/lib/auth/session";
+import { useAuthSubmit } from "@/lib/auth/use-auth-submit";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { normalizeDigits } from "@/lib/auth/validation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +14,7 @@ import { Label } from "@/components/ui/label";
 export default function LoginPage() {
   const t = useTranslations("Login");
   const [showPassword, setShowPassword] = useState(false);
-  const [notice, setNotice] = useState("");
+  const { busy, notice, setNotice, submit, busyLabel } = useAuthSubmit();
   const [errors, setErrors] = useState<Partial<Record<"identifier" | "password", string>>>({});
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -30,7 +33,8 @@ export default function LoginPage() {
       if (field instanceof HTMLElement) field.focus();
       return;
     }
-    setNotice(t("backendPending"));
+    if (!liveAuth) return setNotice(t("backendPending"));
+    void submit({ endpoint: "login", body: { identifier: normalizeDigits(identifier), password } });
   }
 
   return (
@@ -103,9 +107,10 @@ export default function LoginPage() {
 
         <Button
           type="submit"
+          disabled={busy}
           className="group h-13 w-full rounded-xl bg-[#24384D] text-sm font-bold text-white shadow-lg shadow-[#24384D]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68] hover:shadow-xl"
         >
-          <span>{t("submit")}</span>
+          <span>{busy ? busyLabel : t("submit")}</span>
           <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
         </Button>
 

@@ -1,6 +1,9 @@
 "use client";
 
+import { liveAuth } from "@/lib/auth/session";
+import { useAuthSubmit } from "@/lib/auth/use-auth-submit";
 import { useState, type FormEvent } from "react";
+import MajorPicker from "@/components/auth/major-picker";
 import Link from "next/link";
 import { normalizeDigits } from "@/lib/auth/validation";
 import { useTranslations } from "next-intl";
@@ -23,7 +26,7 @@ export default function StudentRegisterPage() {
   const shared = useTranslations("Registration");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [notice, setNotice] = useState("");
+  const { busy, notice, setNotice, submit, busyLabel } = useAuthSubmit();
   const [errors, setErrors] = useState<Partial<Record<"fullName" | "studentNumber" | "majorId" | "password" | "confirmPassword", string>>>({});
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -52,7 +55,8 @@ export default function StudentRegisterPage() {
       if (field instanceof HTMLElement) field.focus();
       return;
     }
-    setNotice(t("pending"));
+    if (!liveAuth) return setNotice(t("pending"));
+    void submit({ endpoint: "students", body: { full_name: fullName, student_number: studentNumber, major_id: Number(majorId), password, password_confirm: confirmPassword } });
   }
 
   return (
@@ -126,6 +130,7 @@ export default function StudentRegisterPage() {
           )}
         </div>
 
+        {liveAuth ? <MajorPicker error={errors.majorId} /> : (
         <div className="space-y-2">
           <Label htmlFor="majorId">{t("major")}</Label>
           <div className="relative">
@@ -153,6 +158,7 @@ export default function StudentRegisterPage() {
             {t("majorHint")}
           </p>
         </div>
+        )}
 
         <div className="space-y-2">
           <Label htmlFor="password">{shared("password")}</Label>
@@ -226,9 +232,10 @@ export default function StudentRegisterPage() {
 
         <Button
           type="submit"
+          disabled={busy}
           className="group h-13 w-full rounded-xl bg-[#24384D] font-bold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68]"
         >
-          {t("submit")}
+          {busy ? busyLabel : t("submit")}
           <ArrowRight aria-hidden="true" className="size-4 transition-transform rtl:-scale-x-100 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
         </Button>
       </form>

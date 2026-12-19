@@ -36,14 +36,20 @@ In the frontend directory, copy `.env.example` to `.env.local` (Windows CMD: `co
 
 The API test script uses Node's built-in test runner and the existing TypeScript dependency, with mocked fetch; it does not contact Django.
 
-## Current scope and known limitations
+## WT-009 auth integration (frontend only)
+
+Default preview keeps the demo available offline. In frontend/.env.local set NEXT_PUBLIC_AUTH_MODE=api and restart npm run dev for API mode. Use http://localhost:3000/login. Next dev forwards /api/v1/ to Django on 127.0.0.1:8000. Auth always uses the browser origin, ignoring NEXT_PUBLIC_API_URL. Confirm Django accepts the development host and trusted frontend origin with the backend owner. Production requires a same-origin reverse proxy and API mode at build time.
+
+Smoke check: fetch majors, register or sign in, verify CSRF renewal and /auth/me/, refresh the dashboard, test student denial of /courses/new, then sign out and revisit the dashboard. Verify the actual server rejects unauthorized operations separately. The client gate only controls display. All course data and course submissions remain previews pending the P1 contract. Do not rely on UI filtering for access control.
+
+## Preview mode and previous milestones
 
 - The authentication forms are implemented as UI-only flows; the dashboard still uses mock data.
 - Login displays an integration-pending notice and does not authenticate or redirect. The mock dashboard is not protected.
 - The HTML document defaults to `lang="fa"` and `dir="rtl"`. shadcn's component generator is configured for RTL; the sidebar border uses a direction-aware logical utility.
 - Existing UI components still require a detailed Figma review and Persian visual QA.
 - `next-intl` 4.17.4 is selected. Translation dictionaries live in `messages/fa.json` and `messages/en.json`; `src/i18n/request.ts` currently selects Persian with Asia/Tehran time zone. Login, dashboard and navigation use translation keys. English messages are prepared, but runtime language switching is not implemented. Existing URLs and Cache Components settings are preserved.
-- API integration, cookie/CSRF handling and role-based access are not implemented. Do not treat the mock dashboard as protected.
+- Preview mode skips network authentication and role checks. Do not treat the mock dashboard as protected.
 - Yekan Regular is configured; font redistribution permission and weight rendering remain to be verified.
 
 ## Typography
@@ -75,7 +81,7 @@ See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [
 - Accessibility refinements include keyboard focus, larger toggle targets, hint contrast, narrow-screen spacing and reduced-motion CSS.
 - Evidence: build succeeded on 529788e (eight generated static pages, including both registration routes). Translation checks were reported successful; the frontend lead confirmed placeholder corrections, validation scenarios and seven manual responsive/keyboard/readability checks. Final local logs on 4754b77 confirm ESLint, production build and TypeScript success, 8/8 static generation, 9/9 mocked API transport tests (zero failures), clean synchronized branch, dev server ready and student registration HTTP 200. No independent browser audit was performed.
 - Frontend lead confirmed English/LTR rendering (temporary locale and dictionary switch) and reduced-motion browser checks on 2026-12-18. These are user-reported checks, not an independent browser audit. Font redistribution permission and weight review are deferred; Figma review is outside the current UI work. Resolve font permission before public redistribution.
-- WT-009.03–.06 and actual login integration remain pending backend readiness. Use the existing API client and approved contract for majors/search/pagination, CSRF/session renewal, registration auto-login, current user, logout, protected routes, role access, localized error codes, loading/duplicate-submit/network handling and same-origin proxy. Map camelCase form fields to contract snake_case when sending requests. No new mock API is needed.
+- WT-009.03–.06 still require live backend verification. Use the existing API client and approved contract for majors/search/pagination, CSRF/session renewal, registration auto-login, current user, logout, protected routes, role access, localized error codes, loading/duplicate-submit/network handling and same-origin proxy. Map camelCase form fields to contract snake_case when sending requests. No new mock API is needed.
 - WT-009 remains In Progress; UI completion is not authentication acceptance.
 
 
@@ -90,4 +96,4 @@ See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [
 
 ## My courses preview (WT-016.02)
 
-Open `/my-courses` from desktop or mobile navigation. Switch between sample student and professor views. The current term is selected initially. Try 1404-2 for archived offerings and 1404-1 for an empty list. All terms resets the filter. Cards summarize existing memberships or teaching assignments without linking to a non-member join form. The switch is only a preview control. Replace sample data with authenticated `GET /my/offerings/` and derive the role from the session during integration.
+Open `/my-courses` from desktop or mobile navigation. Switch between sample student and professor views. The current term is selected initially. Try 1404-2 for archived offerings and 1404-1 for an empty list. All terms resets the filter. Cards summarize existing memberships or teaching assignments without linking to a non-member join form. The switch is only a preview control and is hidden in API mode. Replace sample data with authenticated `GET /my/offerings/` and derive the role from the session during integration.

@@ -2,15 +2,20 @@
 
 import { ArrowRight } from "lucide-react";
 import { courseAction, courseField } from "./course-ui";
+import { useSessionUser } from "@/components/auth/session-gate";
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 
 export default function JoinForm() {
+  const user = useSessionUser();
+  const session = useTranslations("Session");
   const t = useTranslations("Courses");
   const [code, setCode] = useState("");
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  if (user && user.role !== "student") return <p>{session("studentOnly")}</p>;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

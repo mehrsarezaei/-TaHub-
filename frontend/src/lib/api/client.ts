@@ -16,10 +16,11 @@ type ApiOptions = {
   body?: unknown;
   signal?: AbortSignal;
   csrfToken?: string;
+  sameOrigin?: boolean;
 };
 
-function endpointUrl(path: string): URL {
-  const configured = process.env.NEXT_PUBLIC_API_URL;
+function endpointUrl(path: string, sameOrigin = false): URL {
+  const configured = sameOrigin ? window.location.origin + "/api/v1/" : process.env.NEXT_PUBLIC_API_URL;
   if (!configured) {
     throw new ApiError(0, "API_NOT_CONFIGURED", "API base URL is missing.");
   }
@@ -38,7 +39,7 @@ export async function apiRequest<T>(
   path: string,
   options: ApiOptions = {},
 ): Promise<T | undefined> {
-  const url = endpointUrl(path);
+  const url = endpointUrl(path, options.sameOrigin);
   const headers = new Headers({ Accept: "application/json" });
   if (options.body !== undefined) headers.set("Content-Type", "application/json");
   if (options.csrfToken) headers.set("X-CSRFToken", options.csrfToken);

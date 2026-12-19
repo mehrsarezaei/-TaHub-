@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSessionUser } from "@/components/auth/session-gate";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRight, BookOpen, GraduationCap, LibraryBig } from "lucide-react";
@@ -10,7 +11,9 @@ import { CoursePanel, courseField } from "./course-ui";
 export default function MyCourses() {
   const t = useTranslations("MyCourses");
   const courses = useTranslations("Courses");
-  const [role, setRole] = useState<PreviewRole>("student");
+  const user = useSessionUser();
+  const [previewRole, setRole] = useState<PreviewRole>("student");
+  const role = user && user.role !== "admin" ? user.role : previewRole;
   const [term, setTerm] = useState<string>(demoTerm);
   const items = getPreviewCourses(role, term);
   const student = role === "student";
@@ -18,7 +21,7 @@ export default function MyCourses() {
   return (
     <>
       <div className="flex flex-wrap items-end gap-4 rounded-3xl border-2 border-[#B9C9D8] bg-white p-5 text-[#24384D] shadow-sm">
-        <fieldset className="min-w-0 flex-1 basis-56">
+        {!user && <fieldset className="min-w-0 flex-1 basis-56">
           <legend className="mb-2 font-bold">{t("view")}</legend>
           <div className="flex rounded-xl bg-[#EEF3F8] p-1">
             {(["student", "professor"] as const).map((value) => (
@@ -29,7 +32,7 @@ export default function MyCourses() {
               </button>
             ))}
           </div>
-        </fieldset>
+        </fieldset>}
         <label className="min-w-0 flex-1 basis-52">
           <span className="mb-2 block font-bold">{courses("term")}</span>
           <select className={courseField} value={term} onChange={(event) => setTerm(event.target.value)}>

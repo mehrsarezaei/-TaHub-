@@ -1,7 +1,8 @@
 "use client";
 
-import { GraduationCap, LogOut } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { AccountMenu } from "@/components/auth/session-gate";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navItems } from "@/config/nav";
@@ -20,9 +21,7 @@ export default function Topbar() {
         <div className="hidden items-center gap-3 text-lg font-bold md:flex">
           {current && <><current.icon aria-hidden="true" className="size-5 text-[#356AE6]" />{t(current.title)}</>}
         </div>
-        <Link href="/login" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#CBD7E3] px-4 text-sm hover:bg-[#EEF3F8]">
-          <LogOut aria-hidden="true" className="size-4 rtl:rotate-180" />{t("logout")}
-        </Link>
+        <AccountMenu />
       </div>
       <nav className="flex flex-wrap gap-5 md:hidden">
         {navItems.map(({ title, href }) => (
