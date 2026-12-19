@@ -19,7 +19,8 @@
   "Navigation": {
     "dashboard": "Dashboard",
     "logout": "Log out",
-    "courses": "Course offerings"
+    "courses": "Course offerings",
+    "myCourses": "My courses"
   },
   "Dashboard": {
     "students": "Total Students",
@@ -141,5 +142,16 @@
     "professorOne": "Sample professor one",
     "professorTwo": "Sample professor two",
     "welcomeAccent": "learning workspace"
+  },
+  "MyCourses": {
+    "title": "My courses",
+    "description": "Browse enrolled or taught courses by term.",
+    "view": "Preview as",
+    "all": "All terms",
+    "archived": "Archived",
+    "joined": "Enrolled",
+    "teaching": "Teaching",
+    "emptyStudent": "You have no enrollments this term.",
+    "emptyProfessor": "You have no offerings this term."
   }
 }

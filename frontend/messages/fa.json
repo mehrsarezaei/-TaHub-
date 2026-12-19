@@ -19,7 +19,8 @@
   "Navigation": {
     "dashboard": "داشبورد",
     "logout": "خروج",
-    "courses": "فهرست ارائه‌ها"
+    "courses": "فهرست ارائه‌ها",
+    "myCourses": "درس‌های من"
   },
   "Dashboard": {
     "students": "تعداد دانشجویان",
@@ -141,5 +142,16 @@
     "professorOne": "استاد نمونه اول",
     "professorTwo": "استاد نمونه دوم",
     "welcomeAccent": "خوش آمدید"
+  },
+  "MyCourses": {
+    "title": "درس‌های من",
+    "description": "درس‌های دانشجو یا ارائه‌های استاد را بر اساس ترم ببینید.",
+    "view": "نمایش از دید",
+    "all": "همهٔ ترم‌ها",
+    "archived": "بایگانی‌شده",
+    "joined": "عضو درس",
+    "teaching": "در حال تدریس",
+    "emptyStudent": "در این ترم عضو هیچ درسی نیستید.",
+    "emptyProfessor": "در این ترم درسی ارائه نکرده‌اید."
   }
 }

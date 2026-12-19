@@ -87,3 +87,7 @@ See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [
 - Form submissions perform local checks only. They neither call APIs nor create data or validate/generate join codes. No secret codes are embedded in fixtures.
 - Both translation dictionaries are supplied; Persian remains the default. Runtime language switching remains pending.
 - Backend integration, authorization, real data/search, and WT-011 acceptance tests remain pending. Do not mark WT-011.05 complete until the real endpoints are wired and verified. Verify lint, build, API transport tests and mobile/RTL rendering locally.
+
+## My courses preview (WT-016.02)
+
+Open `/my-courses` from desktop or mobile navigation. Switch between sample student and professor views. The current term is selected initially. Try 1404-2 for archived offerings and 1404-1 for an empty list. All terms resets the filter. Cards summarize existing memberships or teaching assignments without linking to a non-member join form. The switch is only a preview control. Replace sample data with authenticated `GET /my/offerings/` and derive the role from the session during integration.
