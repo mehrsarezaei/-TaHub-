@@ -2,7 +2,7 @@
 
 # ‏برنامهٔ آزمون فازهای صفر و یک — ⁦TAHub⁩
 
-‏**نسخه:** ⁦1.1⁩ · **تاریخ:** ۲۵ آذر ۱۴۰۵
+‏**نسخه:** ⁦1.2⁩ · **تاریخ:** ۲۸ آذر ۱۴۰۵
 
 ## ‏۱. هدف
 
@@ -16,6 +16,25 @@
 | `API/Integration` | `pytest-django` + `DRF APIClient` | ‏نشست، ⁦`permission`⁩، ⁦`CRUD`⁩ و ⁦`transaction`⁩ |
 | ‏⁦`E2E`⁩ مسیر اصلی | ‏⁦`Playwright`⁩ در صورت آمادگی | ‏ورود، ساخت ارائه، پیوستن و مشاهده صفحه درس |
 | `Manual smoke` | ‏مرورگر | ‏دمو و بررسی ⁦`RTL`⁩، خطاها و حالت‌های ⁦`responsive`⁩ |
+
+## ‏شواهد فعلی و اجرای مجدد
+
+| مرحله | وضعیت |
+|---|---|
+| WT-007 | گزارش BE: migration محلی و ۱۸ تست accounts موفق؛ تکرار روی شاخه همگام‌شده و بازبینی مستقل باقی است. |
+| WT-009 | UI در main؛ lint/build و ۹ تست transport طبق گزارش FE؛ ورود واقعی هنوز بررسی نشده است. |
+| WT-011 | شاخه جدا؛ ۷ از ۷ تست HTTP Mock به‌صورت مستقل موفق؛ FE همچنین lint/build و ۱۹ تست API transport را گزارش کرده است. |
+| پذیرش واقعی | هنوز باز؛ استفاده از Django/PostgreSQL، بررسی نشست و CSRF، حساب غیرفعال، رشته، دعوت استاد، مالکیت و ذخیره پس از reload/restart لازم است. |
+
+‏پس از دریافت WT-007، از پوشه backend با Python محیط مجازی اجرا شود:
+
+```powershell
+.\.venvTAHUB\Scripts\python.exe manage.py check
+.\.venvTAHUB\Scripts\python.exe manage.py makemigrations --check --dry-run
+.\.venvTAHUB\Scripts\python.exe manage.py test apps.accounts -v 2
+```
+
+‏آزمون مدل، آزمون transport با fetch ساختگی، سرور Mock در حافظه و آزمون انتهابه‌انتهای واقعی چهار سطح جدا هستند. گزارش دمو باید سطحی را که واقعاً اجرا شده مشخص کند.
 
 ## ‏۳. سناریوهای الزامی
 

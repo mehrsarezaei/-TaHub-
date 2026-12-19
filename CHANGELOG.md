@@ -1,5 +1,12 @@
 # TAHub Documentation Changelog
 
+## WT-007 / WT-009 / WT-011 — cross-branch reconciliation (2026-12-19)
+
+- Main snapshot `a3e32b8` contains the WT-009 UI merge. Real Django authentication remains pending.
+- WT-007 custom user, Major, StudentNumberSettings, migrations and 18 passing accounts tests were reported by the backend lead locally; commit/merge and independent verification remain pending.
+- WT-011 frontend branch `c894f80` is seven commits ahead of main and not merged at review time. It prepares the auth client, session flows and course rehearsal; independent mock HTTP tests passed 7/7. This does not establish real API integration or PostgreSQL persistence.
+- Preserved the agreed API contract and conceptual ERD; updated setup, task status, and test evidence. Font permission and real end-to-end acceptance remain open.
+
 ## WT-009 — browser QA follow-up (2026-12-18)
 
 - Frontend lead confirmed English/LTR rendering and reduced-motion browser checks. No permanent locale change or application code change was made.

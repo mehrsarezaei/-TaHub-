@@ -8,7 +8,7 @@
 TAHub/
 ├── backend/
 │   ├── config/
-│   │   ├── settings/
+│   │   ├── settings.py
 │   │   ├── urls.py
 │   │   ├── asgi.py
 │   │   └── wsgi.py
@@ -34,7 +34,7 @@ TAHub/
 │       └── en.json
 ├── ai-service/
 ├── docs/
-├── docker-compose.yml
+├── compose.yml
 ├── .env.example
 ├── .gitignore
 ├── CONTRIBUTING.md
@@ -52,7 +52,9 @@ TAHub/
 
 ‏ماژول‌های ⁦`assignments`⁩، ⁦`teaching_assistants`⁩، ⁦`reviews`⁩ و ⁦`ai_integration`⁩ در فازهای بعد اضافه می‌شوند.
 
-## ‏ساختار داخلی یک اپ
+## ‏وضعیت پیاده‌سازی و ساختار پیشنهادی داخلی یک اپ
+
+‏در WT-007 طبق گزارش توسعه محلی، اپ‌های accounts و academics شامل مدل‌ها، migrationها و فایل تنظیم اپ هستند؛ UserManager در accounts/managers.py و تست‌های فعلی در accounts/tests.py قرار دارند. ساختار زیر هدف توسعه است، نه فهرست فایل‌های موجود؛ serializers، views و urls برای API واقعی در WT-008 تکمیل می‌شوند. پوشه tests فقط در صورت نیاز به تفکیک تست‌ها ایجاد می‌شود.
 
 ```text
 accounts/
