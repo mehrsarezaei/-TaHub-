@@ -14,6 +14,10 @@
 
 ‏مدل InviteCode مطابق ERD در migration 0004 در main ثبت شده است: هش کلیددار SHA-256، چهار کاراکتر پایانی، ادمین سازنده، نام یادآوری اختیاری، انقضا، زمان مصرف/لغو، رابطه یک‌به‌یک اختیاری با کاربر مصرف‌کننده. کد خام ذخیره نمی‌شود. تولید/مصرف در سرویس و View با transaction انجام می‌شود؛ مدیریت کامل ادمین در WT-013 و تست رقابت واقعی باقی است. شکل منطقی ERD تغییر نکرده است.
 
+## ‏یادداشت پیاده‌سازی WT-011 (۲۹ آذر ۱۴۰۵)
+
+‏مدل‌های Term و Course در academics و CourseOffering و Membership در courses طبق ERD رسمی پیاده‌سازی شده‌اند. Term.code دقیقاً ۴ رقم ASCII و رقم اول ۲ تا ۹؛ is_active با قید یکتای شرطی. Course.code یکتا و uppercase (حداکثر ۵۰)، name حداکثر ۱۵۰. CourseOffering دارای course/term/professor با PROTECT، join_code یکتای ۶ کاراکتری nullable، telegram_link اختیاری (حداکثر ۵۰۰)، is_cancelled و created_at است. Membership دارای user/offering با PROTECT، status، enrollment_source، joined_at، status_changed_at و یکتایی زوج است. ساخت و عضویت از مسیر Service اتمیک‌اند. مدل‌های بعدی هنوز ساخته نشده‌اند؛ شکل draw.io فیلدهای لازم را از قبل داشت و تغییر ساختاری ندارد.
+
 ## ‏۱. محدوده موجودیت‌ها
 
 | ‏موجودیت | ‏مسئولیت |

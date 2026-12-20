@@ -2,11 +2,11 @@
 
 # ‏قرارداد ⁦API⁩ فازهای صفر و یک — ⁦TAHub⁩
 
-‏**نسخه:** ⁦0.3.2⁩ · **وضعیت:** هفت عملیات P0 پیاده‌سازی در main؛ سایر مسیرها پیش‌نویس · **تاریخ:** ۲۹ آذر ۱۴۰۵
+‏**نسخه:** ⁦0.4.0⁩ · **وضعیت:** هفت عملیات P0 در main و هشت عملیات مسیر دموی P1 در شاخه بک‌اند؛ سایر مسیرها پیش‌نویس · **تاریخ:** ۲۹ آذر ۱۴۰۵
 
 ‏این قرارداد قبل از پیاده‌سازی هر ⁦`endpoint`⁩ با تیم مرور می‌شود. مسیرها نسخه‌دارند و نام نهایی مسیرهای ⁦API⁩ در اولین پیاده‌سازی تثبیت می‌شود.
 
-**یادداشت اجرای فرانت:** [راهنمای اتصال مرورگر، کوکی و CSRF](frontend-integration.md)؛ OpenAPI شامل هفت عملیات احراز هویت/رشته‌هاست؛ نسخه 0.3.2 فقط پاسخ محدودسازی ثبت‌نام استاد را به توافق 0.3.1 اضافه می‌کند.
+**یادداشت اجرای فرانت:** [راهنمای اتصال مرورگر، کوکی و CSRF](frontend-integration.md)؛ OpenAPI نسخه 0.4.0 شامل پانزده عملیات است؛ هفت عملیات قبلی بدون تغییر و هشت عملیات دموی P1. اتصال واقعی FE باز است.
 
 ## ‏۱. قرارداد عمومی
 
@@ -133,9 +133,9 @@ next و previous آدرس صفحه یا null هستند. سایر فهرست‌�
 
 | `Method` | `Path` | `Auth/Role` | `Input` | `Success` | ‏خطاهای مهم |
 |---|---|---|---|---|---|
-| `GET` | `/offerings/` | ‏واردشده | `term`, `mine`, `page` | ‏فهرست ارائه‌های مجاز | 401 |
+| `GET` | `/offerings/` | ‏واردشده | `term`, `mine`, `query`, `page` | ‏فهرست ارائه‌های مجاز | 401 |
 | `GET` | `/offerings/{id}/public-info/` | ‏عمومی | — | `course`, `professor`, `term`, `enrollment_open` | 404 |
-| `POST` | `/offerings/` | Professor/Admin | course_id, term_id (current) | 201 offering | 403, 400, 409 |
+| `POST` | `/offerings/` | Professor/Admin | course_id, term_id (current), professor_id (required for Admin) | 201 offering | 400, 401, 403, 409, 503 |
 | `PATCH` | `/offerings/{id}/` | `Owner Professor/Admin` | ‏فیلدهای مجاز | 200 `offering` | 403, 404, 409 |
 | `POST` | `/offerings/{id}/cancel/` | Owner Professor/Admin | — | 200 offering | 403, 404 |
 | `POST` | `/offerings/{id}/restore/` | `Owner Professor/Admin` | — | ‏⁦200⁩ ⁦`offering`⁩ + ⁦`Join Code`⁩ تازه | 403, 404, 409 |
@@ -216,8 +216,73 @@ next و previous آدرس صفحه یا null هستند. سایر فهرست‌�
 
 AC-01 تا AC-11 طبق اعلام مسئول بک‌اند با فرانت توافق شده‌اند: ورود خودکار، قواعد نام کاربری، نام کامل ۱۰۰، نشست ۱۴ روزه، صفحه‌بندی ۲۰، رشته‌ها عمومی، UserSummary مشترک، Same Origin و رمز ۸ تا ۶۴ با اعتبارسنجی Django.
 
-فایل `openapi.yaml` فعلاً فقط هفت عملیات احراز هویت و رشته‌ها را پوشش می‌دهد. Swagger پیش از پیاده‌سازی برای مشاهده قرارداد و پس از پیاده‌سازی برای تست دستی استفاده می‌شود. schema تولیدشده از DRF-Spectacular جداگانه با قرارداد مقایسه خواهد شد. سایر بخش‌های P0/P1 بدون تغییر در وضعیت پیش‌نویس باقی می‌مانند.
+فایل OpenAPI 0.4.0 هفت عملیات P0 بدون تغییر و هشت عملیات واقعی مسیر P1 را پوشش می‌دهد. schema تولیدی ارسالی مسئول بک‌اند از نظر ۱۵ مسیر/متد و مجموعه وضعیت‌های HTTP تطبیق داده شد؛ owner در هر دو ساختار پاسخ schema مجدداً تولیدشده به‌درستی boolean است. اعتبارسنجی مستقل کامل استاندارد OpenAPI انجام نشده است. سایر قابلیت‌ها در پیش‌نویس هستند.
 
-تصمیم‌های بازبینی فیگما نیز ثبت شدند: Pagination بیست‌تایی، نمایش یک‌باره کد دعوت و ذخیره هش، فهرست مدیریت ماسک‌شده و عضویت فقط از صفحه ارائه. سایر قراردادهای P0/P1 پیش از پیاده‌سازی همان قابلیت تکمیل می‌شوند؛ مدیریت حساب‌ها، جزئیات ارائه و فهرست قابل جستجو، حذف مجاز رشته/درس، اساتید و اطلاعات دفتر و اطلاعیه سراسری از موارد نیازمند تکمیل هستند. قابلیت‌های Should به Must ارتقا نیافته‌اند. هیچ API واقعی یا migration در این مرحله ایجاد نشده است.
+تصمیم‌های بازبینی فیگما نیز ثبت شدند: Pagination بیست‌تایی، نمایش یک‌باره کد دعوت و ذخیره هش، فهرست مدیریت ماسک‌شده و عضویت فقط از صفحه ارائه. سایر قراردادهای P0/P1 پیش از پیاده‌سازی همان قابلیت تکمیل می‌شوند؛ مدیریت حساب‌ها، جزئیات ارائه و فهرست قابل جستجو، حذف مجاز رشته/درس، اساتید و اطلاعات دفتر و اطلاعیه سراسری از موارد نیازمند تکمیل هستند. قابلیت‌های Should به Must ارتقا نیافته‌اند. این یادداشت به مرحله اولیه قرارداد مربوط بود؛ APIها و migrationهای WT-007/008/011 اکنون پیاده‌سازی شده‌اند.
+
+## ‏۹. قرارداد اجرایی مسیر ارائه دوم (WT-011) — 0.4.0
+
+### ‏قواعد مشترک
+
+- شناسه‌ها عدد صحیح مثبت هستند؛ code یک رشته است. کد ترم دقیقاً چهار رقم ASCII با رقم اول ۲ تا ۹ (مثال 4051)، نه 1405-1. کد درس مرجع uppercase و نام واقعی از API می‌آید.
+- فهرست‌های صفحه‌بندی‌شده شکل count، next، previous و results دارند؛ page از ۱، هر صفحه ۲۰. term شناسه عددی ترم است (نه code)، all یا عدم ارسال یعنی بدون فیلتر. query جستجو قبل از صفحه‌بندی؛ mine فقط true/false/1/0.
+- فیلد owner و joined از نشست کاربر محاسبه می‌شوند و boolean هستند. owner یعنی استاد همان ارائه؛ joined یعنی عضویت active. UI نباید مجوز را جایگزین کنترل بک‌اند کند.
+- در پاسخ عمومی/فهرست همگانی ارائه، join_code و داده خصوصی ارسال نمی‌شود. پاسخ ساخت برای سازنده مجاز و درس‌های من برای استاد مالک کد را دارند. student_count فقط برای استاد در درس‌های من است و تعداد رکوردهای عضویت active را می‌شمارد.
+- در درخواست‌های POST توکن CSRF تازه و نشست معتبر لازم است. کد عضویت ۶ کاراکتری با حروف بدون I/L/O و ارقام ۲ تا ۹؛ تلاش داخلی تولید کد یکتا ۱۰ بار در هر ایجاد، نه محدودیت تلاش دانشجو یا تعداد تغییر کد.
+
+| Method / Path | پاسخ موفق / داده ورودی |
+|---|---|
+| GET /terms/ | 200، results شامل id, code, is_active؛ حداکثر یک ترم جاری |
+| GET /courses/ | 200، صفحه درس شامل id, code, name؛ query/page |
+| POST /offerings/ | 201، id, course, term, professor, is_cancelled, enrollment_open, join_code؛ course_id, term_id، professor_id اختیاری برای استاد و اجباری برای ادمین |
+| GET /offerings/ | 200، صفحه ارائه با course, term, professor, is_cancelled, enrollment_open, owner, joined؛ بدون join_code |
+| GET /offerings/{id}/public-info/ | 200، id, course, term, professor, enrollment_open؛ عمومی و بدون داده خصوصی |
+| POST /offerings/{id}/join/ | 201، id, offering_id, status, enrollment_source, joined_at؛ join_code؛ دانشجو فقط |
+| GET /my/offerings/ | 200، صفحه عضویت‌های active دانشجو یا ارائه‌های خود استاد؛ استاد همچنین join_code و student_count دریافت می‌کند؛ ادمین در این مسیر 403 |
+| GET /offerings/{id}/members/ | 200، استاد مالک یا ادمین؛ صفحه id (شناسه عضویت), user_id, full_name, student_number, is_active, status, enrollment_source, joined_at؛ status/page |
+
+نمونه ترم:
+
+```json
+{"results":[{"id":2,"code":"4051","is_active":true}]}
+```
+
+نمونه ساخت ارائه (استاد؛ ادمین professor_id نیز می‌فرستد):
+
+```json
+{"course_id":1,"term_id":2}
+```
+```json
+{"id":12,"course":{"id":1,"code":"CS101","name":"Algorithm Design"},"term":{"id":2,"code":"4051","is_active":true},"professor":{"id":5,"full_name":"Test Professor"},"is_cancelled":false,"enrollment_open":true,"join_code":"AB3K79"}
+```
+
+نمونه یک ردیف فهرست برای دانشجوی غیرعضو:
+
+```json
+{"id":12,"course":{"id":1,"code":"CS101","name":"Algorithm Design"},"term":{"id":2,"code":"4051","is_active":true},"professor":{"id":5,"full_name":"Test Professor"},"is_cancelled":false,"enrollment_open":true,"owner":false,"joined":false}
+```
+
+### ‏خطاهای افزوده‌شده (فرانت بر اساس code ترجمه می‌کند)
+
+| HTTP | code | field |
+|---|---|---|
+| 400 | INVALID_INPUT | فیلد نامعتبر یا null |
+| 400 | INVALID_COURSE | course_id |
+| 400 | INVALID_TERM | term_id یا term |
+| 400 | INVALID_PROFESSOR | professor_id |
+| 400 | INVALID_JOIN_CODE | join_code |
+| 400 | ENROLLMENT_CLOSED | null |
+| 401 | NOT_AUTHENTICATED | null |
+| 403 | FORBIDDEN | null |
+| 403 | CSRF_FAILED | null |
+| 403 | MEMBERSHIP_REMOVED | null |
+| 404 | NOT_FOUND | null |
+| 409 | DUPLICATE_OFFERING | null |
+| 409 | ALREADY_JOINED | null |
+| 503 | JOIN_CODE_GENERATION_FAILED | null |
+
+- دانشجوی dropped با کد معتبر در ترم جاری به همان رکورد برمی‌گردد؛ enrollment_source و joined_at اولیه حفظ و status_changed_at به‌روز می‌شود. removed با کد برنمی‌گردد. Class List و تغییر/لغو/بازگردانی مدیریتی ارائه و کد هنوز در این نسخه دمو پیاده‌سازی نشده‌اند.
+- ۱۰۵ تست موفق طبق گزارش BE. محدودسازی تلاش کد عضویت، تست رقابت واقعی و پذیرش مرورگر باز هستند. کل P1 تکمیل‌شده نیست.
+
 
 </div>

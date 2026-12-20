@@ -1,10 +1,8 @@
 openapi: 3.0.3
 info:
-  title: TAHub Authentication API — contract
-  version: 0.3.2
-  description: Agreed authentication scope only. Seven operations implemented on main; browser integration pending. CSRF and session cookies are browser managed. Other
-    P0/P1 operations remain in Markdown. Invitation codes are stored only as a non-recoverable hash; raw code is exposed
-    once to the admin upon creation. Invite management endpoints are outside this preview.
+  title: TAHub P0 and presentation P1 API — contract
+  version: 0.4.0
+  description: Seven existing P0 operations and eight course operations for presentation 2. Session cookies and CSRF are browser managed. Other P1 endpoints remain planned in Markdown. Browser integration pending.
 servers:
 - url: /api/v1
 paths:
@@ -504,6 +502,386 @@ paths:
           minimum: 1
           default: 1
         description: 20 results per page.
+  /courses/:
+    get:
+      operationId: v1_courses_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: query
+        schema:
+          type: string
+      tags:
+      - Academics
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoursePage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: INVALID_INPUT or INVALID_TERM
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_AUTHENTICATED
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_FOUND
+      description: Search code/name before paginating (20 per page).
+  /my/offerings/:
+    get:
+      operationId: v1_my_offerings_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: query
+        schema:
+          type: string
+      - in: query
+        name: term
+        schema:
+          type: string
+      tags:
+      - Courses
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyOfferingPage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: INVALID_INPUT or INVALID_TERM
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_AUTHENTICATED
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: FORBIDDEN
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_FOUND
+      description: 'Student: active memberships (including prior terms). Professor:
+        own offerings, also returns join_code (nullable) and student_count (active memberships).
+        Admin not supported here. term is numeric ID or all/omitted; page size 20.'
+  /offerings/:
+    get:
+      operationId: v1_offerings_retrieve
+      parameters:
+      - in: query
+        name: mine
+        schema:
+          type: boolean
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: query
+        schema:
+          type: string
+      - in: query
+        name: term
+        schema:
+          type: string
+      tags:
+      - Courses
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferingPage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: INVALID_INPUT or INVALID_TERM
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_AUTHENTICATED
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: FORBIDDEN
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_FOUND
+      description: Authenticated metadata list; owner and joined refer to current account.
+        Never returns join_code. term is a numeric ID as query parameter, or all/omitted;
+        mine accepts true/false/1/0.
+    post:
+      operationId: v1_offerings_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        required: true
+      tags:
+      - Courses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOffering'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedOffering'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: INVALID_INPUT, INVALID_COURSE, INVALID_TERM, INVALID_PROFESSOR
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_AUTHENTICATED
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: FORBIDDEN, CSRF_FAILED
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: DUPLICATE_OFFERING
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: JOIN_CODE_GENERATION_FAILED
+      description: Active professor creates their own offering; admin supplies professor_id
+        of active professor. Course and current term must exist. Code is generated by
+        backend; only successful authorized creation returns it.
+  /offerings/{offering_id}/join/:
+    post:
+      operationId: v1_offerings_join_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: offering_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Courses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinOffering'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: INVALID_JOIN_CODE, ENROLLMENT_CLOSED, INVALID_INPUT
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_AUTHENTICATED
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: FORBIDDEN, CSRF_FAILED, MEMBERSHIP_REMOVED
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_FOUND
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ALREADY_JOINED
+      description: Active student only. Valid six-character code and current non-cancelled
+        open offering required. Dropped can rejoin preserving original enrollment_source;
+        removed cannot. Existing active membership yields 409.
+  /offerings/{offering_id}/members/:
+    get:
+      operationId: v1_offerings_members_retrieve
+      parameters:
+      - in: path
+        name: offering_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - Courses
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: INVALID_INPUT or INVALID_TERM
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_AUTHENTICATED
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: FORBIDDEN
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_FOUND
+      description: Owner professor or admin only, even after student joins. status filter
+        active/dropped/removed/all or omitted, 20 per page. id is membership ID; user_id
+        identifies student.
+  /offerings/{offering_id}/public-info/:
+    get:
+      operationId: v1_offerings_public_info_retrieve
+      parameters:
+      - in: path
+        name: offering_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Courses
+      security: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicOffering'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_FOUND
+      description: Public metadata only, no join_code, roster or private content. No
+        session required.
+  /terms/:
+    get:
+      operationId: v1_terms_retrieve
+      tags:
+      - Academics
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: NOT_AUTHENTICATED
+      description: Returns all catalog terms, ordered by code descending. Authenticate
+        first. Exactly one current term at most.
 components:
   securitySchemes:
     sessionCookie:
@@ -707,3 +1085,363 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Major'
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 150
+      required:
+      - code
+      - id
+      - name
+    CoursePage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Course'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    CreateOffering:
+      type: object
+      properties:
+        course_id:
+          type: integer
+          minimum: 1
+        term_id:
+          type: integer
+          minimum: 1
+        professor_id:
+          type: integer
+          minimum: 1
+          description: Required for admin; for professor omit or supply own ID only.
+      required:
+      - course_id
+      - term_id
+    CreatedOffering:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        course:
+          $ref: '#/components/schemas/Course'
+        term:
+          $ref: '#/components/schemas/Term'
+        professor:
+          $ref: '#/components/schemas/ProfessorSummary'
+        is_cancelled:
+          type: boolean
+        enrollment_open:
+          type: boolean
+          readOnly: true
+        join_code:
+          type: string
+          minLength: 6
+          maxLength: 6
+          pattern: ^[A-HJKMNP-Z2-9]{6}$
+          description: Only authorized creator receives this value.
+      required:
+      - course
+      - enrollment_open
+      - id
+      - is_cancelled
+      - join_code
+      - professor
+      - term
+    EnrollmentSourceEnum:
+      enum:
+      - join_code
+      - class_list
+      - manual
+      type: string
+      description: '* `join_code` - Join code
+
+        * `class_list` - Class list
+
+        * `manual` - Manual'
+    JoinOffering:
+      type: object
+      properties:
+        join_code:
+          type: string
+          minLength: 6
+          maxLength: 6
+          pattern: ^[A-HJKMNP-Z2-9a-hjkmnp-z2-9]{6}$
+      required:
+      - join_code
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user_id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+        student_number:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        enrollment_source:
+          $ref: '#/components/schemas/EnrollmentSourceEnum'
+        joined_at:
+          type: string
+          format: date-time
+      required:
+      - enrollment_source
+      - full_name
+      - id
+      - is_active
+      - joined_at
+      - status
+      - student_number
+      - user_id
+    MemberPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    Membership:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        offering_id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        enrollment_source:
+          $ref: '#/components/schemas/EnrollmentSourceEnum'
+        joined_at:
+          type: string
+          format: date-time
+      required:
+      - enrollment_source
+      - id
+      - joined_at
+      - offering_id
+      - status
+    MyOfferingPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyOfferingSchema'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    MyOfferingSchema:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        course:
+          $ref: '#/components/schemas/Course'
+        term:
+          $ref: '#/components/schemas/Term'
+        professor:
+          $ref: '#/components/schemas/ProfessorSummary'
+        is_cancelled:
+          type: boolean
+        enrollment_open:
+          type: boolean
+          readOnly: true
+        owner:
+          type: boolean
+          readOnly: true
+          description: Current authenticated user owns this offering.
+        joined:
+          type: boolean
+          readOnly: true
+        join_code:
+          type: string
+          nullable: true
+          maxLength: 6
+          description: Present only for professor who owns offering; omitted for students.
+        student_count:
+          type: integer
+          minimum: 0
+          description: Present only for owner professor; counts active membership rows.
+      required:
+      - course
+      - enrollment_open
+      - id
+      - is_cancelled
+      - joined
+      - owner
+      - professor
+      - term
+    OfferingList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        course:
+          $ref: '#/components/schemas/Course'
+        term:
+          $ref: '#/components/schemas/Term'
+        professor:
+          $ref: '#/components/schemas/ProfessorSummary'
+        is_cancelled:
+          type: boolean
+        enrollment_open:
+          type: boolean
+          readOnly: true
+        owner:
+          type: boolean
+          readOnly: true
+          description: Current authenticated user owns this offering.
+        joined:
+          type: boolean
+          readOnly: true
+      required:
+      - course
+      - enrollment_open
+      - id
+      - is_cancelled
+      - joined
+      - owner
+      - professor
+      - term
+    OfferingPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferingList'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    ProfessorSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        full_name:
+          type: string
+      required:
+      - full_name
+      - id
+    PublicOffering:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        course:
+          $ref: '#/components/schemas/Course'
+        term:
+          $ref: '#/components/schemas/Term'
+        professor:
+          $ref: '#/components/schemas/ProfessorSummary'
+        enrollment_open:
+          type: boolean
+          readOnly: true
+      required:
+      - course
+      - enrollment_open
+      - id
+      - professor
+      - term
+    StatusEnum:
+      enum:
+      - active
+      - dropped
+      - removed
+      type: string
+      description: '* `active` - Active
+
+        * `dropped` - Dropped
+
+        * `removed` - Removed'
+    Term:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          pattern: ^[2-9][0-9]{3}$
+          minLength: 4
+          maxLength: 4
+          example: '4051'
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+      - is_active
+    TermList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Term'
+      required:
+      - results
