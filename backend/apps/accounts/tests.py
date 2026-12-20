@@ -16,6 +16,7 @@ from django.core.cache import cache
 
 from .models import InviteCode
 from .service import issue_professor_invite, hash_invite_code
+from django.contrib.sessions.models import Session
 
 class UserModelTests(TestCase):
 
@@ -770,6 +771,21 @@ class AuthenticationAPITests(TestCase):
             response.json()["code"],
             "REQUIRED_FIELD",
         )
+    def test_expired_session(self):
+
+        self.login_student()
+
+        Session.objects.filter(
+            session_key=self.client.session.session_key,
+        ).update(
+            expire_date=timezone.now() - timedelta(seconds=1),
+        )
+
+        response = self.client.get("/api/v1/auth/me/")
+
+        self.assertEqual(response.status_code, 401)
+
+        
 class ProfessorRegistrationTests(TestCase):
 
     @classmethod
