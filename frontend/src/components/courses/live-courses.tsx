@@ -12,9 +12,11 @@ import {
 import CourseHero from "./course-hero";
 import { CoursePanel, courseField, courseAction } from "./course-ui";
 
-function useRead<T>(path: string, revision = 0) {
+type ReadResult<T> = { data?: T; error?: string };
+
+function useRead<T>(path: string, revision = 0): ReadResult<T> {
   const key = path + "#" + revision;
-  const [state, setState] = useState<{ key: string; data?: T; error?: string }>();
+  const [state, setState] = useState<ReadResult<T> & { key: string }>();
   useEffect(() => {
     const controller = new AbortController();
     courseRead<T>(path, controller.signal).then(data => {

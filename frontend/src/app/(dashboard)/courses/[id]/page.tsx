@@ -2,12 +2,15 @@ import { liveCourses } from "@/lib/api/courses";
 import { LiveCourseDetails } from "@/components/courses/live-courses";
 import RehearsalDetails from "@/components/courses/rehearsal-details";
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { BookOpen, KeyRound, LockKeyhole } from "lucide-react";
 import CourseHero from "@/components/courses/course-hero";
 import { CoursePanel } from "@/components/courses/course-ui";
 import { demoOfferings, demoTerm } from "@/lib/mock/courses";
 import JoinForm from "@/components/courses/join-form";
+
+// SessionGate intentionally defers this page until the browser verifies the account.
+export const instant = false;
 
 export function generateStaticParams() {
   if (liveCourses) return [{ id: "1" }];
@@ -20,6 +23,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
     return <RehearsalDetails key={id} id={id} />;
   }
   if (liveCourses) {
+    if (demoOfferings.some(item => item.id === id)) redirect("/courses");
     if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound();
     return <LiveCourseDetails key={id} id={id} />;
   }
