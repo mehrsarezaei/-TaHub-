@@ -1,5 +1,12 @@
 # TAHub Documentation Changelog
 
+## WT-011 backend hardening — 2026-12-20
+
+- Initial WT-010/011 backend merged in main (9c82555).
+- Added two concurrent-request tests (single-use professor invite and unique student membership) and three membership throttle tests. Backend lead reported successful completion; expected suite total 110 (105 + 5), exact final test log not supplied.
+- Contract 0.4.1 adds HTTP 429 RATE_LIMITED to the join operation only: 10 requests/minute per authenticated student across offerings; Retry-After when available. DRF cache-based throttle is approximate under concurrency and needs shared cache in multi-worker deployment.
+- The supplied generated schema confirms all 15 operations and their response status sets against 0.4.1; owner remains boolean. Browser acceptance and hardening merge are pending.
+
 ## WT-010 / WT-011 — presentation backend handoff (2026-12-20)
 
 - Backend lead reported 105 passing Django tests (62 prior + 5 demo + 13 model + 9 creation/catalog + 16 enrollment/access). Models and migration, seed commands and 15 API operations are ready locally; merge and real browser acceptance are pending.
