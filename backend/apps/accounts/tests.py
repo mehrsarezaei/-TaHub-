@@ -2,7 +2,8 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
-
+from django.contrib.auth import authenticate
+from .backends import IdentifierBackend
 from apps.academics.models import Major
 
 from .models import User, StudentNumberSettings
@@ -205,3 +206,145 @@ class StudentNumberSettingsTests(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 StudentNumberSettings.objects.create(pk=2)
+
+class AuthenticationBackendTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+
+        cls.password = "Az!2026LearnPython"
+
+        cls.major = Major.objects.create(
+            name="Computer Engineering",
+        )
+
+        cls.student = User.objects.create_user(
+            role=User.Role.STUDENT,
+            full_name="Test Student",
+            student_number="40312345678",
+            major=cls.major,
+            password=cls.password,
+        )
+
+        cls.professor = User.objects.create_user(
+            role=User.Role.PROFESSOR,
+            full_name="Test Professor",
+            username="Professor01",
+            password=cls.password,
+        )
+
+        cls.admin = User.objects.create_superuser(
+            username="admin01",
+            full_name="Test Admin",
+            password=cls.password,
+        )
+
+    def test_student_authentication(self):
+
+        user = authenticate(
+            identifier=self.student.student_number,
+            password=self.password,
+        )
+
+        self.assertEqual(user, self.student)
+
+    def test_professor_authentication(self):
+
+        user = authenticate(
+            identifier="PROFESSOR01",
+            password=self.password,
+        )
+
+        self.assertEqual(user, self.professor)
+
+    def test_admin_authentication(self):
+
+        user = authenticate(
+            username="admin01",
+            password=self.password,
+        )
+
+        self.assertEqual(user, self.admin)
+
+    def test_invalid_password(self):
+
+        user = authenticate(
+            identifier=self.student.student_number,
+            password="WrongPassword",
+        )
+
+        self.assertIsNone(user)
+
+    def test_nonexistent_user(self):
+
+        user = authenticate(
+            identifier="unknown_user",
+            password=self.password,
+        )
+
+        self.assertIsNone(user)
+
+    def test_inactive_user(self):
+
+        self.student.is_active = False
+        self.student.save(update_fields=["is_active"])
+
+        user = authenticate(
+            identifier=self.student.student_number,
+            password=self.password,
+        )
+
+        self.assertIsNone(user)
+
+        backend = IdentifierBackend()
+
+        verified_user = backend.verify_credentials(
+            self.student.student_number,
+            self.password,
+        )
+
+        self.assertEqual(verified_user, self.student)
+
+        self.assertIsNone(
+            backend.verify_credentials(
+                self.student.student_number,
+                "WrongPassword",
+            )
+        )
+
+        self.assertIsNone(
+            backend.get_user(self.student.pk)
+        )
+
+    def test_released_student_number(self):
+
+        old_number = self.student.student_number
+
+        self.student.is_active = False
+        self.student.released_student_number = old_number
+        self.student.student_number = None
+
+        self.student.full_clean()
+        self.student.save()
+
+        user = authenticate(
+            identifier=old_number,
+            password=self.password,
+        )
+
+        self.assertIsNone(user)
+
+    def test_settings_change_preserves_login(self):
+
+        settings = StudentNumberSettings.get_current()
+
+        settings.digits = 12
+        settings.full_clean()
+        settings.save()
+
+        user = authenticate(
+            identifier=self.student.student_number,
+            password=self.password,
+        )
+
+        self.assertEqual(user, self.student)
