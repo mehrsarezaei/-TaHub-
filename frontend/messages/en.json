@@ -202,6 +202,7 @@
     "browseDescription": "Find offerings by course name, code or professor.",
     "dashboardDescription": "Find your courses, join an offering or create a course offering for the current term.",
     "loading": "Loading…",
+    "rateLimited": "You have reached the enrollment request limit. Please wait until the button is enabled, then try again.",
     "failure": "Request failed. Please try again.",
     "expired": "Your session expired.",
     "login": "Sign in",

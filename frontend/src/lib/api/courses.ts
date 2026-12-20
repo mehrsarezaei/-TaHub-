@@ -54,6 +54,7 @@ export async function findPersonalOffering(offering: Offering, signal?: AbortSig
 export function courseError(error: unknown) {
   if (!(error instanceof ApiError)) return "failure";
   if (error.status === 401) return "expired";
+  if (error.status === 429 || error.code === "RATE_LIMITED") return "rateLimited";
   switch (error.code) {
     case "INVALID_JOIN_CODE": return "wrong";
     case "DUPLICATE_OFFERING": return "duplicate";
@@ -64,4 +65,24 @@ export function courseError(error: unknown) {
     case "INVALID_COURSE": return "invalidCourse";
     default: return error.status === 403 ? "denied" : error.status === 404 ? "missing" : "failure";
   }
+}
+
+// The server enforces the limit across all offerings. Retain its waiting period
+// for this student when navigating or reloading the current browser tab.
+const joinCooldowns = new Map<number, number>();
+const cooldownKey = (id: number) => "tahub:join-cooldown:" + id;
+
+export function readJoinCooldown(id: number, now = Date.now()) {
+  let saved = 0;
+  try { saved = Number(window.sessionStorage.getItem(cooldownKey(id))); } catch { /* storage unavailable */ }
+  const deadline = Math.max(joinCooldowns.get(id) ?? 0, Number.isFinite(saved) ? saved : 0);
+  return deadline > now ? deadline : 0;
+}
+
+export function rememberJoinCooldown(id: number, error: unknown, now = Date.now()) {
+  if (!(error instanceof ApiError) || courseError(error) !== "rateLimited") return 0;
+  const deadline = Math.max(readJoinCooldown(id, now), now + (error.retryAfterSeconds ?? 60) * 1000);
+  joinCooldowns.set(id, deadline);
+  try { window.sessionStorage.setItem(cooldownKey(id), String(deadline)); } catch { /* in-memory fallback */ }
+  return deadline;
 }

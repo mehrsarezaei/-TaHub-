@@ -5,6 +5,7 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly field: string | null = null,
+    public readonly retryAfterSeconds: number | null = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -65,11 +66,14 @@ export async function apiRequest<T>(
   if (!response.ok) {
     const data = payload && typeof payload === "object"
       ? payload as Record<string, unknown> : {};
+    const retryAfter = response.headers.get("Retry-After");
+    const seconds = retryAfter && /^\d+$/.test(retryAfter.trim()) ? Number(retryAfter) : NaN;
     throw new ApiError(
       response.status,
       typeof data.code === "string" ? data.code : "HTTP_" + response.status,
       typeof data.message === "string" ? data.message : "API request failed.",
       typeof data.field === "string" ? data.field : null,
+      Number.isSafeInteger(seconds) && seconds <= 2147483 ? seconds : null,
     );
   }
   if (payload === undefined) {

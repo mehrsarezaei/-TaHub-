@@ -191,6 +191,38 @@ test("live course contract with simulated browser and API", async (t) => {
     assert.equal(calls.length, 2);
     assert.deepEqual(JSON.parse(calls[1].body), { join_code: "ABC234" });
   });
+  await t.test("rate-limited join retains Retry-After and never automatically resubmits", async () => {
+    replies({ csrf_token: "sample" }, Response.json(
+      { code: "RATE_LIMITED", message: "Wait", field: null },
+      { status: 429, headers: { "Retry-After": "17" } },
+    ));
+    await assert.rejects(api.courseWrite("offerings/8/join/", { join_code: "ABC234" }), e => {
+      assert.equal(api.courseError(e), "rateLimited");
+      assert.equal(e.status, 429);
+      assert.equal(e.retryAfterSeconds, 17);
+      assert.equal(e.field, null);
+      assert.equal(api.rememberJoinCooldown(123, e, 1000), 18000);
+      return true;
+    });
+    assert.equal(calls.length, 2);
+    assert.equal(calls.filter(c => c.method === "POST").length, 1);
+    assert.equal(api.readJoinCooldown(123, 17000), 18000);
+    assert.equal(api.readJoinCooldown(124, 17000), 0);
+    assert.equal(api.readJoinCooldown(123, 18000), 0);
+  });
+  await t.test("missing or malformed wait header falls back to one minute", async () => {
+    for (const [index, header] of [undefined, "invalid"].entries()) {
+      replies({ csrf_token: "sample" }, Response.json({ code: "RATE_LIMITED" }, {
+        status: 429, headers: header ? { "Retry-After": header } : {},
+      }));
+      await assert.rejects(api.courseWrite("offerings/8/join/", { join_code: "ABC234" }), e => {
+        assert.equal(e.retryAfterSeconds, null);
+        assert.equal(api.rememberJoinCooldown(200 + index, e, 1000), 61000);
+        return true;
+      });
+      assert.equal(calls.length, 2);
+    }
+  });
   await t.test("private offering lookup honors pagination without following returned URL", async () => {
     replies({ results: [], next: "https://example.com/", previous: null, count: 1 }, { results: [{ ...offering, owner: true, join_code: "ABC234" }], next: null, previous: "/api/v1/my/offerings/?page=1", count: 1 });
     assert.equal((await api.findPersonalOffering(offering)).join_code, "ABC234");

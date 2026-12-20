@@ -7,6 +7,7 @@ import { BookOpen, KeyRound, Users } from "lucide-react";
 import { useSessionUser } from "@/components/auth/session-gate";
 import {
   courseRead, courseWrite, courseError, pagePath, findPersonalOffering,
+  readJoinCooldown, rememberJoinCooldown,
   type Page, type Offering, type Term, type Course, type Member,
 } from "@/lib/api/courses";
 import CourseHero from "./course-hero";
@@ -171,6 +172,15 @@ function DetailActions({ item }: { item: Offering }) {
   const [error, setError] = useState("");
   const owner = user?.role === "professor" && user.id === item.professor.id;
   const canJoin = user?.role === "student";
+  const [cooldown, setCooldown] = useState(() => canJoin && user ? readJoinCooldown(user.id) : 0);
+  useEffect(() => {
+    if (!cooldown) return;
+    const timeout = window.setTimeout(() => {
+      setCooldown(0);
+      setError(value => value === "rateLimited" ? "" : value);
+    }, Math.max(0, cooldown - Date.now()));
+    return () => window.clearTimeout(timeout);
+  }, [cooldown]);
   useEffect(() => {
     if (!owner && !canJoin) return;
     const controller = new AbortController();
@@ -183,14 +193,20 @@ function DetailActions({ item }: { item: Offering }) {
   }, [item, owner, canJoin]);
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !user || !canJoin) return;
+    const deadline = readJoinCooldown(user.id);
+    if (deadline) { setCooldown(deadline); setError("rateLimited"); return; }
     const normalized = code.trim().toUpperCase();
     if (!/^[A-HJKMNP-Z2-9]{6}$/.test(normalized)) { setError("wrong"); return; }
     setBusy(true); setError("");
     try {
       await courseWrite(`offerings/${item.id}/join/`, { join_code: normalized });
       setJoined(true);
-    } catch (e) { setError(courseError(e)); }
+    } catch (e) {
+      setError(courseError(e));
+      const deadline = rememberJoinCooldown(user.id, e);
+      if (deadline) setCooldown(deadline);
+    }
     finally { setBusy(false); }
   }
   if (owner || user?.role === "admin") return <>
@@ -209,8 +225,10 @@ function DetailActions({ item }: { item: Offering }) {
         <p>{t("joinDescription")}</p>
         <label className="block">{t("joinCode")}<input dir="ltr" required className={courseField} value={code} maxLength={6} disabled={busy} autoComplete="off"
           onChange={event => setCode(event.target.value.toUpperCase())} /></label>
-        <button className={courseAction + " disabled:opacity-50"} disabled={busy}>{busy ? l("loading") : t("joinSubmit")}</button>
-        {error && <Notice error={error} />}
+        <button className={courseAction + " disabled:opacity-50"} disabled={busy || cooldown > 0}>{busy ? l("loading") : t("joinSubmit")}</button>
+        {(cooldown > 0 || error === "rateLimited") ?
+          <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">{l("rateLimited")}</p> :
+          error && <Notice error={error} />}
       </form>}
   </CoursePanel>;
 }
