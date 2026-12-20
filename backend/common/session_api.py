@@ -13,7 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
+from rest_framework.exceptions import Throttled
 
 class APIProblem(Exception):
 
@@ -48,6 +48,18 @@ class SessionAPIView(APIView):
     parser_classes = [JSONParser]
 
     def handle_exception(self, exc):
+        if isinstance(exc, Throttled):
+
+            response = api_error(
+                "RATE_LIMITED",
+                "لطفاً کمی بعد دوباره تلاش کنید.",
+                429,
+            )
+
+            if exc.wait is not None:
+                response["Retry-After"] = str(exc.wait)
+
+            return response
 
         if isinstance(exc, APIProblem):
 
@@ -93,3 +105,4 @@ class SessionAPIView(APIView):
             )
 
         return super().handle_exception(exc)
+    

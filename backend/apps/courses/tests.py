@@ -8,6 +8,11 @@ from apps.academics.models import Major, Term, Course
 from .models import CourseOffering, Membership
 from django.test import Client
 
+from django.core.cache import cache
+from unittest.mock import patch
+
+from .throttles import JoinOfferingThrottle
+
 
 class CourseModelTests(TestCase):
 
@@ -49,6 +54,13 @@ class CourseModelTests(TestCase):
             professor=cls.professor,
             join_code="AB3K79",
         )
+    def setUp(self):
+
+        key = f"throttle_join_offering_{self.student.pk}"
+
+        cache.delete(key)
+
+        self.addCleanup(cache.delete, key)
 
     def test_valid_term_code(self):
 
@@ -716,3 +728,88 @@ class CourseModelTests(TestCase):
         self.assertEqual(
             data["student_count"], 0
         )
+    def test_join_rate_limit(self):
+
+        self.client.force_login(self.student)
+
+        for _ in range(10):
+            response = self.post_join("XY3K89")
+
+            self.assertEqual(response.status_code, 400)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 429)
+
+        self.assertEqual(
+            response.json()["code"],
+            "RATE_LIMITED",
+        )
+
+        self.assertIn("Retry-After", response)
+
+        self.assertEqual(Membership.objects.count(), 0)
+
+    def test_join_rate_limit_is_per_student(self):
+
+        self.client.force_login(self.student)
+
+        for _ in range(10):
+            self.assertEqual(
+                self.post_join("XY3K89").status_code,
+                400,
+            )
+
+        self.assertEqual(
+            self.post_join().status_code,
+            429,
+        )
+
+        other_student = User.objects.create_user(
+            password="Az!2026Testing",
+            full_name="Another Student",
+            student_number="40312345679",
+            major=self.major,
+            role=User.Role.STUDENT,
+        )
+
+        key = f"throttle_join_offering_{other_student.pk}"
+
+        cache.delete(key)
+        self.addCleanup(cache.delete, key)
+
+        self.client.force_login(other_student)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 201)
+
+    def test_join_rate_limit_expires(self):
+
+        self.client.force_login(self.student)
+
+        with patch.object(
+            JoinOfferingThrottle,
+            "timer",
+            return_value=1000.0,
+        ) as timer:
+
+            for _ in range(10):
+
+                self.assertEqual(
+                    self.post_join("XY3K89").status_code,
+                    400,
+                )
+
+            self.assertEqual(
+                self.post_join().status_code,
+                429,
+            )
+
+            timer.return_value = 1061.0
+
+            self.assertEqual(
+                self.post_join().status_code,
+                201,
+            )
+        

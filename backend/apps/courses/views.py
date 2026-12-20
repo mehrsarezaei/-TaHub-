@@ -1,4 +1,5 @@
 from rest_framework.response import Response
+from .throttles import JoinOfferingThrottle
 
 from drf_spectacular.utils import (
     extend_schema,
@@ -350,6 +351,8 @@ class PublicOfferingView(APIView):
 
 class JoinOfferingView(SessionAPIView):
 
+    throttle_classes = [JoinOfferingThrottle]
+
     @extend_schema(
         tags=["Courses"],
         parameters=[
@@ -368,6 +371,7 @@ class JoinOfferingView(SessionAPIView):
             403: ErrorSerializer,
             404: ErrorSerializer,
             409: ErrorSerializer,
+            429: ErrorSerializer,
         },
     )
     def post(self, request, offering_id):
