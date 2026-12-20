@@ -5,6 +5,7 @@ from .views import (
     LoginView,
     LogoutView,
     MeView,
+    StudentRegistrationView,
 )
 
 
@@ -16,4 +17,10 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="auth-logout"),
 
     path("me/", MeView.as_view(), name="auth-me"),
+
+    path(
+        "students/",
+        StudentRegistrationView.as_view(),
+        name="register-student",
+    ),
 ]

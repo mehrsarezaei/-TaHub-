@@ -32,6 +32,14 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated, PermissionDenied
 
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+
+from apps.academics.models import Major
+
+from .models import User, StudentNumberSettings
+from .serialize import StudentRegistrationSerializer
+
 @method_decorator(never_cache, name="dispatch")
 class CsrfView(APIView):
 
@@ -243,3 +251,192 @@ class LogoutView(AccountSessionView):
         rotate_token(request._request)
 
         return Response(status=204)
+def registration_error(code, field=None, status=400):
+
+    return Response(
+        {
+            "code": code,
+            "message": "اطلاعات ثبت‌نام معتبر نیست.",
+            "field": field,
+        },
+        status=status,
+    )
+
+
+@method_decorator(never_cache, name="dispatch")
+@method_decorator(csrf_protect, name="dispatch")
+class RegistrationView(APIView):
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    renderer_classes = [JSONRenderer]
+    parser_classes = [JSONParser]
+
+    def handle_exception(self, exc):
+
+        if isinstance(exc, (ParseError, UnsupportedMediaType)):
+            return registration_error("INVALID_INPUT")
+
+        return super().handle_exception(exc)
+
+    def validation_error(self, serializer):
+
+        field = next(iter(serializer.errors))
+        error = serializer.errors[field][0]
+
+        if error.code in ("required", "blank"):
+            return registration_error("REQUIRED_FIELD", field)
+
+        mapping = {
+            "full_name": "INVALID_FULL_NAME",
+            "student_number": "INVALID_STUDENT_NUMBER",
+            "major_id": "INVALID_MAJOR",
+            "password": "INVALID_PASSWORD",
+            "password_confirm": "PASSWORD_MISMATCH",
+            "username": "INVALID_USERNAME",
+            "invite_code": "INVALID_INVITE_CODE",
+        }
+
+        if field not in mapping:
+            return registration_error("INVALID_INPUT")
+
+        return registration_error(mapping[field], field)
+
+    def start_session(self, request, user):
+
+        login(
+            request._request,
+            user,
+            backend="apps.accounts.backends.IdentifierBackend",
+        )
+
+        return Response(
+            UserSummarySerializer(user).data,
+            status=201,
+        )
+
+
+class StudentRegistrationView(RegistrationView):
+
+    @extend_schema(
+        tags=["Authentication"],
+        parameters=[
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+            ),
+        ],
+        request=StudentRegistrationSerializer,
+        responses={
+            201: UserSummarySerializer,
+            400: ErrorSerializer,
+            403: ErrorSerializer,
+            409: ErrorSerializer,
+        },
+    )
+    def post(self, request):
+
+        serializer = StudentRegistrationSerializer(
+            data=request.data,
+        )
+
+        if not serializer.is_valid():
+            return self.validation_error(serializer)
+
+        data = serializer.validated_data
+        number = data["student_number"]
+        major_id = data["major_id"]
+
+        try:
+            StudentNumberSettings.get_current().validate_number(
+                number,
+            )
+
+        except ValidationError:
+
+            return registration_error(
+                "INVALID_STUDENT_NUMBER",
+                "student_number",
+            )
+
+        if User.objects.filter(student_number=number).exists():
+
+            return registration_error(
+                "STUDENT_NUMBER_ALREADY_EXISTS",
+                "student_number",
+                status=409,
+            )
+
+        try:
+            with transaction.atomic():
+
+                major = Major.objects.select_for_update().get(
+                    pk=major_id,
+                )
+
+                user = User.objects.create_user(
+                    role=User.Role.STUDENT,
+                    full_name=data["full_name"],
+                    student_number=number,
+                    major=major,
+                    password=data["password"],
+                )
+
+        except Major.DoesNotExist:
+
+            return registration_error(
+                "INVALID_MAJOR",
+                "major_id",
+            )
+
+        except ValidationError as error:
+
+            if User.objects.filter(
+                student_number=number,
+            ).exists():
+
+                return registration_error(
+                    "STUDENT_NUMBER_ALREADY_EXISTS",
+                    "student_number",
+                    status=409,
+                )
+
+            if hasattr(error, "error_dict"):
+
+                field = next(iter(error.error_dict))
+
+                mapping = {
+                    "full_name": "INVALID_FULL_NAME",
+                    "student_number": "INVALID_STUDENT_NUMBER",
+                    "major": "INVALID_MAJOR",
+                }
+
+                return registration_error(
+                    mapping.get(field, "INVALID_INPUT"),
+                    "major_id" if field == "major" else (
+                        field if field in mapping else None
+                    ),
+                )
+
+            return registration_error(
+                "INVALID_PASSWORD",
+                "password",
+            )
+
+        except IntegrityError:
+
+            if User.objects.filter(
+                student_number=number,
+            ).exists():
+
+                return registration_error(
+                    "STUDENT_NUMBER_ALREADY_EXISTS",
+                    "student_number",
+                    status=409,
+                )
+
+            raise
+
+        return self.start_session(request, user)

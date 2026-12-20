@@ -64,4 +64,54 @@ class ErrorSerializer(serializers.Serializer):
     field = serializers.CharField(
         allow_null=True,
     )
-    
+class StrictIntegerField(serializers.IntegerField):
+
+    def to_internal_value(self, data):
+
+        if type(data) is not int:
+            self.fail("invalid")
+
+        return super().to_internal_value(data)
+
+
+class RegistrationSerializer(serializers.Serializer):
+
+    full_name = StrictCharField(max_length=100)
+
+    password = StrictCharField(
+        min_length=8,
+        max_length=64,
+        trim_whitespace=False,
+        write_only=True,
+    )
+
+    password_confirm = StrictCharField(
+        min_length=8,
+        max_length=64,
+        trim_whitespace=False,
+        write_only=True,
+    )
+
+    def validate(self, data):
+
+        if data["password"] != data["password_confirm"]:
+
+            raise serializers.ValidationError({
+                "password_confirm": serializers.ErrorDetail(
+                    "Passwords do not match.",
+                    code="password_mismatch",
+                ),
+            })
+
+        return data
+
+
+class StudentRegistrationSerializer(RegistrationSerializer):
+
+    student_number = StrictCharField(
+        min_length=4,
+        max_length=20,
+        trim_whitespace=False,
+    )
+
+    major_id = StrictIntegerField(min_value=1)

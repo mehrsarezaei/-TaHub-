@@ -637,3 +637,128 @@ class AuthenticationAPITests(TestCase):
             response.json()["code"],
             "CSRF_FAILED",
         )
+    def register_student(self, **overrides):
+
+        data = {
+            "full_name": "New Student",
+            "student_number": "40412345678",
+            "major_id": self.major.pk,
+            "password": self.password,
+            "password_confirm": self.password,
+        }
+
+        data.update(overrides)
+
+        token = self.client.get(
+            "/api/v1/auth/csrf/",
+        ).json()["csrf_token"]
+
+        return self.client.post(
+            "/api/v1/auth/students/",
+            data,
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+    def test_student_registration(self):
+
+        response = self.register_student()
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["role"], "student")
+
+        user = User.objects.get(student_number="40412345678")
+
+        self.assertTrue(user.check_password(self.password))
+        self.assertIn("sessionid", response.cookies)
+        self.assertEqual(
+            self.client.session["_auth_user_id"],
+            str(user.pk),
+        )
+
+    def test_student_registration_duplicate_number(self):
+
+        response = self.register_student(
+            student_number=self.student.student_number,
+        )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["code"],
+            "STUDENT_NUMBER_ALREADY_EXISTS",
+        )
+
+    def test_student_registration_invalid_number(self):
+
+        response = self.register_student(
+            student_number="1234",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "INVALID_STUDENT_NUMBER",
+        )
+
+    def test_student_registration_invalid_major(self):
+
+        response = self.register_student(
+            major_id=999999,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "INVALID_MAJOR",
+        )
+
+    def test_student_registration_password_mismatch(self):
+
+        response = self.register_student(
+            password_confirm="DifferentPassword123",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "PASSWORD_MISMATCH",
+        )
+
+    def test_student_registration_weak_password(self):
+
+        response = self.register_student(
+            password="12345678",
+            password_confirm="12345678",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "INVALID_PASSWORD",
+        )
+
+    def test_student_registration_without_csrf(self):
+
+        response = self.client.post(
+            "/api/v1/auth/students/",
+            {},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json()["code"],
+            "CSRF_FAILED",
+        )
+
+    def test_student_registration_empty_name(self):
+
+        response = self.register_student(
+            full_name="",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "REQUIRED_FIELD",
+        )
