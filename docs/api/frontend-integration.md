@@ -2,38 +2,49 @@
 
 # راهنمای اتصال فرانت‌اند به API — TAHub (P0/P1)
 
-**به‌روزرسانی:** ۲۹ آذر ۱۴۰۵ · **وضعیت:** هفت API واقعی در main (`9a58ea9`)؛ اتصال مرورگری هنوز تأیید نشده است.
+**۲۹ آذر ۱۴۰۵ — تحویل بک‌اند WT-011**: ۱۵ عملیات مسیر ارائه دوم پیاده‌سازی و ۱۰۵ تست موفق طبق گزارش BE. ادغام و آزمون مرورگر هنوز تأیید نشده. مرجع دقیق: [قرارداد 0.4.0](api-contract-p0-p1.md) و [OpenAPI](openapi.yaml).
 
-## محدوده
+## راه‌اندازی و داده نمونه
 
-- قرارداد مرجع احراز هویت: [`api-contract-p0-p1.md`](api-contract-p0-p1.md) و [`openapi.yaml`](openapi.yaml) (۷ عملیات P0).
-- عملیات P1 که هنوز در OpenAPI نیستند، در قرارداد Markdown صرفاً پیش‌نویس هستند و قبل از کدنویسی همان بخش با فرانت نهایی می‌شوند.
-- UI در main وجود دارد؛ شاخه `feature/WT-011-course-pages` شامل کلاینت احراز هویت و نشست است و هنوز ادغام نشده. هفت API واقعی در main بک‌اند آماده‌اند؛ اتصال در مرورگر و API واقعی درس‌ها باقی است.
+پس از دریافت شاخه بک‌اند WT-011 و همگام‌سازی با شاخه فرانت، در ریشه پروژه Docker DB را بالا بیاورید و از backend اجرا کنید:
+
+</div>
+
+```powershell
+docker compose up -d db
+cd backend
+.\.venvTAHUB\Scripts\python.exe manage.py migrate
+.\.venvTAHUB\Scripts\python.exe manage.py seed_demo
+.\.venvTAHUB\Scripts\python.exe manage.py seed_catalog
+.\.venvTAHUB\Scripts\python.exe manage.py runserver
+```
+
+<div dir="rtl">
+
+برای seed_demo رمز آزمایشی محلی وارد کنید؛ حساب‌های پیش‌فرض demo_professor1 / demo_professor2 و دانشجوهای 40300000001 / 40300000002 با تنظیمات پیش‌فرض. خروجی واقعی دستور ملاک است. seed_catalog سه درس CS101/CS102/CS103 و ترم جاری (در صورت نبود ترم، 4051) می‌سازد. دستورها فقط DEBUG و بدون بازنویسی حساب واقعی‌اند؛ کد/رمز/کوکی را در Git یا گزارش ثبت نکنید. ارائه و عضویت را در دمو واقعی بسازید.
+
+## کار لازم برای مهرسا
+
+- در frontend/.env.local مقدار NEXT_PUBLIC_AUTH_MODE=api و NEXT_PUBLIC_DEMO_AUTH=0؛ npm run dev؛ مبدأ ثابت localhost:3000. پراکسی Next روی همان دستگاه به 127.0.0.1:8000 می‌رود.
+- شاخه FE در آخرین بررسی c894f80 دارای صفحات Mock است؛ خاموش کردن Mock به تنهایی اتصال درس‌ها را انجام نمی‌دهد. در rehearsal.ts، create-offering-form.tsx، join-form.tsx، course-list.tsx، my-courses.tsx و صفحه جزئیات، درخواست واقعی و داده واقعی جایگزین demo-* شود.
+- course و term و offering شناسه عددی دارند. course.name و professor.full_name متن واقعی سرور است؛ نه کلید ترجمه mock. کد ترم چهاررقمی مثل 4051 و کد عضویت شش کاراکتر است. owner و joined بولی است. enrollment_open را از پاسخ واقعی بخوانید؛ مقدار ثابت true نگذارید.
+- استاد در فرم ساخت، GET terms و courses را فراخوانی کند و id ترم جاری و درس را در POST offerings بفرستد. ادمین (در صورت استفاده) professor_id الزامی دارد؛ استاد آن را نمی‌فرستد. پاسخ 201 دارای id و join_code است.
+- فهرست درس‌ها GET offerings؛ جزئیات عمومی GET offerings/{id}/public-info؛ عضویت POST offerings/{id}/join با join_code؛ فهرست شخصی GET my/offerings؛ فهرست اعضا GET offerings/{id}/members فقط استاد مالک/ادمین.
+- برای دریافت دوباره کد مالک از my/offerings استفاده کنید. در پاسخ فهرست عمومی و public-info هرگز join_code نیست. پاسخ دانشجو در my/offerings نیز join_code و student_count ندارد. فهرست اعضا id عضویت و user_id کاربر دارد. هر صفحه ۲۰ رکورد؛ next/previous می‌تواند null باشد.
+- error.code را به پیام en/fa نگاشت کنید؛ 409 DUPLICATE_OFFERING و ALREADY_JOINED متفاوت‌اند؛ 400 INVALID_JOIN_CODE و ENROLLMENT_CLOSED نیز متفاوت‌اند. نمونه کامل خطاها در قرارداد است.
 
 ## نشست و CSRF
 
-- در تولید از **Same Origin** و Reverse Proxy برای `/api/v1/` استفاده شود؛ کوکی نشست `HttpOnly` و در HTTPS با `Secure` و `SameSite=Lax` و انقضای ۱۴ روز طبق قرارداد است.
-- برای درخواست‌های تغییر‌دهنده، پیش از اولین POST/PUT/PATCH/DELETE ابتدا `GET /api/v1/auth/csrf/` فراخوانی و مقدار توکن دریافتی در هدر `X-CSRFToken` ارسال شود؛ `credentials: include` لازم است. پس از ورود موفق یا ثبت‌نام خودکار، CSRF را دوباره دریافت کنید.
-- در شاخه FE، در frontend/.env.local مقدار NEXT_PUBLIC_AUTH_MODE=api و NEXT_PUBLIC_DEMO_AUTH=0 را تعیین و npm run dev را اجرا کنید. پراکسی Next درخواست /api/v1/ را به 127.0.0.1:8000 روی همان دستگاه می‌فرستد. در مرورگر مبدأ ثابت localhost:3000 باشد. Django در DEBUG مبدأهای localhost:3000 و 127.0.0.1:3000 را می‌پذیرد. در Production تنظیمات مجاز جدا هستند.
-- `401`: نشست موجود نیست یا نامعتبر است؛ انتقال به login. `403`: دسترسی کافی نیست یا CSRF رد شده است. UI باید از `error.code` استفاده کند، نه متن فارسی ثابت.
+Cookie با credentials: include؛ از Same Origin و پراکسی استفاده کنید. GET auth/csrf سپس X-CSRFToken برای POST؛ بعد ورود/ثبت‌نام توکن تازه بگیرید. 401 یعنی ورود مجدد، 403 ممکن است CSRF_FAILED یا FORBIDDEN/MEMBERSHIP_REMOVED باشد. تولیدی HTTPS و تنظیمات جدا لازم دارد.
 
-## اولین تست مشترک
+## تست پذیرش واقعی
 
-- مهرسا تغییرات main را دریافت کند؛ در شاخه FE حالت API نه Mock، بک‌اند و PostgreSQL واقعی روی دستگاه اجرا شوند.
-- migration، چهار رشته نمونه، ادمین محلی و کد دعوت آزمایشی توسط BE آماده شده‌اند (داده محلی است و همراه Git منتقل نمی‌شود). روی دستگاه FE دوباره داده اولیه بسازید؛ کد دعوت و رمز را در Git و گزارش قرار ندهید.
-- GET majors، CSRF، POST students/professors/login، GET me، refresh، logout و me=401 بررسی شوند. خطای رمز، دعوت، تکرار و 429 RATE_LIMITED به UI بر اساس code نگاشت شود.
-- مسیرهای درس در حالت API هنوز نمونه‌اند؛ قبل از اتصال، قرارداد P1 و نمونه پاسخ واقعی با تیم نهایی شوند.
+۱. ورود استاد، دریافت ترم و درس و ساخت ارائه (201). در نشست جدا، دانشجوی غیرعضو public-info را ببیند و کد خام را نبیند.
+۲. در همان نشست دانشجو و در نشست استاد دیگر، GET members باید 403 باشد؛ استاد مالک 200. دانشجو حتی پس از عضویت مجاز به مشاهده فهرست اعضا نیست.
+۳. دانشجو کد اشتباه 400، درست 201، تکراری 409؛ پس از refresh و ورود مجدد my/offerings همان id را داشته باشد. در PostgreSQL تنها یک Membership بررسی شود.
+۴. logout و me=401؛ ورود/ثبت‌نام واقعی، نشست و CSRF را نیز ثبت کنید.
+۵. تمرین Mock با npm run dev:mock جایگزین این تست نیست. بازبینی فیگما به بعد از ارائه موکول شده است. مدیریت کامل ترم/درس، تغییر کد، Class List و بقیه P1 خارج از نسخه دموی حاضر است و هنوز انجام نشده.
 
-## همگامی با Figma
-
-- صفحه حساب‌های ادمین: ۲۰ رکورد در هر صفحه، جستجو و فیلتر در سرور.
-- کد دعوت استاد: کامل فقط هنگام ساخت به ادمین نمایش داده شود؛ جدول مدیریت ماسک‌شده با چهار کاراکتر پایانی، وضعیت، لغو، زمان انقضا و نام یادآوری.
-- عضویت دانشجو با `POST /api/v1/offerings/{id}/join/` فقط پس از رفتن به صفحه ارائه؛ داشبورد فرم ارسال Join Code ندارد.
-- ثبت‌نام موفق استاد و دانشجو نشست ایجاد می‌کند و کاربر به داشبورد نقش خود منتقل می‌شود.
-
-## اعتبارسنجی و تست
-
-- اعتبارسنجی ساختار فایل OpenAPI مستقل از پاسخ‌گویی سرور است. هفت API WT-008 در مسیر واقعی `/api/v1/` تعریف شده‌اند؛ مسیرهای P1 هنوز صرفاً قراردادند. مقایسه schema تولیدی با قرارداد باقی است.
-- پس از پیاده‌سازی بک‌اند، happy-path و error-path، CSRF/login/logout/me، نشست منقضی، اکانت غیرفعال و cookie handling در مرورگر تست شود؛ Mock API test به‌تنهایی Integration Test نیست.
+فایل schema-generated.yaml ارسالی ۱۵ عملیات را تأیید می‌کند. قرارداد 0.4.0 مجموعه مسیر/متد و وضعیت‌های HTTP را با آن تطبیق داده؛ schema مجدداً تولیدشده نوع boolean را برای owner در هر دو ساختار پاسخ تأیید می‌کند. اعتبارسنجی مستقل کامل استاندارد OpenAPI انجام نشده است.
 
 </div>

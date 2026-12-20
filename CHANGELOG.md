@@ -1,5 +1,12 @@
 # TAHub Documentation Changelog
 
+## WT-010 / WT-011 — presentation backend handoff (2026-12-20)
+
+- Backend lead reported 105 passing Django tests (62 prior + 5 demo + 13 model + 9 creation/catalog + 16 enrollment/access). Models and migration, seed commands and 15 API operations are ready locally; merge and real browser acceptance are pending.
+- Contract 0.4.0 adds eight course operations while preserving the seven P0 operations. Generated schema supplied by backend lead was compared for paths and status codes; the regenerated schema confirms boolean owner in both response schemas.
+- Term code is exactly four ASCII digits, first digit 2–9. Demo data is generated locally; no credentials are committed.
+- Third member temporarily unavailable: backend lead takes WT-010; Figma review deferred. No full P1 completion claim.
+
 ## WT-008 — backend authentication merged (2026-12-20)
 
 - Main snapshot `9a58ea9` contains WT-007 and WT-008, including all seven authentication/majors operations, custom identifier backend, session/CSRF settings, invitation migration 0004 and keyed hashes.

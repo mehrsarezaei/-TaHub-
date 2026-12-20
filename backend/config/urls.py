@@ -17,6 +17,7 @@ urlpatterns = [
         include("apps.accounts.urls"),
     ),
     path("api/v1/", include("apps.academics.urls")),
+    path("api/v1/", include("apps.courses.urls")),
 ]
 
 if settings.DEBUG:

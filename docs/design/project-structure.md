@@ -54,7 +54,7 @@ TAHub/
 
 ## ‏وضعیت پیاده‌سازی و ساختار پیشنهادی داخلی یک اپ
 
-‏در main پس از WT-008، اپ‌های accounts و academics دارای مدل، migration، View، مسیرها و تست هستند. ساختار فعلی accounts در زیر آمده؛ نام فایل‌ها مطابق مخزن واقعی است. ماژول courses و announcements هنوز آینده‌اند.
+در شاخه محلی WT-011، academics شامل Major/Term/Course و courses شامل CourseOffering/Membership و serialize.py، service.py، views.py، urls.py، tests.py و migrations است. common/session_api.py رفتار مشترک نشست، CSRF و خطا را فراهم می‌کند؛ دستورهای management/commands/seed_demo.py در accounts و seed_catalog.py در academics داده نمونه را تولید می‌کنند. announcements و مدل‌های بعدی هنوز آینده‌اند.
 
 ```text
 accounts/
