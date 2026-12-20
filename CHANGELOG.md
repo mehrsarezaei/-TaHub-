@@ -1,5 +1,13 @@
 # TAHub Documentation Changelog
 
+## WT-008 — backend authentication merged (2026-12-20)
+
+- Main snapshot `9a58ea9` contains WT-007 and WT-008, including all seven authentication/majors operations, custom identifier backend, session/CSRF settings, invitation migration 0004 and keyed hashes.
+- Backend lead reported 61 passing tests; repository contains 62 test methods including session expiry. The full final run and real-browser integration have not been independently verified.
+- API contract 0.3.2 adds the implemented professor-registration HTTP 429 RATE_LIMITED response; previous auth paths and payloads are unchanged.
+- Frontend branch WT-011 remains separate (7 ahead, 12 behind main); real course APIs and integration remain pending.
+- Updated setup, task status, test evidence, structure, ERD implementation note and frontend handoff.
+
 ## WT-007 / WT-009 / WT-011 — cross-branch reconciliation (2026-12-19)
 
 - Main snapshot `a3e32b8` contains the WT-009 UI merge. Real Django authentication remains pending.

@@ -54,23 +54,25 @@ TAHub/
 
 ## ‏وضعیت پیاده‌سازی و ساختار پیشنهادی داخلی یک اپ
 
-‏در WT-007 طبق گزارش توسعه محلی، اپ‌های accounts و academics شامل مدل‌ها، migrationها و فایل تنظیم اپ هستند؛ UserManager در accounts/managers.py و تست‌های فعلی در accounts/tests.py قرار دارند. ساختار زیر هدف توسعه است، نه فهرست فایل‌های موجود؛ serializers، views و urls برای API واقعی در WT-008 تکمیل می‌شوند. پوشه tests فقط در صورت نیاز به تفکیک تست‌ها ایجاد می‌شود.
+‏در main پس از WT-008، اپ‌های accounts و academics دارای مدل، migration، View، مسیرها و تست هستند. ساختار فعلی accounts در زیر آمده؛ نام فایل‌ها مطابق مخزن واقعی است. ماژول courses و announcements هنوز آینده‌اند.
 
 ```text
 accounts/
 ├── migrations/
-├── tests/
-│   ├── test_registration.py
-│   └── test_authentication.py
+├── tests.py
 ├── models.py
-├── serializers.py
+├── managers.py
+├── backends.py
+├── serialize.py
+├── service.py
+├── throttles.py
 ├── views.py
 ├── urls.py
 ├── admin.py
 └── apps.py
 ```
 
-‏فایل‌های ⁦`permissions.py`⁩ و ⁦`services.py`⁩ فقط وقتی اضافه می‌شوند که منطق دسترسی یا منطق کسب‌وکار به‌اندازه‌ای باشد که جدا کردنش خوانایی را بهتر کند. برای هر مدل پوشه جدا یا فایل تکراری نمی‌سازیم. برای ⁦`CRUD`⁩ ساده، ⁦`View`⁩ و ⁦`Serializer`⁩ معمولی کافی است.
+‏فایل‌های ⁦`permissions.py`⁩ و ⁦`service.py`⁩ فقط وقتی اضافه می‌شوند که منطق دسترسی یا منطق کسب‌وکار به‌اندازه‌ای باشد که جدا کردنش خوانایی را بهتر کند. برای هر مدل پوشه جدا یا فایل تکراری نمی‌سازیم. برای ⁦`CRUD`⁩ ساده، ⁦`View`⁩ و ⁦`Serializer`⁩ معمولی کافی است.
 
 ## ‏توضیح موقع کدنویسی
 

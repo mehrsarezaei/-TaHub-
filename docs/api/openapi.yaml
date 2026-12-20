@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: TAHub Authentication API — contract preview
-  version: 0.3.1
-  description: Agreed authentication scope only. Not yet implemented. CSRF and session cookies are browser managed. Other
+  title: TAHub Authentication API — contract
+  version: 0.3.2
+  description: Agreed authentication scope only. Seven operations implemented on main; browser integration pending. CSRF and session cookies are browser managed. Other
     P0/P1 operations remain in Markdown. Invitation codes are stored only as a non-recoverable hash; raw code is exposed
     once to the admin upon creation. Invite management endpoints are outside this preview.
 servers:
@@ -219,6 +219,21 @@ paths:
                     code: USERNAME_ALREADY_EXISTS
                     message: درخواست معتبر نیست.
                     field: username
+        '429':
+          description: RATE_LIMITED
+          headers:
+            Retry-After:
+              description: Seconds until another request may be attempted.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: RATE_LIMITED
+                message: لطفاً کمی بعد دوباره تلاش کنید.
+                field: null
       parameters:
       - name: X-CSRFToken
         in: header
