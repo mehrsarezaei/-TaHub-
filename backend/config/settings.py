@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     # Local apps
     "apps.accounts.apps.AccountsConfig",
     "apps.academics.apps.AcademicsConfig",
+    "apps.courses.apps.CoursesConfig",
 ]
 
 MIDDLEWARE = [
