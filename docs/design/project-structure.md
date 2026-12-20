@@ -8,7 +8,7 @@
 TAHub/
 ├── backend/
 │   ├── config/
-│   │   ├── settings/
+│   │   ├── settings.py
 │   │   ├── urls.py
 │   │   ├── asgi.py
 │   │   └── wsgi.py
@@ -34,7 +34,7 @@ TAHub/
 │       └── en.json
 ├── ai-service/
 ├── docs/
-├── docker-compose.yml
+├── compose.yml
 ├── .env.example
 ├── .gitignore
 ├── CONTRIBUTING.md
@@ -52,23 +52,27 @@ TAHub/
 
 ‏ماژول‌های ⁦`assignments`⁩، ⁦`teaching_assistants`⁩، ⁦`reviews`⁩ و ⁦`ai_integration`⁩ در فازهای بعد اضافه می‌شوند.
 
-## ‏ساختار داخلی یک اپ
+## ‏وضعیت پیاده‌سازی و ساختار پیشنهادی داخلی یک اپ
+
+در شاخه محلی WT-011، academics شامل Major/Term/Course و courses شامل CourseOffering/Membership و serialize.py، service.py، views.py، urls.py، tests.py و migrations است. common/session_api.py رفتار مشترک نشست، CSRF و خطا را فراهم می‌کند؛ دستورهای management/commands/seed_demo.py در accounts و seed_catalog.py در academics داده نمونه را تولید می‌کنند. announcements و مدل‌های بعدی هنوز آینده‌اند.
 
 ```text
 accounts/
 ├── migrations/
-├── tests/
-│   ├── test_registration.py
-│   └── test_authentication.py
+├── tests.py
 ├── models.py
-├── serializers.py
+├── managers.py
+├── backends.py
+├── serialize.py
+├── service.py
+├── throttles.py
 ├── views.py
 ├── urls.py
 ├── admin.py
 └── apps.py
 ```
 
-‏فایل‌های ⁦`permissions.py`⁩ و ⁦`services.py`⁩ فقط وقتی اضافه می‌شوند که منطق دسترسی یا منطق کسب‌وکار به‌اندازه‌ای باشد که جدا کردنش خوانایی را بهتر کند. برای هر مدل پوشه جدا یا فایل تکراری نمی‌سازیم. برای ⁦`CRUD`⁩ ساده، ⁦`View`⁩ و ⁦`Serializer`⁩ معمولی کافی است.
+‏فایل‌های ⁦`permissions.py`⁩ و ⁦`service.py`⁩ فقط وقتی اضافه می‌شوند که منطق دسترسی یا منطق کسب‌وکار به‌اندازه‌ای باشد که جدا کردنش خوانایی را بهتر کند. برای هر مدل پوشه جدا یا فایل تکراری نمی‌سازیم. برای ⁦`CRUD`⁩ ساده، ⁦`View`⁩ و ⁦`Serializer`⁩ معمولی کافی است.
 
 ## ‏توضیح موقع کدنویسی
 

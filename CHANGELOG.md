@@ -1,9 +1,39 @@
 # TAHub Documentation Changelog
 
-## Frontend rehearsal and Django handoff (2026-12-19)
+## WT-009 / WT-011 frontend integration — 2026-12-20
 
-- Recorded auth client checks (ef7f124), browser rehearsal (a8881cf, a9a8e8d) and local HTTP test evidence in the [second presentation guide](docs/planning/presentation-2-rehearsal.md).
-- Updated [integration instructions](docs/api/frontend-integration.md) for preview, mock and Django auth. Live course integration, server authorization and database verification remain open.
+- Preserved the frontend rehearsal history (ef7f124, a8881cf, a9a8e8d); see [presentation guide](docs/planning/presentation-2-rehearsal.md).
+- Connected authentication and real course flows (216301c), fixed TypeScript and detail routing (3c8d6a3), handled RATE_LIMITED and Retry-After (7caf842). Lint, production build, 27 API tests and 7 mock tests passed in the frontend review; the frontend lead confirmed local success with the updated backend (8694027).
+- Integrated the backend hardening history into the frontend branch for final merge review. Detailed WT-012 acceptance evidence, PostgreSQL persistence check and presentation rehearsal remain to be recorded. Font publication permission and Figma review remain deferred.
+
+## WT-011 backend hardening — 2026-12-20
+
+- Initial WT-010/011 backend merged in main (9c82555).
+- Added two concurrent-request tests (single-use professor invite and unique student membership) and three membership throttle tests. Backend lead reported successful completion; expected suite total 110 (105 + 5), exact final test log not supplied.
+- Contract 0.4.1 adds HTTP 429 RATE_LIMITED to the join operation only: 10 requests/minute per authenticated student across offerings; Retry-After when available. DRF cache-based throttle is approximate under concurrency and needs shared cache in multi-worker deployment.
+- The supplied generated schema confirms all 15 operations and their response status sets against 0.4.1; owner remains boolean. Browser acceptance and hardening merge are pending.
+
+## WT-010 / WT-011 — presentation backend handoff (2026-12-20)
+
+- Backend lead reported 105 passing Django tests (62 prior + 5 demo + 13 model + 9 creation/catalog + 16 enrollment/access). Models and migration, seed commands and 15 API operations are ready locally; merge and real browser acceptance are pending.
+- Contract 0.4.0 adds eight course operations while preserving the seven P0 operations. Generated schema supplied by backend lead was compared for paths and status codes; the regenerated schema confirms boolean owner in both response schemas.
+- Term code is exactly four ASCII digits, first digit 2–9. Demo data is generated locally; no credentials are committed.
+- Third member temporarily unavailable: backend lead takes WT-010; Figma review deferred. No full P1 completion claim.
+
+## WT-008 — backend authentication merged (2026-12-20)
+
+- Main snapshot `9a58ea9` contains WT-007 and WT-008, including all seven authentication/majors operations, custom identifier backend, session/CSRF settings, invitation migration 0004 and keyed hashes.
+- Backend lead reported 61 passing tests; repository contains 62 test methods including session expiry. The full final run and real-browser integration have not been independently verified.
+- API contract 0.3.2 adds the implemented professor-registration HTTP 429 RATE_LIMITED response; previous auth paths and payloads are unchanged.
+- Frontend branch WT-011 remains separate (7 ahead, 12 behind main); real course APIs and integration remain pending.
+- Updated setup, task status, test evidence, structure, ERD implementation note and frontend handoff.
+
+## WT-007 / WT-009 / WT-011 — cross-branch reconciliation (2026-12-19)
+
+- Main snapshot `a3e32b8` contains the WT-009 UI merge. Real Django authentication remains pending.
+- WT-007 custom user, Major, StudentNumberSettings, migrations and 18 passing accounts tests were reported by the backend lead locally; commit/merge and independent verification remain pending.
+- WT-011 frontend branch `c894f80` is seven commits ahead of main and not merged at review time. It prepares the auth client, session flows and course rehearsal; independent mock HTTP tests passed 7/7. This does not establish real API integration or PostgreSQL persistence.
+- Preserved the agreed API contract and conceptual ERD; updated setup, task status, and test evidence. Font permission and real end-to-end acceptance remain open.
 
 ## WT-009 — browser QA follow-up (2026-12-18)
 
