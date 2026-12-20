@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: TAHub P0 and presentation P1 API — contract
-  version: 0.4.0
+  version: 0.4.1
   description: Seven existing P0 operations and eight course operations for presentation 2. Session cookies and CSRF are browser managed. Other P1 endpoints remain planned in Markdown. Browser integration pending.
 servers:
 - url: /api/v1
@@ -775,9 +775,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ALREADY_JOINED
+        '429':
+          description: RATE_LIMITED
+          headers:
+            Retry-After:
+              description: Seconds until retry, when available.
+              schema:
+                type: integer
+                minimum: 0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       description: Active student only. Valid six-character code and current non-cancelled
         open offering required. Dropped can rejoin preserving original enrollment_source;
-        removed cannot. Existing active membership yields 409.
+        removed cannot. Existing active membership yields 409. Approximate limit of 10 requests per minute per student across all offerings; excess returns 429.
   /offerings/{offering_id}/members/:
     get:
       operationId: v1_offerings_members_retrieve
