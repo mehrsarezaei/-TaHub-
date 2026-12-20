@@ -18,6 +18,10 @@ from .models import InviteCode
 from .service import issue_professor_invite, hash_invite_code
 from django.contrib.sessions.models import Session
 
+from unittest.mock import patch
+from django.core.management import call_command, CommandError
+from django.test import override_settings
+
 class UserModelTests(TestCase):
 
     @classmethod
@@ -979,3 +983,107 @@ class ProfessorRegistrationTests(TestCase):
             response.json()["code"],
             "RATE_LIMITED",
         )
+        
+@override_settings(DEBUG=True)
+class DemoDataTests(TestCase):
+
+    password = "Az!2026DemoTesting"
+
+    def run_seed(self):
+
+        with patch(
+            "apps.accounts.management.commands.seed_demo.getpass",
+            side_effect=[self.password, self.password],
+        ):
+            call_command("seed_demo")
+
+    def test_create_demo_data(self):
+
+        self.run_seed()
+
+        self.assertEqual(Major.objects.count(), 4)
+
+        self.assertEqual(
+            User.objects.filter(role="student").count(),
+            2,
+        )
+
+        self.assertEqual(
+            User.objects.filter(role="professor").count(),
+            2,
+        )
+
+        for user in User.objects.all():
+
+            self.assertTrue(
+                user.check_password(self.password)
+            )
+
+            self.assertFalse(user.is_staff)
+            self.assertFalse(user.is_superuser)
+
+    def test_seed_is_idempotent(self):
+
+        self.run_seed()
+
+        user_ids = list(
+            User.objects.order_by("pk")
+            .values_list("pk", flat=True)
+        )
+
+        self.run_seed()
+
+        self.assertEqual(User.objects.count(), 4)
+        self.assertEqual(Major.objects.count(), 4)
+
+        self.assertEqual(
+            list(
+                User.objects.order_by("pk")
+                .values_list("pk", flat=True)
+            ),
+            user_ids,
+        )
+
+    @override_settings(DEBUG=False)
+    def test_seed_is_disabled_in_production(self):
+
+        with self.assertRaises(CommandError):
+            call_command("seed_demo")
+
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_password_mismatch(self):
+
+        with patch(
+            "apps.accounts.management.commands.seed_demo.getpass",
+            side_effect=[
+                self.password,
+                "DifferentPassword123!",
+            ],
+        ):
+            with self.assertRaises(CommandError):
+                call_command("seed_demo")
+
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_existing_account_is_not_overwritten(self):
+
+        existing_user = User.objects.create_user(
+            role=User.Role.PROFESSOR,
+            username="demo_professor1",
+            full_name="Existing Professor",
+            password=self.password,
+        )
+
+        with self.assertRaises(CommandError):
+            self.run_seed()
+
+        existing_user.refresh_from_db()
+
+        self.assertEqual(
+            existing_user.full_name,
+            "Existing Professor",
+        )
+
+        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(Major.objects.count(), 0)
