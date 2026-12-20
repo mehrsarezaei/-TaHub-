@@ -1,3 +1,5 @@
+import { liveCourses } from "@/lib/api/courses";
+import { LiveCourseDetails } from "@/components/courses/live-courses";
 import RehearsalDetails from "@/components/courses/rehearsal-details";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -8,6 +10,7 @@ import { demoOfferings, demoTerm } from "@/lib/mock/courses";
 import JoinForm from "@/components/courses/join-form";
 
 export function generateStaticParams() {
+  if (liveCourses) return [{ id: "1" }];
   return demoOfferings.map(({ id }) => ({ id }));
 }
 
@@ -15,6 +18,10 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1") {
     return <RehearsalDetails key={id} id={id} />;
+  }
+  if (liveCourses) {
+    if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound();
+    return <LiveCourseDetails key={id} id={id} />;
   }
   const offering = demoOfferings.find((item) => item.id === id);
   if (!offering) notFound();

@@ -1,5 +1,6 @@
 "use client";
 
+import { liveCourses } from "@/lib/api/courses";
 import { useTranslations } from "next-intl";
 import { useSessionUser } from "@/components/auth/session-gate";
 import Link from "next/link";
@@ -31,8 +32,9 @@ function ReadingIllustration() {
 export default function DashboardPage() {
   const t = useTranslations("Courses");
   const user = useSessionUser();
-  const visible = paths.filter((path) => !user || user.role === "admin" ||
-    (user.role === "student" ? path.href === "/courses" : path.href === "/courses/new"));
+  const live = useTranslations("LiveCourses");
+  const visible = paths.filter((path) => !user || (user.role === "admin" && path.href === "/courses") ||
+    (user.role === "student" ? path.href === "/courses" : user.role === "professor" && path.href === "/courses/new"));
 
   return (
     <section className="mx-auto max-w-5xl space-y-6">
@@ -45,7 +47,7 @@ export default function DashboardPage() {
             {t("dashboardTitle")}
             <span className="auth-tagline-3d mt-1 block text-4xl font-black leading-snug sm:text-5xl">{t("welcomeAccent")}</span>
           </h1>
-          <p className="mt-5 leading-8 text-[#D3DDE7]">{t("dashboardDescription")}</p>
+          <p className="mt-5 leading-8 text-[#D3DDE7]">{liveCourses ? live("dashboardDescription") : t("dashboardDescription")}</p>
         </div>
         <ReadingIllustration />
       </header>

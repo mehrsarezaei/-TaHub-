@@ -196,5 +196,33 @@
     "duplicate": "You already offer this course this term.",
     "created": "Offering created. Share this code with the test student before leaving this page.",
     "wrong": "Incorrect code for this offering."
+  },
+  "LiveCourses": {
+    "connected": "Live course data",
+    "browseDescription": "Find offerings by course name, code or professor.",
+    "dashboardDescription": "Find your courses, join an offering or create a course offering for the current term.",
+    "loading": "Loading…",
+    "failure": "Request failed. Please try again.",
+    "expired": "Your session expired.",
+    "login": "Sign in",
+    "retry": "Refresh",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "studentCount": "Students: {count}",
+    "created": "Offering created. Share the join code with your students.",
+    "joined": "Enrolled. View my courses",
+    "wrong": "Invalid join code.",
+    "duplicate": "This course is already offered by you this term.",
+    "already": "You are already enrolled.",
+    "removed": "Your previous membership was removed.",
+    "closed": "Enrollment is closed.",
+    "invalidTerm": "No valid current term is available.",
+    "invalidCourse": "This reference course is unavailable.",
+    "denied": "You do not have permission for this action.",
+    "missing": "The requested offering or page was not found.",
+    "noCode": "No join code available.",
+    "active": "Active",
+    "inactive": "Inactive"
   }
 }
