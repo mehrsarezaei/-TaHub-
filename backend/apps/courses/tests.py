@@ -386,3 +386,333 @@ class CourseModelTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+    def post_join(self, code="AB3K79"):
+
+        return self.client.post(
+            f"/api/v1/offerings/{self.offering.pk}/join/",
+            {"join_code": code},
+            content_type="application/json",
+        )
+
+    def test_public_offering_information(self):
+
+        response = self.client.get(
+            f"/api/v1/offerings/{self.offering.pk}/public-info/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertNotIn("join_code", data)
+        self.assertNotIn("telegram_link", data)
+        self.assertNotIn("members", data)
+
+    def test_offering_list_requires_login(self):
+
+        response = self.client.get(
+            "/api/v1/offerings/"
+        )
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_offering_list_flags(self):
+
+        self.client.force_login(self.student)
+
+        response = self.client.get(
+            "/api/v1/offerings/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()["results"][0]
+
+        self.assertFalse(data["owner"])
+        self.assertFalse(data["joined"])
+
+        self.assertNotIn("join_code", data)
+
+    def test_successful_join_api(self):
+
+        self.client.force_login(self.student)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 201)
+
+        self.assertTrue(
+            Membership.objects.filter(
+                offering=self.offering,
+                user=self.student,
+                status="active",
+                enrollment_source="join_code",
+            ).exists()
+        )
+
+    def test_invalid_join_code_api(self):
+
+        self.client.force_login(self.student)
+
+        response = self.post_join("XY3K89")
+
+        self.assertEqual(response.status_code, 400)
+
+        self.assertEqual(
+            response.json()["code"],
+            "INVALID_JOIN_CODE",
+        )
+
+        self.assertEqual(
+            Membership.objects.count(), 0
+        )
+
+    def test_duplicate_join_api(self):
+
+        self.client.force_login(self.student)
+
+        self.assertEqual(
+            self.post_join().status_code, 201
+        )
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 409)
+
+        self.assertEqual(
+            response.json()["code"],
+            "ALREADY_JOINED",
+        )
+
+        self.assertEqual(
+            Membership.objects.count(), 1
+        )
+
+    def test_dropped_student_can_rejoin(self):
+
+        membership = Membership.objects.create(
+            offering=self.offering,
+            user=self.student,
+            status="dropped",
+            enrollment_source="class_list",
+        )
+
+        self.client.force_login(self.student)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 201)
+
+        membership.refresh_from_db()
+
+        self.assertEqual(
+            membership.status, "active"
+        )
+
+        self.assertEqual(
+            membership.enrollment_source,
+            "class_list",
+        )
+
+        self.assertEqual(
+            Membership.objects.count(), 1
+        )
+
+    def test_removed_student_cannot_rejoin(self):
+
+        Membership.objects.create(
+            offering=self.offering,
+            user=self.student,
+            status="removed",
+            enrollment_source="join_code",
+        )
+
+        self.client.force_login(self.student)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertEqual(
+            response.json()["code"],
+            "MEMBERSHIP_REMOVED",
+        )
+
+    def test_closed_enrollment(self):
+
+        self.offering.join_code = None
+
+        self.offering.save(
+            update_fields=["join_code"]
+        )
+
+        self.client.force_login(self.student)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 400)
+
+        self.assertEqual(
+            response.json()["code"],
+            "ENROLLMENT_CLOSED",
+        )
+
+    def test_join_archived_term(self):
+
+        self.term.is_active = False
+
+        self.term.save(
+            update_fields=["is_active"]
+        )
+
+        self.client.force_login(self.student)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 400)
+
+        self.assertEqual(
+            Membership.objects.count(), 0
+        )
+
+    def test_join_cancelled_offering(self):
+
+        self.offering.is_cancelled = True
+
+        self.offering.save(
+            update_fields=["is_cancelled"]
+        )
+
+        self.client.force_login(self.student)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_professor_cannot_join(self):
+
+        self.client.force_login(self.professor)
+
+        response = self.post_join()
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_join_requires_csrf(self):
+
+        client = Client(enforce_csrf_checks=True)
+
+        client.force_login(self.student)
+
+        response = client.post(
+            f"/api/v1/offerings/{self.offering.pk}/join/",
+            {"join_code": "AB3K79"},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertEqual(
+            Membership.objects.count(), 0
+        )
+
+    def test_member_list_permissions(self):
+
+        path = (
+            f"/api/v1/offerings/"
+            f"{self.offering.pk}/members/"
+        )
+
+        self.client.force_login(self.student)
+
+        self.assertEqual(
+            self.client.get(path).status_code,
+            403,
+        )
+
+        self.post_join()
+
+        self.assertEqual(
+            self.client.get(path).status_code,
+            403,
+        )
+
+        other = User.objects.create_user(
+            username="another_professor",
+            password="Az!2026Testing",
+            full_name="Another Professor",
+            role=User.Role.PROFESSOR,
+        )
+
+        self.client.force_login(other)
+
+        self.assertEqual(
+            self.client.get(path).status_code,
+            403,
+        )
+
+        self.client.force_login(self.professor)
+
+        response = self.client.get(path)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.json()["count"], 1
+        )
+
+        self.assertEqual(
+            response.json()["results"][0]["user_id"],
+            self.student.pk,
+        )
+
+    def test_my_offerings_after_join(self):
+
+        self.client.force_login(self.student)
+
+        response = self.client.get(
+            "/api/v1/my/offerings/"
+        )
+
+        self.assertEqual(
+            response.json()["count"], 0
+        )
+
+        self.post_join()
+
+        response = self.client.get(
+            "/api/v1/my/offerings/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.json()["count"], 1
+        )
+
+        data = response.json()["results"][0]
+
+        self.assertTrue(data["joined"])
+
+        self.assertNotIn("join_code", data)
+
+    def test_professor_my_offerings(self):
+
+        self.client.force_login(self.professor)
+
+        response = self.client.get(
+            "/api/v1/my/offerings/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()["results"][0]
+
+        self.assertTrue(data["owner"])
+
+        self.assertEqual(
+            data["join_code"], "AB3K79"
+        )
+
+        self.assertEqual(
+            data["student_count"], 0
+        )
