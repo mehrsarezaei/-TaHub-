@@ -2,6 +2,16 @@
 
 This is the frontend of the TAHub monorepo. The backend and shared project requirements are documented in the [root README](../README.md).
 
+## Second presentation • 2026-12-19
+
+| Goal | Start in frontend | Auth and courses |
+|---|---|---|
+| Preview screens | `npm run dev` with default settings | Static samples, no session |
+| Rehearse two users | `npm run dev:mock` | Temporary HTTP service, shared offerings, isolated browser sessions |
+| Verify Django auth | `NEXT_PUBLIC_AUTH_MODE=api` in .env.local, then `npm run dev` | Django auth and majors, static course previews |
+
+Stop the previous server before switching. See the [rehearsal record](../docs/planning/presentation-2-rehearsal.md) and [Django handoff](../docs/api/frontend-integration.md). The static preview sections below describe default mode.
+
 ## Stack
 
 - Next.js App Router, React, TypeScript
@@ -26,24 +36,31 @@ Quality checks:
 npm run lint
 npm run build
 npm run test:api
+npm run test:mock
 ```
 
 ## API transport (WT-005.04)
 
 In the frontend directory, copy `.env.example` to `.env.local` (Windows CMD: `copy .env.example .env.local`). Restart the dev server after editing it. The example uses the draft API base `http://127.0.0.1:8000/api/v1/`; confirm the actual backend address with the team. Never put secrets in NEXT_PUBLIC variables.
 
-`src/lib/api/client.ts` provides JSON requests, typed results (204 returns undefined), stable error codes, HTTP status, optional cancellation and an optional CSRF token header. It includes browser credentials and disables caching. It does not obtain CSRF tokens, forward server-side session cookies or implement authentication. Use only after OD-02 is settled for authenticated requests. No real endpoint is called by the mock pages.
+`src/lib/api/client.ts` provides JSON requests, typed results (204 returns undefined), stable error codes, HTTP status, optional cancellation and an optional CSRF token header. It includes browser credentials and disables caching. It does not obtain CSRF tokens, forward server-side session cookies or implement authentication. The session module handles CSRF and same-origin requests.
 
 The API test script uses Node's built-in test runner and the existing TypeScript dependency, with mocked fetch; it does not contact Django.
 
-## Current scope and known limitations
+## WT-009 auth integration (frontend only)
+
+Default preview keeps the demo available offline. In frontend/.env.local set NEXT_PUBLIC_AUTH_MODE=api and restart npm run dev for API mode. Use http://localhost:3000/login. Next dev forwards /api/v1/ to Django on 127.0.0.1:8000. Auth always uses the browser origin, ignoring NEXT_PUBLIC_API_URL. Confirm Django accepts the development host and trusted frontend origin with the backend owner. Production requires a same-origin reverse proxy and API mode at build time.
+
+Smoke check: fetch majors, register or sign in, verify CSRF renewal and /auth/me/, refresh the dashboard, test student denial of /courses/new, then sign out and revisit the dashboard. Verify the actual server rejects unauthorized operations separately. The client gate only controls display. All course data and course submissions remain previews pending the P1 contract. Do not rely on UI filtering for access control.
+
+## Preview mode and previous milestones
 
 - The authentication forms are implemented as UI-only flows; the dashboard still uses mock data.
 - Login displays an integration-pending notice and does not authenticate or redirect. The mock dashboard is not protected.
 - The HTML document defaults to `lang="fa"` and `dir="rtl"`. shadcn's component generator is configured for RTL; the sidebar border uses a direction-aware logical utility.
 - Existing UI components still require a detailed Figma review and Persian visual QA.
 - `next-intl` 4.17.4 is selected. Translation dictionaries live in `messages/fa.json` and `messages/en.json`; `src/i18n/request.ts` currently selects Persian with Asia/Tehran time zone. Login, dashboard and navigation use translation keys. English messages are prepared, but runtime language switching is not implemented. Existing URLs and Cache Components settings are preserved.
-- API integration, cookie/CSRF handling and role-based access are not implemented. Do not treat the mock dashboard as protected.
+- Preview mode skips network authentication and role checks. Do not treat the mock dashboard as protected.
 - Yekan Regular is configured; font redistribution permission and weight rendering remain to be verified.
 
 ## Typography
@@ -55,8 +72,8 @@ The API test script uses Node's built-in test runner and the existing TypeScript
 - The login screen uses a responsive split layout: a navy feature panel with floating preview cards on the inline-start side and a white sign-in card on a subtle dotted surface on the inline-end side.
 - Visual palette: navy `#24384D`, blue `#356AE6`, orange `#F08B3E`, and cool neutral surfaces. Yekan remains the global Persian font.
 - Added staged entrance, floating-card and ambient-orb animations, with `prefers-reduced-motion` support. The original Persian tagline is emphasized with a dimensional orange extruded-text treatment. Hover and focus states remain usable without animation.
-- Login submission is intentionally non-authenticating until the backend session/CSRF flow is implemented; the page displays an explicit integration-pending notice and never redirects to the mock dashboard.
-- Student and professor registration pages exist with preliminary local validation and shared page-entry motion. Real registration flows are not implemented.
+- In static preview, the page displays an explicit integration-pending notice and never redirects to the mock dashboard.
+- Student and professor registration pages exist with preliminary local validation and shared page-entry motion. API mode posts to the agreed registration endpoints. Live verification is pending.
 - The auth layout, login and both registration pages use the `next-intl` Persian and English dictionaries. English copy is prepared, but runtime locale switching remains out of scope.
 
 ## WT-005 implementation notes
@@ -75,5 +92,35 @@ See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [
 - Accessibility refinements include keyboard focus, larger toggle targets, hint contrast, narrow-screen spacing and reduced-motion CSS.
 - Evidence: build succeeded on 529788e (eight generated static pages, including both registration routes). Translation checks were reported successful; the frontend lead confirmed placeholder corrections, validation scenarios and seven manual responsive/keyboard/readability checks. Final local logs on 4754b77 confirm ESLint, production build and TypeScript success, 8/8 static generation, 9/9 mocked API transport tests (zero failures), clean synchronized branch, dev server ready and student registration HTTP 200. No independent browser audit was performed.
 - Frontend lead confirmed English/LTR rendering (temporary locale and dictionary switch) and reduced-motion browser checks on 2026-12-18. These are user-reported checks, not an independent browser audit. Font redistribution permission and weight review are deferred; Figma review is outside the current UI work. Resolve font permission before public redistribution.
-- WT-009.03–.06 and actual login integration remain pending backend readiness. Use the existing API client and approved contract for majors/search/pagination, CSRF/session renewal, registration auto-login, current user, logout, protected routes, role access, localized error codes, loading/duplicate-submit/network handling and same-origin proxy. Map camelCase form fields to contract snake_case when sending requests. No new mock API is needed.
+- WT-009.03–.06 still require live backend verification. The local mock exercises the client only.
 - WT-009 remains In Progress; UI completion is not authentication acceptance.
+
+
+## WT-011.05 early UI preview
+
+- Dashboard links to both demo flows, not a role selector or authenticated dashboard.
+- `/courses` shows sample offerings and local search. `/courses/[id]` renders only public metadata; join form is shown only when enrollment is open. Try `/courses/demo-1` (open) and `/courses/demo-2` (closed).
+- `/courses/new` selects a reference course and displays a read-only sample current term, consistent with the planned `POST /offerings/` payload.
+- In static preview, form submissions perform local checks only. They neither call APIs nor create data or validate/generate join codes. No secret codes are embedded in fixtures.
+- Both translation dictionaries are supplied; Persian remains the default. Runtime language switching remains pending.
+- Backend integration, authorization, real data/search, and WT-011 acceptance tests remain pending. Do not mark WT-011.05 complete until the real endpoints are wired and verified. Verify lint, build, API transport tests and mobile/RTL rendering locally.
+
+## My courses preview (WT-016.02)
+
+Open `/my-courses` from desktop or mobile navigation. In static preview, switch between sample student and professor views. The current term is selected initially. Try 1404-2 for archived offerings and 1404-1 for an empty list. All terms resets the filter. Cards summarize existing memberships or teaching assignments without linking to a non-member join form. The switch is only a preview control and is hidden in API mode. Replace sample data with authenticated `GET /my/offerings/` and derive the role from the session during integration.
+
+## Local authentication rehearsal
+
+Stop any running Next dev server. Run `npm run dev:mock` from frontend and use the printed 127.0.0.1 address with /login. No .env changes or Django installation are needed. This command starts a loopback-only temporary API and Next dev. Use only fictional credentials. Avoid running two Next instances in the same directory.
+
+- Student: 40312345678. Professor: demo.prof. Both demo passwords: DemoOnly123!
+- Register a new student using a different number or a professor using DEMO123456 (once per process).
+- Refresh after signing in, check the account name and role, sign out, then open /dashboard to confirm redirection. Try a wrong password and a duplicate number.
+- Ctrl+C clears all mock accounts and resets the invitation on restart. Normal npm run dev uses your configured mode again.
+- Run npm run test:mock for HTTP checks. This mock approximates registration validation and session behavior. It cannot verify Django policy, authorization or database persistence.
+
+### Course rehearsal (dev:mock only)
+
+Use two isolated browser profiles on the same local origin. As demo.prof, open /courses/new and create an offering. Save the code before opening the roster. In a separate student session open /courses, select the offering and enter its code. Refresh /my-courses, then refresh the professor roster. The student and other professors cannot read that roster. The list starts empty on each restart. No enrollment survives a mock server restart.
+
+The process uses a temporary in-memory map with demo-only identifiers and response fields. The Django P1 integration, final schemas and PostgreSQL evidence for WT-011/012 remain pending. Normal preview and Django authentication modes retain static course previews.

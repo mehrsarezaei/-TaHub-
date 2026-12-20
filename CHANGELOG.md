@@ -1,5 +1,11 @@
 # TAHub Documentation Changelog
 
+## WT-009 / WT-011 frontend integration — 2026-12-20
+
+- Preserved the frontend rehearsal history (ef7f124, a8881cf, a9a8e8d); see [presentation guide](docs/planning/presentation-2-rehearsal.md).
+- Connected authentication and real course flows (216301c), fixed TypeScript and detail routing (3c8d6a3), handled RATE_LIMITED and Retry-After (7caf842). Lint, production build, 27 API tests and 7 mock tests passed in the frontend review; the frontend lead confirmed local success with the updated backend (8694027).
+- Integrated the backend hardening history into the frontend branch for final merge review. Detailed WT-012 acceptance evidence, PostgreSQL persistence check and presentation rehearsal remain to be recorded. Font publication permission and Figma review remain deferred.
+
 ## WT-011 backend hardening — 2026-12-20
 
 - Initial WT-010/011 backend merged in main (9c82555).

@@ -5,6 +5,7 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly field: string | null = null,
+    public readonly retryAfterSeconds: number | null = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -16,10 +17,11 @@ type ApiOptions = {
   body?: unknown;
   signal?: AbortSignal;
   csrfToken?: string;
+  sameOrigin?: boolean;
 };
 
-function endpointUrl(path: string): URL {
-  const configured = process.env.NEXT_PUBLIC_API_URL;
+function endpointUrl(path: string, sameOrigin = false): URL {
+  const configured = sameOrigin ? window.location.origin + "/api/v1/" : process.env.NEXT_PUBLIC_API_URL;
   if (!configured) {
     throw new ApiError(0, "API_NOT_CONFIGURED", "API base URL is missing.");
   }
@@ -38,7 +40,7 @@ export async function apiRequest<T>(
   path: string,
   options: ApiOptions = {},
 ): Promise<T | undefined> {
-  const url = endpointUrl(path);
+  const url = endpointUrl(path, options.sameOrigin);
   const headers = new Headers({ Accept: "application/json" });
   if (options.body !== undefined) headers.set("Content-Type", "application/json");
   if (options.csrfToken) headers.set("X-CSRFToken", options.csrfToken);
@@ -64,11 +66,14 @@ export async function apiRequest<T>(
   if (!response.ok) {
     const data = payload && typeof payload === "object"
       ? payload as Record<string, unknown> : {};
+    const retryAfter = response.headers.get("Retry-After");
+    const seconds = retryAfter && /^\d+$/.test(retryAfter.trim()) ? Number(retryAfter) : NaN;
     throw new ApiError(
       response.status,
       typeof data.code === "string" ? data.code : "HTTP_" + response.status,
       typeof data.message === "string" ? data.message : "API request failed.",
       typeof data.field === "string" ? data.field : null,
+      Number.isSafeInteger(seconds) && seconds <= 2147483 ? seconds : null,
     );
   }
   if (payload === undefined) {

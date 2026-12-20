@@ -1,21 +1,79 @@
-import { getTranslations } from "next-intl/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getDashboardStats } from "@/services/dashboard";
+"use client";
 
-export default async function DashboardPage() {
-  const t = await getTranslations("Dashboard");
-  const stats = await getDashboardStats();
+import { liveCourses } from "@/lib/api/courses";
+import { useTranslations } from "next-intl";
+import { useSessionUser } from "@/components/auth/session-gate";
+import Link from "next/link";
+import { ArrowRight, BookOpen, GraduationCap, Sparkles } from "lucide-react";
+
+const paths = [
+  { href: "/courses", icon: BookOpen, title: "studentFlow", description: "studentDescription", action: "browse" },
+  { href: "/courses/new", icon: GraduationCap, title: "professorFlow", description: "professorDescription", action: "create" },
+] as const;
+
+function ReadingIllustration() {
+  return (
+    <div aria-hidden="true" dir="ltr" className="relative hidden h-52 w-60 shrink-0 items-center justify-center lg:flex">
+      <div className="absolute size-52 rounded-full border border-white/10 bg-white/5 ring-[20px] ring-white/[.025]" />
+      <Sparkles className="absolute start-3 top-12 size-6 text-[#FFAD6C]" />
+      <Sparkles className="absolute end-3 top-24 size-4 text-blue-200" />
+      <div className="auth-float-one relative flex flex-col items-center drop-shadow-xl">
+        <GraduationCap className="mb-1 size-24 -rotate-12 fill-[#355A7A] text-[#FFD3AA]" strokeWidth={1.4} />
+        {["w-32 border-[#FF9848]", "w-40 border-[#719AFF]", "w-36 border-[#F08B3E]"].map((style) => (
+          <span key={style} className={`relative h-6 rounded-s-full rounded-e-sm border-y-4 border-s-[12px] bg-[#FFF7EB] ${style}`}>
+            <span className="absolute inset-x-1 top-1.5 h-px bg-[#D9CBB8]" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const t = useTranslations("Courses");
+  const user = useSessionUser();
+  const live = useTranslations("LiveCourses");
+  const visible = paths.filter((path) => !user || (user.role === "admin" && path.href === "/courses") ||
+    (user.role === "student" ? path.href === "/courses" : user.role === "professor" && path.href === "/courses/new"));
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {stats.map((s) => (
-        <Card key={s.id}>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t(s.label)}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-bold">{s.value}</CardContent>
-        </Card>
-      ))}
-    </div>
+    <section className="mx-auto max-w-5xl space-y-6">
+      <header className="auth-enter relative isolate flex items-center justify-between gap-6 overflow-hidden rounded-[1.75rem] bg-[#24384D] px-6 py-8 text-white shadow-xl shadow-[#24384D]/10 sm:px-10 lg:px-12">
+        <div aria-hidden="true" className="auth-orb auth-orb-one -z-10" />
+        <div aria-hidden="true" className="auth-orb auth-orb-two -z-10" />
+        <div aria-hidden="true" className="auth-grid absolute inset-0 -z-10 opacity-60" />
+        <div className="max-w-lg">
+          <h1 className="text-2xl font-bold leading-relaxed sm:text-3xl">
+            {t("dashboardTitle")}
+            <span className="auth-tagline-3d mt-1 block text-4xl font-black leading-snug sm:text-5xl">{t("welcomeAccent")}</span>
+          </h1>
+          <p className="mt-5 leading-8 text-[#D3DDE7]">{liveCourses ? live("dashboardDescription") : t("dashboardDescription")}</p>
+        </div>
+        <ReadingIllustration />
+      </header>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        {visible.map(({ href, icon: Icon, title, description, action }) => (
+          <article key={href} className="auth-enter auth-delay-1 flex">
+            <Link href={href} className="group relative flex w-full flex-col overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white p-6 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] transition duration-300 hover:border-[#7597C2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#356AE6] motion-safe:hover:-translate-y-1 motion-reduce:transition-none sm:p-8">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
+              <div className="flex items-center gap-4">
+                <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
+                  <Icon aria-hidden="true" className="size-6" />
+                </span>
+                <h2 className="text-2xl font-bold">{t(title)}
+                  <span aria-hidden="true" className="mt-2 block h-1 w-10 rounded-full bg-[#F08B3E]" />
+                </h2>
+              </div>
+              <p className="my-5 flex-1 leading-8 text-[#52677A]">{t(description)}</p>
+              <span className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-[#305FD0] px-5 font-bold text-white group-hover:bg-[#244EA9]">
+                {t(action)}
+                <ArrowRight aria-hidden="true" className="size-5 rtl:rotate-180" />
+              </span>
+            </Link>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
