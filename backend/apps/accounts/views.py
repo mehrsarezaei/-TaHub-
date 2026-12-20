@@ -40,6 +40,14 @@ from apps.academics.models import Major
 from .models import User, StudentNumberSettings
 from .serialize import StudentRegistrationSerializer
 
+from django.utils import timezone
+from rest_framework.exceptions import Throttled
+
+from .models import InviteCode
+from .service import hash_invite_code
+from .throttles import ProfessorRegistrationThrottle
+from .serialize import ProfessorRegistrationSerializer
+
 @method_decorator(never_cache, name="dispatch")
 class CsrfView(APIView):
 
@@ -253,10 +261,25 @@ class LogoutView(AccountSessionView):
         return Response(status=204)
 def registration_error(code, field=None, status=400):
 
+    message = (
+        "کد دعوت معتبر نیست."
+        if code == "INVALID_INVITE_CODE"
+        else "اطلاعات ثبت‌نام معتبر نیست."
+    )
+
     return Response(
         {
             "code": code,
-            "message": "اطلاعات ثبت‌نام معتبر نیست.",
+            "message": message,
+            "field": field,
+        },
+        status=status,
+    )
+
+    return Response(
+        {
+            "code": code,
+            "message": message,
             "field": field,
         },
         status=status,
@@ -434,6 +457,156 @@ class StudentRegistrationView(RegistrationView):
                 return registration_error(
                     "STUDENT_NUMBER_ALREADY_EXISTS",
                     "student_number",
+                    status=409,
+                )
+
+            raise
+
+        return self.start_session(request, user)
+
+    
+class ProfessorRegistrationView(RegistrationView):
+
+    throttle_classes = [ProfessorRegistrationThrottle]
+
+    def handle_exception(self, exc):
+
+        if isinstance(exc, Throttled):
+
+            response = Response(
+                {
+                    "code": "RATE_LIMITED",
+                    "message": "لطفاً کمی بعد دوباره تلاش کنید.",
+                    "field": None,
+                },
+                status=429,
+            )
+
+            if exc.wait is not None:
+                response["Retry-After"] = str(exc.wait)
+
+            return response
+
+        return super().handle_exception(exc)
+
+    @extend_schema(
+        tags=["Authentication"],
+        parameters=[
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+            ),
+        ],
+        request=ProfessorRegistrationSerializer,
+        responses={
+            201: UserSummarySerializer,
+            400: ErrorSerializer,
+            403: ErrorSerializer,
+            409: ErrorSerializer,
+            429: ErrorSerializer,
+        },
+    )
+    def post(self, request):
+
+        serializer = ProfessorRegistrationSerializer(
+            data=request.data,
+        )
+
+        if not serializer.is_valid():
+            return self.validation_error(serializer)
+
+        data = serializer.validated_data
+
+        username = data["username"]
+        code_hash = hash_invite_code(data["invite_code"])
+
+        try:
+            with transaction.atomic():
+
+                invite = InviteCode.objects.select_for_update().get(
+                    code_hash=code_hash,
+                )
+
+                if not invite.is_usable:
+
+                    return registration_error(
+                        "INVALID_INVITE_CODE",
+                        "invite_code",
+                    )
+
+                if User.objects.filter(
+                    username__iexact=username,
+                ).exists():
+
+                    return registration_error(
+                        "USERNAME_ALREADY_EXISTS",
+                        "username",
+                        status=409,
+                    )
+
+                user = User.objects.create_user(
+                    username=username,
+                    role=User.Role.PROFESSOR,
+                    full_name=data["full_name"],
+                    password=data["password"],
+                )
+
+                invite.used_by = user
+                invite.used_at = timezone.now()
+
+                invite.save(
+                    update_fields=["used_by", "used_at"],
+                )
+
+        except InviteCode.DoesNotExist:
+
+            return registration_error(
+                "INVALID_INVITE_CODE",
+                "invite_code",
+            )
+
+        except ValidationError as error:
+
+            if User.objects.filter(
+                username__iexact=username,
+            ).exists():
+
+                return registration_error(
+                    "USERNAME_ALREADY_EXISTS",
+                    "username",
+                    status=409,
+                )
+
+            if hasattr(error, "error_dict"):
+
+                field = next(iter(error.error_dict))
+
+                mapping = {
+                    "username": "INVALID_USERNAME",
+                    "full_name": "INVALID_FULL_NAME",
+                }
+
+                return registration_error(
+                    mapping.get(field, "INVALID_INPUT"),
+                    field if field in mapping else None,
+                )
+
+            return registration_error(
+                "INVALID_PASSWORD",
+                "password",
+            )
+
+        except IntegrityError:
+
+            if User.objects.filter(
+                username__iexact=username,
+            ).exists():
+
+                return registration_error(
+                    "USERNAME_ALREADY_EXISTS",
+                    "username",
                     status=409,
                 )
 

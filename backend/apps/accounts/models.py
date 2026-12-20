@@ -12,7 +12,8 @@ from django.db import models
 from django.db.models.functions import Lower
 
 from .managers import UserManager
-
+from django.conf import settings
+from django.utils import timezone
 
 class User(AbstractBaseUser, PermissionsMixin):
 
@@ -351,3 +352,91 @@ class StudentNumberSettings(models.Model):
 
     def __str__(self):
         return "Student Number Settings"
+class InviteCode(models.Model):
+
+    code_hash = models.CharField(
+        max_length=64,
+        unique=True,
+    )
+
+    code_suffix = models.CharField(max_length=4)
+
+    for_name = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+    )
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="created_invite_codes",
+        limit_choices_to={"role": "admin"},
+    )
+
+    used_by = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="used_invite_code",
+        limit_choices_to={"role": "professor"},
+    )
+
+    expires_at = models.DateTimeField()
+
+    used_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    revoked_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        used_by__isnull=True,
+                        used_at__isnull=True,
+                    )
+                    |
+                    models.Q(
+                        used_by__isnull=False,
+                        used_at__isnull=False,
+                    )
+                ),
+                name="invite_code_used_fields",
+            ),
+
+            models.CheckConstraint(
+                condition=(
+                    models.Q(used_at__isnull=True)
+                    |
+                    models.Q(revoked_at__isnull=True)
+                ),
+                name="invite_code_used_or_revoked",
+            ),
+        ]
+
+    @property
+    def is_usable(self):
+
+        return (
+            self.used_by_id is None
+            and self.used_at is None
+            and self.revoked_at is None
+            and self.expires_at > timezone.now()
+        )
+
+    @property
+    def masked_code(self):
+
+        return "******" + self.code_suffix
+
+    def __str__(self):
+
+        return self.masked_code

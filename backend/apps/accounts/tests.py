@@ -9,6 +9,14 @@ from apps.academics.models import Major
 from .models import User, StudentNumberSettings
 from django.test import Client
 
+from datetime import timedelta
+
+from django.utils import timezone
+from django.core.cache import cache
+
+from .models import InviteCode
+from .service import issue_professor_invite, hash_invite_code
+
 class UserModelTests(TestCase):
 
     @classmethod
@@ -761,4 +769,197 @@ class AuthenticationAPITests(TestCase):
         self.assertEqual(
             response.json()["code"],
             "REQUIRED_FIELD",
+        )
+class ProfessorRegistrationTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+
+        cls.password = "Az!2026LearnPython"
+
+        cls.admin = User.objects.create_superuser(
+            username="admin01",
+            full_name="Test Admin",
+            password=cls.password,
+        )
+
+    def setUp(self):
+
+        cache.delete(
+            "throttle_professor_registration_127.0.0.1"
+        )
+
+        self.client = Client(enforce_csrf_checks=True)
+
+        self.code, self.invite = issue_professor_invite(
+            self.admin,
+        )
+
+    def register_professor(self, **overrides):
+
+        data = {
+            "invite_code": self.code,
+            "full_name": "Test Professor",
+            "username": "professor01",
+            "password": self.password,
+            "password_confirm": self.password,
+        }
+
+        data.update(overrides)
+
+        token = self.client.get(
+            "/api/v1/auth/csrf/",
+        ).json()["csrf_token"]
+
+        return self.client.post(
+            "/api/v1/auth/professors/",
+            data,
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+    def test_invitation_generated(self):
+
+        self.assertEqual(len(self.code), 10)
+
+        self.assertNotEqual(
+            self.invite.code_hash,
+            self.code,
+        )
+
+        self.assertEqual(
+            self.invite.code_hash,
+            hash_invite_code(self.code),
+        )
+
+        self.assertEqual(
+            self.invite.masked_code,
+            "******" + self.code[-4:],
+        )
+
+    def test_successful_registration(self):
+
+        response = self.register_professor()
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["role"], "professor")
+
+        self.invite.refresh_from_db()
+
+        self.assertIsNotNone(self.invite.used_at)
+
+        self.assertEqual(
+            self.invite.used_by.username,
+            "professor01",
+        )
+
+        self.assertIn("sessionid", response.cookies)
+
+    def test_reused_invitation(self):
+
+        self.assertEqual(
+            self.register_professor().status_code,
+            201,
+        )
+
+        response = self.register_professor(
+            username="professor02",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "INVALID_INVITE_CODE",
+        )
+
+    def test_invalid_invitation(self):
+
+        response = self.register_professor(
+            invite_code="!!!!!!!!!!",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "INVALID_INVITE_CODE",
+        )
+
+    def test_expired_invitation(self):
+
+        self.invite.expires_at = (
+            timezone.now() - timedelta(days=1)
+        )
+        self.invite.save()
+
+        response = self.register_professor()
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "INVALID_INVITE_CODE",
+        )
+
+    def test_revoked_invitation(self):
+
+        self.invite.revoked_at = timezone.now()
+        self.invite.save()
+
+        response = self.register_professor()
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "INVALID_INVITE_CODE",
+        )
+
+    def test_duplicate_username(self):
+
+        User.objects.create_user(
+            username="PROFESSOR01",
+            full_name="Existing Professor",
+            role=User.Role.PROFESSOR,
+            password=self.password,
+        )
+
+        response = self.register_professor()
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["code"],
+            "USERNAME_ALREADY_EXISTS",
+        )
+
+        self.invite.refresh_from_db()
+        self.assertIsNone(self.invite.used_by)
+
+    def test_invalid_password_does_not_consume_invite(self):
+
+        response = self.register_professor(
+            password="12345678",
+            password_confirm="12345678",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        self.invite.refresh_from_db()
+
+        self.assertIsNone(self.invite.used_at)
+        self.assertIsNone(self.invite.used_by)
+
+    def test_registration_rate_limit(self):
+
+        for _ in range(20):
+
+            response = self.register_professor(
+                invite_code="!!!!!!!!!!",
+            )
+
+            self.assertEqual(response.status_code, 400)
+
+        response = self.register_professor()
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(
+            response.json()["code"],
+            "RATE_LIMITED",
         )

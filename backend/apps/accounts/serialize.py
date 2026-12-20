@@ -115,3 +115,30 @@ class StudentRegistrationSerializer(RegistrationSerializer):
     )
 
     major_id = StrictIntegerField(min_value=1)
+
+class ProfessorRegistrationSerializer(RegistrationSerializer):
+
+    invite_code = StrictCharField(
+        min_length=10,
+        max_length=10,
+        write_only=True,
+    )
+
+    username = StrictCharField(
+        min_length=3,
+        max_length=50,
+    )
+
+    def validate_username(self, value):
+
+        import re
+
+        if not re.fullmatch(
+            r"(?![0-9]+$)[A-Za-z0-9_.]+",
+            value,
+        ):
+            raise serializers.ValidationError(
+                "Invalid username."
+            )
+
+        return value
