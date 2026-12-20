@@ -525,3 +525,115 @@ class AuthenticationAPITests(TestCase):
             self.client.session["_auth_user_id"],
             str(self.student.pk),
         )
+    def login_student(self):
+
+        token = self.client.get(
+            "/api/v1/auth/csrf/",
+        ).json()["csrf_token"]
+
+        response = self.client.post(
+            "/api/v1/auth/login/",
+            {
+                "identifier": self.student.student_number,
+                "password": self.password,
+            },
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        return token
+
+    def test_me_without_session(self):
+
+        response = self.client.get("/api/v1/auth/me/")
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(
+            response.json()["code"],
+            "NOT_AUTHENTICATED",
+        )
+
+    def test_logout_without_session(self):
+
+        response = self.client.post(
+            "/api/v1/auth/logout/",
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(
+            response.json()["code"],
+            "NOT_AUTHENTICATED",
+        )
+
+    def test_me_with_session(self):
+
+        self.login_student()
+
+        response = self.client.get("/api/v1/auth/me/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["id"], self.student.pk)
+        self.assertEqual(response.json()["role"], "student")
+        self.assertNotIn("password", response.json())
+
+    def test_logout_without_csrf(self):
+
+        self.login_student()
+
+        response = self.client.post(
+            "/api/v1/auth/logout/",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json()["code"],
+            "CSRF_FAILED",
+        )
+
+    def test_successful_logout(self):
+
+        self.login_student()
+
+        token = self.client.get(
+            "/api/v1/auth/csrf/",
+        ).json()["csrf_token"]
+
+        response = self.client.post(
+            "/api/v1/auth/logout/",
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.content, b"")
+
+        response = self.client.get("/api/v1/auth/me/")
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_inactive_session(self):
+
+        self.login_student()
+
+        self.student.is_active = False
+        self.student.save(update_fields=["is_active"])
+
+        response = self.client.get("/api/v1/auth/me/")
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_csrf_rotation_after_login(self):
+
+        old_token = self.login_student()
+
+        response = self.client.post(
+            "/api/v1/auth/logout/",
+            HTTP_X_CSRFTOKEN=old_token,
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json()["code"],
+            "CSRF_FAILED",
+        )

@@ -25,6 +25,13 @@ from .serialize import (
     ErrorSerializer,
 )
 
+from django.contrib.auth import logout
+from django.middleware.csrf import rotate_token
+
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import NotAuthenticated, PermissionDenied
+
 @method_decorator(never_cache, name="dispatch")
 class CsrfView(APIView):
 
@@ -160,3 +167,79 @@ class LoginView(APIView):
             UserSummarySerializer(user).data,
             status=200,
         )
+@method_decorator(never_cache, name="dispatch")
+class AccountSessionView(APIView):
+
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+    renderer_classes = [JSONRenderer]
+
+    def handle_exception(self, exc):
+
+        if isinstance(exc, NotAuthenticated):
+
+            return Response(
+                {
+                    "code": "NOT_AUTHENTICATED",
+                    "message": "ابتدا وارد حساب خود شوید.",
+                    "field": None,
+                },
+                status=401,
+            )
+
+        if isinstance(exc, PermissionDenied):
+
+            return Response(
+                {
+                    "code": "CSRF_FAILED",
+                    "message": "توکن امنیتی معتبر نیست.",
+                    "field": None,
+                },
+                status=403,
+            )
+
+        return super().handle_exception(exc)
+
+
+class MeView(AccountSessionView):
+
+    @extend_schema(
+        tags=["Authentication"],
+        responses={
+            200: UserSummarySerializer,
+            401: ErrorSerializer,
+        },
+    )
+    def get(self, request):
+
+        return Response(
+            UserSummarySerializer(request.user).data,
+            status=200,
+        )
+
+
+class LogoutView(AccountSessionView):
+
+    @extend_schema(
+        tags=["Authentication"],
+        parameters=[
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+            ),
+        ],
+        request=None,
+        responses={
+            204: None,
+            401: ErrorSerializer,
+            403: ErrorSerializer,
+        },
+    )
+    def post(self, request):
+
+        logout(request._request)
+        rotate_token(request._request)
+
+        return Response(status=204)
