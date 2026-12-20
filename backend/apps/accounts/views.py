@@ -1,3 +1,162 @@
-from django.shortcuts import render
+from django.middleware.csrf import get_token
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 
-# Create your views here.
+from rest_framework import serializers
+from rest_framework.permissions import AllowAny
+from rest_framework.renderers import JSONRenderer
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from drf_spectacular.utils import extend_schema, inline_serializer
+from django.contrib.auth import login
+from django.views.decorators.csrf import csrf_protect
+
+from rest_framework.parsers import JSONParser
+from rest_framework.exceptions import ParseError, UnsupportedMediaType
+
+from drf_spectacular.utils import OpenApiParameter
+
+from .backends import IdentifierBackend
+
+from .serialize import (
+    LoginSerializer,
+    UserSummarySerializer,
+    ErrorSerializer,
+)
+
+@method_decorator(never_cache, name="dispatch")
+class CsrfView(APIView):
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    renderer_classes = [JSONRenderer]
+
+    @extend_schema(
+        tags=["Authentication"],
+        responses={
+            200: inline_serializer(
+                name="CsrfResponse",
+                fields={
+                    "csrf_token": serializers.CharField(),
+                },
+            ),
+        },
+    )
+    def get(self, request):
+
+        return Response({
+            "csrf_token": get_token(request),
+        })
+@method_decorator(never_cache, name="dispatch")
+@method_decorator(csrf_protect, name="dispatch")
+class LoginView(APIView):
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    renderer_classes = [JSONRenderer]
+    parser_classes = [JSONParser]
+
+    def handle_exception(self, exc):
+
+        if isinstance(exc, (ParseError, UnsupportedMediaType)):
+
+            return Response(
+                {
+                    "code": "INVALID_INPUT",
+                    "message": "ورودی معتبر نیست.",
+                    "field": None,
+                },
+                status=400,
+            )
+
+        return super().handle_exception(exc)
+
+    @extend_schema(
+        tags=["Authentication"],
+        parameters=[
+            OpenApiParameter(
+                name="X-CSRFToken",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+            ),
+        ],
+        request=LoginSerializer,
+        responses={
+            200: UserSummarySerializer,
+            400: ErrorSerializer,
+            403: ErrorSerializer,
+        },
+    )
+    def post(self, request):
+
+        serializer = LoginSerializer(
+            data=request.data,
+        )
+
+        if not serializer.is_valid():
+
+            field = next(iter(serializer.errors))
+            error = serializer.errors[field][0]
+
+            code = "INVALID_INPUT"
+
+            if error.code in ("required", "blank"):
+                code = "REQUIRED_FIELD"
+
+            return Response(
+                {
+                    "code": code,
+                    "message": "اطلاعات ورودی معتبر نیست.",
+                    "field": (
+                        field
+                        if field in ("identifier", "password")
+                        else None
+                    ),
+                },
+                status=400,
+            )
+
+        identifier = serializer.validated_data["identifier"]
+        password = serializer.validated_data["password"]
+
+        backend = IdentifierBackend()
+
+        user = backend.verify_credentials(
+            identifier,
+            password,
+        )
+
+        if user is None:
+
+            return Response(
+                {
+                    "code": "INVALID_CREDENTIALS",
+                    "message": "شناسه یا رمز عبور اشتباه است.",
+                    "field": None,
+                },
+                status=400,
+            )
+
+        if not backend.user_can_authenticate(user):
+
+            return Response(
+                {
+                    "code": "ACCOUNT_INACTIVE",
+                    "message": "حساب کاربری غیرفعال است.",
+                    "field": None,
+                },
+                status=403,
+            )
+
+        login(
+            request._request,
+            user,
+            backend="apps.accounts.backends.IdentifierBackend",
+        )
+
+        return Response(
+            UserSummarySerializer(user).data,
+            status=200,
+        )

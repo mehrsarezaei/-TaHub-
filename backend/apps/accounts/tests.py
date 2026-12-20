@@ -7,7 +7,7 @@ from .backends import IdentifierBackend
 from apps.academics.models import Major
 
 from .models import User, StudentNumberSettings
-
+from django.test import Client
 
 class UserModelTests(TestCase):
 
@@ -348,3 +348,180 @@ class AuthenticationBackendTests(TestCase):
         )
 
         self.assertEqual(user, self.student)
+
+
+class AuthenticationAPITests(TestCase):
+
+    def test_invalid_credentials(self):
+
+        token = self.client.get(
+            "/api/v1/auth/csrf/",
+        ).json()["csrf_token"]
+
+        for identifier in (
+            self.student.student_number,
+            "unknown_user",
+        ):
+            with self.subTest(identifier=identifier):
+
+                response = self.client.post(
+                    "/api/v1/auth/login/",
+                    {
+                        "identifier": identifier,
+                        "password": "WrongPassword",
+                    },
+                    content_type="application/json",
+                    HTTP_X_CSRFTOKEN=token,
+                )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["code"],
+                    "INVALID_CREDENTIALS",
+                )
+
+    def test_inactive_login(self):
+
+        self.student.is_active = False
+        self.student.save(update_fields=["is_active"])
+
+        token = self.client.get(
+            "/api/v1/auth/csrf/",
+        ).json()["csrf_token"]
+
+        for password, status, code in (
+            (self.password, 403, "ACCOUNT_INACTIVE"),
+            ("WrongPassword", 400, "INVALID_CREDENTIALS"),
+        ):
+            with self.subTest(code=code):
+
+                response = self.client.post(
+                    "/api/v1/auth/login/",
+                    {
+                        "identifier": self.student.student_number,
+                        "password": password,
+                    },
+                    content_type="application/json",
+                    HTTP_X_CSRFTOKEN=token,
+                )
+
+                self.assertEqual(response.status_code, status)
+                self.assertEqual(response.json()["code"], code)
+
+    def test_missing_password(self):
+
+        token = self.client.get(
+            "/api/v1/auth/csrf/",
+        ).json()["csrf_token"]
+
+        response = self.client.post(
+            "/api/v1/auth/login/",
+            {
+                "identifier": self.student.student_number,
+            },
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["code"],
+            "REQUIRED_FIELD",
+        )
+        self.assertEqual(response.json()["field"], "password")
+
+    @classmethod
+    def setUpTestData(cls):
+
+        cls.password = "Az!2026LearnPython"
+
+        cls.major = Major.objects.create(
+            name="Computer Engineering",
+        )
+
+        cls.student = User.objects.create_user(
+            role=User.Role.STUDENT,
+            full_name="Test Student",
+            student_number="40312345678",
+            major=cls.major,
+            password=cls.password,
+        )
+
+    def setUp(self):
+
+        self.client = Client(
+            enforce_csrf_checks=True,
+        )
+
+    def test_get_csrf(self):
+
+        response = self.client.get(
+            "/api/v1/auth/csrf/",
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTrue(response.json()["csrf_token"])
+
+        self.assertIn("csrftoken", response.cookies)
+
+    def test_csrf_response_not_cached(self):
+
+        response = self.client.get(
+            "/api/v1/auth/csrf/",
+        )
+
+        self.assertIn(
+            "no-store",
+            response.headers["Cache-Control"],
+        )
+
+    def test_login_without_csrf(self):
+
+        response = self.client.post(
+            "/api/v1/auth/login/",
+            {
+                "identifier": self.student.student_number,
+                "password": self.password,
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertEqual(
+            response.json()["code"],
+            "CSRF_FAILED",
+        )
+
+    def test_successful_login(self):
+
+        csrf_response = self.client.get(
+            "/api/v1/auth/csrf/",
+        )
+
+        token = csrf_response.json()["csrf_token"]
+
+        response = self.client.post(
+            "/api/v1/auth/login/",
+            {
+                "identifier": self.student.student_number,
+                "password": self.password,
+            },
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.json()["id"],
+            self.student.id,
+        )
+
+        self.assertIn("sessionid", response.cookies)
+
+        self.assertEqual(
+            self.client.session["_auth_user_id"],
+            str(self.student.pk),
+        )
