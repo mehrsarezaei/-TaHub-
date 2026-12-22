@@ -19,3 +19,6 @@ export default async function MyCoursesPage() {
     </section>
   );
 }
+
+// The session gate waits for client-side authentication before rendering this route.
+export const instant = false;
