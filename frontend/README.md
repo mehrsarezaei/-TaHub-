@@ -7,8 +7,8 @@ This is the frontend of the TAHub monorepo. The backend and shared project requi
 | Goal | Start in frontend | Auth and courses |
 |---|---|---|
 | Preview screens | `npm run dev` with default settings | Static samples, no session |
-| Rehearse two users | `npm run dev:mock` | Temporary HTTP service, shared offerings, isolated browser sessions |
-| Verify Django auth | `NEXT_PUBLIC_AUTH_MODE=api` in .env.local, then `npm run dev` | Django auth and majors, static course previews |
+| Rehearse classroom roles | `npm run dev:mock` | Temporary HTTP service, shared offerings, isolated browser sessions |
+| Verify Django auth | `NEXT_PUBLIC_AUTH_MODE=api` in .env.local, then `npm run dev` | Django auth, majors and WT-011 course endpoints |
 
 Stop the previous server before switching. See the [rehearsal record](../docs/planning/presentation-2-rehearsal.md) and [Django handoff](../docs/api/frontend-integration.md). The static preview sections below describe default mode.
 
