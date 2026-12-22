@@ -124,3 +124,16 @@ Stop any running Next dev server. Run `npm run dev:mock` from frontend and use t
 Use two isolated browser profiles on the same local origin. As demo.prof, open /courses/new and create an offering. Save the code before opening the roster. In a separate student session open /courses, select the offering and enter its code. Refresh /my-courses, then refresh the professor roster. The student and other professors cannot read that roster. The list starts empty on each restart. No enrollment survives a mock server restart.
 
 The process uses a temporary in-memory map with demo-only identifiers and response fields. The Django P1 integration, final schemas and PostgreSQL evidence for WT-011/012 remain pending. Normal preview and Django authentication modes retain static course previews.
+
+
+## WT-014
+
+Run `npm run dev:mock` from `frontend/`. Sign in at `/login` with the fictional local account `demo.admin` and password `DemoOnly123!`. Open **مدیریت آموزشی** or visit `/admin`. The current session determines navigation and access. Restarting the mock clears changes. Never use real credentials or contact details here.
+
+- Create a term such as `4052`, activate it and check that only one term is current.
+- Add or rename a major and edit the student number rules. Try an inverted year range. The mock enforces the saved rules on new registrations.
+- Create a course, edit its name and try a duplicate code.
+- Issue an invitation and copy the code before dismissing it. Only the last four characters appear in the list. Revoke an active invitation or use it once in a separate professor registration session.
+- Sign in as a student or professor and verify direct access is denied.
+
+Run `npm run test:mock` and `npm run test:api`. The admin interface uses the same-origin v1 client with CSRF. WT-013 still needs to confirm response shapes (including invite status names and pagination) and permissions against Django. The existing course rehearsal uses its own fixed fixtures and does not consume this temporary catalog.
