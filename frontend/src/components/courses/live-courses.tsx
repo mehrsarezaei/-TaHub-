@@ -11,6 +11,7 @@ import {
   type Page, type Offering, type Term, type Course, type Member,
 } from "@/lib/api/courses";
 import {useRead,Notice,Pager} from "./course-state";
+import {Resources,RepeatOffering} from "./resources";
 import {Announcements} from "./announcements";
 import {Roster} from "./roster";
 import {OfferingControls,GuestJoin} from "./offering-controls";
@@ -92,7 +93,8 @@ export function LiveCreateOffering() {
     <p className="rounded-xl bg-blue-50 p-4">{t("joinCode")} <bdi dir="ltr" className="ms-3 select-all font-mono font-bold">{created.join_code}</bdi></p>
     <Link href={`/courses/${created.id}`} className={courseAction}>{t("details")}</Link>
   </div>;
-  return <form className="space-y-5" onSubmit={submit}>
+  return <>
+  <form className="space-y-5" onSubmit={submit}>
     <label className="block">{t("search")}<input type="search" className={courseField} disabled={busy} value={query}
       onChange={event => { setQuery(event.target.value); setPage(1); setSelected(""); }} /></label>
     {!courses.data ? <Notice error={courses.error} /> : <>
@@ -108,7 +110,9 @@ export function LiveCreateOffering() {
     </div>
     <button className={courseAction + " disabled:opacity-50"} disabled={busy || !active || !selected || !courses.data}>{busy ? l("loading") : t("createSubmit")}</button>
     {error && <Notice error={error} />}
-  </form>;
+  </form>
+  {mockClassroom && <RepeatOffering/>}
+  </>;
 }
 
 function Members({ id }: { id: number }) {
@@ -184,6 +188,7 @@ function DetailActions({ item }: { item: Offering }) {
     return <>
       <OfferingControls item={personal?.item ?? item} manager />
       <Announcements id={item.id} writable={item.term.is_active && !personal.item?.is_cancelled} />
+      <Resources id={item.id} writable={item.term.is_active && !personal.item?.is_cancelled} />
       <Roster id={item.id} writable={item.term.is_active && !personal.item?.is_cancelled} />
     </>;
   }
@@ -199,6 +204,7 @@ function DetailActions({ item }: { item: Offering }) {
   if (mockClassroom && (joined || personal.item?.joined)) return <>
     <OfferingControls item={personal.item ?? item} manager={false}/>
     <Announcements id={item.id} writable={false}/>
+    <Resources id={item.id} writable={false}/>
   </>;
   return <CoursePanel title={t("join")} icon={KeyRound}>
     {joined || personal.item?.joined ? <Link className={courseAction} href="/my-courses">{l("joined")}</Link> :
