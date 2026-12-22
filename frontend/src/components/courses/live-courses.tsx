@@ -11,6 +11,7 @@ import {
   type Page, type Offering, type Term, type Course, type Member,
 } from "@/lib/api/courses";
 import {useRead,Notice,Pager} from "./course-state";
+import {Announcements} from "./announcements";
 import {Roster} from "./roster";
 import {OfferingControls,GuestJoin} from "./offering-controls";
 import CourseHero from "./course-hero";
@@ -182,6 +183,7 @@ function DetailActions({ item }: { item: Offering }) {
     if (!personal || personal.error) return <Notice error={personal?.error}/>;
     return <>
       <OfferingControls item={personal?.item ?? item} manager />
+      <Announcements id={item.id} writable={item.term.is_active && !personal.item?.is_cancelled} />
       <Roster id={item.id} writable={item.term.is_active && !personal.item?.is_cancelled} />
     </>;
   }
@@ -194,7 +196,10 @@ function DetailActions({ item }: { item: Offering }) {
   </>;
   if (!canJoin) return null;
   if (!personal || personal.error) return <Notice error={personal?.error} />;
-  if (mockClassroom && (joined || personal.item?.joined)) return <OfferingControls item={personal.item ?? item} manager={false}/>;
+  if (mockClassroom && (joined || personal.item?.joined)) return <>
+    <OfferingControls item={personal.item ?? item} manager={false}/>
+    <Announcements id={item.id} writable={false}/>
+  </>;
   return <CoursePanel title={t("join")} icon={KeyRound}>
     {joined || personal.item?.joined ? <Link className={courseAction} href="/my-courses">{l("joined")}</Link> :
       !item.enrollment_open ? <p>{t("closedDescription")}</p> :
