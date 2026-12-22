@@ -18,7 +18,7 @@ export default function SessionGate({ children }: { children: ReactNode }) {
 
 function CheckSession({ children, path }: { children: ReactNode; path: string }) {
   const t = useTranslations("Session");
-  const [user, setUser] = useState<SessionUser>();
+  const [user, setUser] = useState<SessionUser | null>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -26,11 +26,15 @@ function CheckSession({ children, path }: { children: ReactNode; path: string })
       if (!controller.signal.aborted) setUser(account);
     }).catch((error) => {
       if (controller.signal.aborted) return;
-      if (error instanceof ApiError && error.status === 401) window.location.replace("/login");
+      if (error instanceof ApiError && error.status === 401) {
+        if (/^\/courses\/[1-9]\d*\/?$/.test(path)) setUser(null);
+        else window.location.replace("/login");
+      }
       else setFailed(true);
     });
     return () => controller.abort();
-  }, []);
+  }, [path]);
+  if (user === null) return <>{children}</>;
   if (!user) return (
     <main className="m-auto p-6 text-center">
       <p role="status">{t(failed ? "unavailable" : "loading")}</p>
@@ -53,11 +57,12 @@ function CheckSession({ children, path }: { children: ReactNode; path: string })
 export function AccountMenu() {
   const user = useSessionUser();
   const t = useTranslations("Session");
+  const live = useTranslations("LiveCourses");
   const nav = useTranslations("Navigation");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const style = "flex min-h-11 items-center gap-2 rounded-xl border border-[#CBD7E3] px-4 text-sm hover:bg-[#EEF3F8]";
-  if (!user) return <Link href="/login" className={style}><LogOut aria-hidden="true" className="size-4 rtl:rotate-180" />{nav("logout")}</Link>;
+  if (!user) return <Link href="/login" className={style}><LogOut aria-hidden="true" className="size-4 rtl:rotate-180" />{live("login")}</Link>;
 
   async function signOut() {
     setBusy(true);

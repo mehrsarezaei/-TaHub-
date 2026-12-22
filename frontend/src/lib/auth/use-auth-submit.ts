@@ -15,8 +15,9 @@ export function useAuthSubmit() {
     lock.current = true;
     setBusy(true);
     try {
-      await authenticate(input);
-      window.location.replace("/dashboard");
+      const account = await authenticate(input);
+      const course = new URLSearchParams(window.location.search).get("course");
+      window.location.replace(account.role === "student" && course && /^[1-9]\d*$/.test(course) && Number.isSafeInteger(Number(course)) ? "/courses/" + course : "/dashboard");
     } catch (error) {
       setNotice(t(authMessage(error)));
       setBusy(false);

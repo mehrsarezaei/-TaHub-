@@ -6,49 +6,14 @@ import { useTranslations } from "next-intl";
 import { BookOpen, KeyRound, Users } from "lucide-react";
 import { useSessionUser } from "@/components/auth/session-gate";
 import {
-  courseRead, courseWrite, courseError, pagePath, findPersonalOffering,
+  mockClassroom, courseWrite, courseError, pagePath, findPersonalOffering,
   readJoinCooldown, rememberJoinCooldown,
   type Page, type Offering, type Term, type Course, type Member,
 } from "@/lib/api/courses";
+import {useRead,Notice,Pager} from "./course-state";
+import {OfferingControls,GuestJoin} from "./offering-controls";
 import CourseHero from "./course-hero";
 import { CoursePanel, courseField, courseAction } from "./course-ui";
-
-type ReadResult<T> = { data?: T; error?: string };
-
-function useRead<T>(path: string, revision = 0): ReadResult<T> {
-  const key = path + "#" + revision;
-  const [state, setState] = useState<ReadResult<T> & { key: string }>();
-  useEffect(() => {
-    const controller = new AbortController();
-    courseRead<T>(path, controller.signal).then(data => {
-      if (!controller.signal.aborted) setState({ key, data });
-    }).catch(error => {
-      if (!controller.signal.aborted) setState({ key, error: courseError(error) });
-    });
-    return () => controller.abort();
-  }, [key, path]);
-  return state?.key === key ? state : {};
-}
-
-function Notice({ error }: { error?: string }) {
-  const l = useTranslations("LiveCourses");
-  return error ? (
-    <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
-      {l(error)}
-      {error === "expired" && <Link href="/login" className="ms-2 underline">{l("login")}</Link>}
-      <button type="button" className="ms-3 underline" onClick={() => window.location.reload()}>{l("retry")}</button>
-    </div>
-  ) : <p role="status">{l("loading")}</p>;
-}
-
-function Pager({ data, page, setPage }: { data: Page<unknown>; page: number; setPage: (page: number) => void }) {
-  const l = useTranslations("LiveCourses");
-  return <div className="flex items-center justify-between gap-3">
-    <button type="button" disabled={!data.previous} onClick={() => setPage(page - 1)} className="rounded-xl border bg-white px-4 py-2 disabled:opacity-40">{l("previous")}</button>
-    <p>{l("page", { page })}</p>
-    <button type="button" disabled={!data.next} onClick={() => setPage(page + 1)} className="rounded-xl border bg-white px-4 py-2 disabled:opacity-40">{l("next")}</button>
-  </div>;
-}
 
 function OfferingFacts({ item }: { item: Offering }) {
   const t = useTranslations("Courses");
@@ -62,13 +27,14 @@ function OfferingFacts({ item }: { item: Offering }) {
 export function LiveCourseList({ mine = false }: { mine?: boolean }) {
   const t = useTranslations("Courses");
   const m = useTranslations("MyCourses");
+  const c = useTranslations("Classroom");
   const l = useTranslations("LiveCourses");
   const user = useSessionUser();
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
   const [term, setTerm] = useState("");
   const terms = useRead<{ results: Term[] }>("terms/");
-  const data = useRead<Page<Offering>>(pagePath(mine ? "my/offerings/" : "offerings/", page, query, term));
+  const data = useRead<Page<Offering>>(pagePath(mine && user?.role !== "admin" ? "my/offerings/" : "offerings/", page, query, term));
   return <>
     <div className="grid gap-4 rounded-2xl border-2 border-[#B9C9D8] bg-white p-5 sm:grid-cols-2">
       <label>{t("search")}<input type="search" dir="auto" className={courseField} value={query} placeholder={t("searchPlaceholder")}
@@ -85,7 +51,7 @@ export function LiveCourseList({ mine = false }: { mine?: boolean }) {
       {!data.data.results.length && <p className="rounded-2xl bg-white p-8 text-center">{t("noResults")}</p>}
       <div className="grid gap-5 lg:grid-cols-2">{data.data.results.map(item =>
         <CoursePanel key={item.id} title={item.course.name} icon={BookOpen} meta={<span className="rounded-full bg-[#EEF3F8] px-3 py-1 text-sm">
-          {mine ? item.term.is_active ? m(item.owner ? "teaching" : "joined") : m("archived") : t(item.enrollment_open ? "open" : "closed")}
+          {item.is_cancelled ? c("cancelled") : mine && user?.role !== "admin" ? item.term.is_active ? m(item.owner ? "teaching" : "joined") : m("archived") : t(item.enrollment_open ? "open" : "closed")}
         </span>}>
           <OfferingFacts item={item} />
           {mine && item.owner && item.student_count !== undefined && <p>{l("studentCount", { count: item.student_count })}</p>}
@@ -171,6 +137,7 @@ function DetailActions({ item }: { item: Offering }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const owner = user?.role === "professor" && user.id === item.professor.id;
+  const admin = mockClassroom && user?.role === "admin";
   const canJoin = user?.role === "student";
   const [cooldown, setCooldown] = useState(() => canJoin && user ? readJoinCooldown(user.id) : 0);
   useEffect(() => {
@@ -182,15 +149,15 @@ function DetailActions({ item }: { item: Offering }) {
     return () => window.clearTimeout(timeout);
   }, [cooldown]);
   useEffect(() => {
-    if (!owner && !canJoin) return;
+    if (!owner && !canJoin && !admin) return;
     const controller = new AbortController();
-    findPersonalOffering(item, controller.signal).then(row => {
+    findPersonalOffering(item, controller.signal, admin).then(row => {
       if (!controller.signal.aborted) setPersonal({ item: row });
     }).catch(e => {
       if (!controller.signal.aborted) setPersonal({ error: courseError(e) });
     });
     return () => controller.abort();
-  }, [item, owner, canJoin]);
+  }, [item, owner, canJoin, admin]);
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !user || !canJoin) return;
@@ -209,7 +176,15 @@ function DetailActions({ item }: { item: Offering }) {
     }
     finally { setBusy(false); }
   }
-  if (owner || user?.role === "admin") return <>
+  if (!user) return <GuestJoin item={item}/>;
+  if (mockClassroom && (owner || user.role === "admin")) {
+    if (!personal || personal.error) return <Notice error={personal?.error}/>;
+    return <>
+      <OfferingControls item={personal?.item ?? item} manager />
+      <Members id={item.id} />
+    </>;
+  }
+  if (owner || user.role === "admin") return <>
     {owner && <CoursePanel title={t("joinCode")} icon={KeyRound}>
       {!personal || personal.error ? <Notice error={personal?.error} /> :
         personal.item?.join_code ? <bdi className="select-all rounded-xl bg-[#F5F7FA] p-4 text-center font-mono text-2xl font-bold" dir="ltr">{personal.item.join_code}</bdi> : <p>{l("noCode")}</p>}
@@ -218,6 +193,7 @@ function DetailActions({ item }: { item: Offering }) {
   </>;
   if (!canJoin) return null;
   if (!personal || personal.error) return <Notice error={personal?.error} />;
+  if (mockClassroom && (joined || personal.item?.joined)) return <OfferingControls item={personal.item ?? item} manager={false}/>;
   return <CoursePanel title={t("join")} icon={KeyRound}>
     {joined || personal.item?.joined ? <Link className={courseAction} href="/my-courses">{l("joined")}</Link> :
       !item.enrollment_open ? <p>{t("closedDescription")}</p> :

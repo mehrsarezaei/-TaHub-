@@ -43,10 +43,10 @@ export async function courseWrite<T>(path: string, body: unknown): Promise<T> {
 }
 
 // Never follow arbitrary pagination URLs; generate page numbers locally.
-export async function findPersonalOffering(offering: Offering, signal?: AbortSignal) {
+export async function findPersonalOffering(offering: Offering, signal?: AbortSignal, admin = false) {
   for (let page = 1; ; page++) {
     const data = await courseRead<Page<Offering>>(
-      pagePath("my/offerings/", page, offering.course.code, String(offering.term.id)), signal);
+      pagePath(admin ? "offerings/" : "my/offerings/", page, offering.course.code, String(offering.term.id)), signal);
     const item = data.results.find(row => row.id === offering.id);
     if (item || !data.next) return item;
   }
