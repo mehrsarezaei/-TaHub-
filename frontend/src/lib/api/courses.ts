@@ -1,8 +1,8 @@
 import { apiRequest, ApiError } from "./client";
 import { csrf } from "../auth/session";
 
-export const liveCourses = process.env.NEXT_PUBLIC_AUTH_MODE === "api" &&
-  !(process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1");
+export const liveCourses = process.env.NEXT_PUBLIC_AUTH_MODE === "api";
+export const mockClassroom = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1";
 
 export type Term = { id: number; code: string; is_active: boolean };
 export type Course = { id: number; code: string; name: string };
@@ -12,6 +12,7 @@ export type Offering = {
   term: Term;
   professor: { id: number; full_name: string };
   enrollment_open: boolean;
+  is_cancelled?: boolean;
   owner?: boolean;
   joined?: boolean;
   join_code?: string | null;

@@ -1,3 +1,4 @@
+import { createCourses } from "./course-mock.mjs";
 // Local rehearsal only. No database or production credentials.
 import { createServer } from "node:http";
 import { randomUUID, scryptSync } from "node:crypto";
@@ -14,10 +15,10 @@ const initialMajors = [
 export function createMockApi() {
   const users = new Map();
   const sessions = new Map();
-  const offerings = new Map();
   const majors = structuredClone(initialMajors);
   const catalog = createCatalog(majors);
 
+  const classroom = createCourses(catalog, users);
   function addUser(full_name, identifier, password, major) {
     const id = users.size + 1;
     const user = {
@@ -26,6 +27,7 @@ export function createMockApi() {
     };
     const salt = randomUUID();
     users.set(identifier.toLowerCase(), { user, salt, hash: scryptSync(password, salt, 32) });
+    if (major) classroom.registered(user);
     return user;
   }
   addUser("دانشجوی نمونه", "40312345678", "DemoOnly123!", majors[0]);
@@ -69,28 +71,10 @@ export function createMockApi() {
       if (req.method === "GET" && (admin || ["GET /api/v1/terms","GET /api/v1/courses"].includes(route))) {
         return catalog.handle(req.method, url, account, null, send, fail);
       }
-      if (route === "GET /api/v1/offerings" || route === "GET /api/v1/my/offerings") {
-        if (!account) return fail(401, "NOT_AUTHENTICATED");
-        const mine = route.includes("/my/");
-        const results = [];
-        for (const item of offerings.values()) {
-          const owner = item.owner.id === account.id;
-          const joined = item.members.has(account.id);
-          if (mine && !owner && !joined) continue;
-          results.push({ id: item.id, course_id: item.course_id,
-            professor: item.owner.full_name, joined, owner });
-        }
-        return send(200, { results });
-      }
-      const roster = route.match(/^GET \/api\/v1\/offerings\/(\d+)\/members$/);
-      if (roster) {
-        if (!account) return fail(401, "NOT_AUTHENTICATED");
-        const item = offerings.get(roster[1]);
-        if (!item) return fail(404, "NOT_FOUND");
-        if (item.owner.id !== account.id) return fail(403, "FORBIDDEN");
-        return send(200, { results: [...item.members.values()] });
-      }
-      if (req.method !== "POST" && !(admin && req.method === "PATCH")) return fail(404, "NOT_FOUND");
+      const courseRoute = /^[/]api[/]v1[/](my[/]offerings|offerings|memberships|resources|announcements)([/]|$)/.test(url.pathname);
+      if (courseRoute && req.method === "GET") return classroom.handle(req.method,url,account,null,send,fail);
+      if (req.method !== "POST" && !(admin && req.method === "PATCH") &&
+          !(courseRoute && ["DELETE","PATCH"].includes(req.method))) return fail(404, "NOT_FOUND");
       const token = cookies.get("tahub_demo_csrf");
       if (!token || req.headers["x-csrftoken"] !== token) return fail(403, "CSRF_FAILED");
       if (route === "POST /api/v1/auth/logout") {
@@ -102,35 +86,11 @@ export function createMockApi() {
       req.setEncoding("utf8");
       for await (const chunk of req) {
         raw += chunk;
-        if (raw.length > 8192) return fail(413, "INVALID_INPUT");
+        if (raw.length > (courseRoute ? 32768 : 8192)) return fail(413, "INVALID_INPUT");
       }
       const body = JSON.parse(raw || "{}");
       if (admin) return catalog.handle(req.method, url, account, body, send, fail);
-      if (route === "POST /api/v1/offerings") {
-        if (!account) return fail(401, "NOT_AUTHENTICATED");
-        if (account.role !== "professor") return fail(403, "FORBIDDEN");
-        if (!["demo-1", "demo-2", "demo-3"].includes(body.course_id) || body.term_id !== "1405-1") {
-          return fail(400, "INVALID_INPUT");
-        }
-        for (const item of offerings.values()) {
-          if (item.owner.id === account.id && item.course_id === body.course_id) return fail(409, "DUPLICATE_OFFERING");
-        }
-        const id = String(offerings.size + 1);
-        const join_code = randomUUID().slice(0, 8).toUpperCase();
-        offerings.set(id, { id, owner: account, course_id: body.course_id, join_code, members: new Map() });
-        return send(201, { id, join_code });
-      }
-      const join = route.match(/^POST \/api\/v1\/offerings\/(\d+)\/join$/);
-      if (join) {
-        if (!account) return fail(401, "NOT_AUTHENTICATED");
-        if (account.role !== "student") return fail(403, "FORBIDDEN");
-        const item = offerings.get(join[1]);
-        if (!item) return fail(404, "NOT_FOUND");
-        if (item.members.has(account.id)) return fail(409, "ALREADY_JOINED");
-        if (body.join_code !== item.join_code) return fail(400, "INVALID_JOIN_CODE");
-        item.members.set(account.id, { id: account.id, full_name: account.full_name });
-        return send(201, { offering_id: item.id, status: "active" });
-      }
+      if (courseRoute) return classroom.handle(req.method,url,account,body,send,fail);
       const { password, full_name, student_number, username } = body;
       if (typeof password !== "string" || !password) return fail(400, "INVALID_PASSWORD", "password");
       let user;

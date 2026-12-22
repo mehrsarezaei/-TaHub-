@@ -73,7 +73,7 @@ test("local rehearsal HTTP flow", async (t) => {
     await request("auth/login/", 200, { ...credentials, identifier: "demo.prof" });
     await csrf();
     const owner = new Map(jar);
-    const payload = { course_id: "demo-1", term_id: "1405-1" };
+    const payload = { course_id: 1, term_id: 1 };
     const created = await request("offerings/", 201, payload);
     assert.ok(created.join_code);
     await request("offerings/", 409, payload);
@@ -113,6 +113,65 @@ test("local rehearsal HTTP flow", async (t) => {
     await request("auth/login/", 200, { identifier, password: credentials.password });
     await csrf();
   }
+  const root = "offerings/1/";
+  let selected;
+  await t.test("public preview, rotation, closure and cancellation", async () => {
+    await login("demo.prof");
+    const original = (await request("my/offerings/",200)).results[0].join_code;
+    const rotated = (await request(root+"join-code/rotate/",200,{})).join_code;
+    assert.notEqual(rotated, original);
+    assert.match(rotated,/^[A-HJKMNP-Z2-9]{6}$/);
+    await request(root+"join-code/",204,undefined,"DELETE");
+    assert.equal((await request(root+"public-info/",200)).enrollment_open,false);
+    await request(root+"cancel/",200,{});
+    await request(root+"class-list/",409,{student_numbers:["40312345678"]});
+    const restored = await request(root+"restore/",200,{});
+    assert.ok(restored.join_code);
+    assert.equal("join_code" in await request(root+"public-info/",200),false);
+    await login(credentials.identifier);
+    await request(root+"cancel/",403,{});
+    await request(root+"leave/",200,{});
+    await request(root+"join/",400,{join_code:original});
+    await request(root+"join/",201,{join_code:restored.join_code});
+  });
+  await t.test("roster categories, pending conversion and removed student restrictions",async()=>{
+    await login("demo.prof");
+    const member = (await request(root+"members/",200)).results[0];
+    assert.equal(member.enrollment_source,"join_code");
+    await request("memberships/"+member.id+"/remove/",200,{});
+    const pending="40388888888";
+    await request(root+"class-list/",400,{student_numbers:Array(501).fill(pending)});
+    const result=await request(root+"class-list/",200,{student_numbers:["40322222222","40322222222",pending,"40312345678","1"]});
+    assert.deepEqual(Object.values(result).map(x=>x.length),[1,1,1,1,1]);
+    assert.equal((await request(root+"class-list/pending/",200)).count,1);
+    await request("auth/students/",201,{student_number:pending,major_id:1,full_name:"نمونه",password:credentials.password,password_confirm:credentials.password});
+    assert.equal((await request("my/offerings/",200)).count,1);
+    await login(credentials.identifier);
+    await request(root+"join/",403,{join_code:"ABC234"});
+    for(const endpoint of ["announcements/","resources/","telegram-link/","members/"])await request(root+endpoint,403);
+    await login("demo.prof");
+    assert.equal((await request(root+"class-list/pending/",200)).count,0);
+    assert.equal((await request(root+"members/",200)).results.at(-1).enrollment_source,"class_list");
+    await request("memberships/"+member.id+"/restore/",200,{});
+  });
+  await t.test("content limits, member reads, owner edits and safe links",async()=>{
+    await request(root+"announcements/",400,{title:"a",body:"x".repeat(2001)});
+    const notice=await request(root+"announcements/",201,{title:"a",body:"b"});
+    const path="announcements/"+notice.id+"/";
+    await request(path,200,{body:"updated"},"PATCH");
+    await request(root+"resources/",400,{title:"unsafe",url:"javascript:void(0)"});
+    selected=await request(root+"resources/",201,{title:"a",url:"https://example.org"});
+    await request(root+"resources/",201,{title:"b",url:"https://example.org/b"});
+    await request(root+"telegram-link/",400,{telegram_link:"https://t.me.invalid/a"},"PATCH");
+    await request(root+"telegram-link/",200,{telegram_link:"https://t.me/class"},"PATCH");
+    await login(credentials.identifier);
+    assert.equal((await request(root+"announcements/",200)).results[0].body,"updated");
+    assert.equal((await request(root+"telegram-link/",200)).telegram_link,"https://t.me/class");
+    await request(path,403,undefined,"DELETE");
+    await request(root+"resources/",403,{title:"b",url:"https://example.org"});
+    await login("demo.prof");
+    await request(path,204,undefined,"DELETE");
+  });
   const invites = "admin/invite-codes/";
   await t.test("admin routes reject other roles and require CSRF", async () => {
     await login("demo.prof");
@@ -131,6 +190,20 @@ test("local rehearsal HTTP flow", async (t) => {
     await request("admin/terms/", 409, term);
     await request("admin/terms/"+row.id+"/activate/", 200, {});
     assert.deepEqual((await request("terms/", 200)).results.filter(t=>t.is_active).map(t=>t.code), ["4052"]);
+  });
+  await t.test("archived terms are read-only and copies have independent IDs", async()=>{
+    await login("demo.prof");
+    await request(root+"announcements/",409,{title:"x",body:"x"});
+    const source=(await request("offerings/repeatable/",200)).results[0];
+    await request("offerings/repeat/",400,{source_offering_id:source.id,resource_ids:[999]});
+    const copy=await request("offerings/repeat/",201,{source_offering_id:source.id,resource_ids:[selected.id]});
+    const resources=(await request("offerings/"+copy.id+"/resources/",200)).results;
+    assert.equal(resources.length,1);
+    assert.notEqual(resources[0].id,selected.id);
+    await request("resources/"+resources[0].id+"/",200,{title:"new"},"PATCH");
+    await request("resources/"+resources[0].id+"/",204,undefined,"DELETE");
+    assert.equal((await request(root+"resources/",200)).results.length,2);
+    await login("demo.admin");
   });
   await t.test("catalog changes are reflected in lists", async () => {
     const major = await request("admin/majors/", 201, {name:"الف"});

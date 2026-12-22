@@ -170,5 +170,5 @@ export function createCatalog(majors) {
     rows.unshift(row);
     return send(201, row);
   }
-  return { settings, validInvite, handle };
+  return { settings, terms, courses, validInvite, handle };
 }
