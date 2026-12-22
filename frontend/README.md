@@ -123,7 +123,7 @@ Stop any running Next dev server. Run `npm run dev:mock` from frontend and use t
 
 Use two isolated browser profiles on the same local origin. As demo.prof, open /courses/new and create an offering. Save the code before opening the roster. In a separate student session open /courses, select the offering and enter its code. Refresh /my-courses, then refresh the professor roster. The student and other professors cannot read that roster. The list starts empty on each restart. No enrollment survives a mock server restart.
 
-The process uses a temporary in-memory map with demo-only identifiers and response fields. The Django P1 integration, final schemas and PostgreSQL evidence for WT-011/012 remain pending. Normal preview and Django authentication modes retain static course previews.
+The mock shares the admin catalog and active term with the course screens. Course data resets when the process stops. The Django integration for the original WT-011 flow remains available in API mode. New classroom management controls are gated by development mock mode until the related server contracts are verified.
 
 
 ## WT-014
@@ -136,4 +136,25 @@ Run `npm run dev:mock` from `frontend/`. Sign in at `/login` with the fictional 
 - Issue an invitation and copy the code before dismissing it. Only the last four characters appear in the list. Revoke an active invitation or use it once in a separate professor registration session.
 - Sign in as a student or professor and verify direct access is denied.
 
-Run `npm run test:mock` and `npm run test:api`. The admin interface uses the same-origin v1 client with CSRF. WT-013 still needs to confirm response shapes (including invite status names and pagination) and permissions against Django. The existing course rehearsal uses its own fixed fixtures and does not consume this temporary catalog.
+Run `npm run test:mock` and `npm run test:api`. The admin interface uses the same-origin v1 client with CSRF. WT-013 still needs to confirm response shapes (including invite status names and pagination) and permissions against Django. The course rehearsal now consumes this catalog.
+
+
+## WT-016 / WT-019 / WT-021 / WT-023
+
+Start a fresh `npm run dev:mock` and use separate browser profiles on the same origin. All accounts below use the local-only password `DemoOnly123!`.
+
+1. Sign in as `demo.prof`, create a course offering at `/courses/new` and open its details. Rotating or closing the join code invalidates the previous one. Cancellation freezes writes. Restoring a current offering generates a new code.
+2. Open the numeric course URL as a guest. After entering a code, choose login or student signup. Only the numeric course ID is carried to the authentication page. Re-enter the code as a student to confirm joining. The seeded student is `40312345678`.
+3. As the instructor, paste up to 500 numbers separated by whitespace or commas. Try an existing member, an unregistered number and an invalid value. Pending entries are processed after signup. Removing a student blocks joining with a code until the instructor restores access.
+4. Publish an announcement, add grouped HTTP(S) resources and set an HTTPS group URL on t.me or telegram.me. Refresh the student's page to see updates. Leaving the course or losing active membership removes content access on the next read.
+5. Sign in as `demo.admin`, create and activate term 4052. Return to `/courses/new` as the original instructor and repeat a previous course. Only checked resources are copied. The old course remains read-only.
+
+### Browser regression
+
+Use a **fresh** mock server at `http://127.0.0.1:3000` with no existing offerings. The test creates temporary records and changes the active term. In a separate terminal with Python 3 and Playwright installed, run `python tests/classroom_smoke.py`. The script uses system Chromium if available or Playwright Chromium (`python -m playwright install chromium`). Restart the mock before each run. These tools are optional and are not runtime dependencies.
+
+### Integration checklist
+
+- Confirm the five class-list response keys (`enrolled`, `already`, `pending`, `rejected`, `invalid`), membership IDs, status transitions and pending pagination.
+- Verify timestamps, group URL validation, resource response envelopes and repeatable offering shapes. Confirm how admins retrieve existing join codes privately. Public metadata and course listings must never return a code.
+- Confirm TA permission flags with the backend before enabling delegated controls. Exercise concurrent operations, rate limits, permission failures and persistence against Django/PostgreSQL before enabling the mock-only features in API mode.
