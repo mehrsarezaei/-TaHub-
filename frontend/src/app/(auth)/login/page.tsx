@@ -41,7 +41,7 @@ export default function LoginPage() {
   return (
     <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white ring-1 ring-[#24384D]/5 p-4 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] sm:p-9">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
-      <div className="mb-7 flex size-12 items-center justify-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
+      <div className="mb-3 sm:mb-7 flex size-12 items-center justify-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
         <LockKeyhole aria-hidden="true" className="size-5" />
       </div>
 
@@ -49,13 +49,13 @@ export default function LoginPage() {
         <p className="text-xs font-bold tracking-wide text-[#356AE6]">{t("eyebrow")}</p>
         <h2 className="text-3xl font-bold tracking-tight text-[#24384D]">{t("title")}</h2>
         <span className="block h-1 w-12 rounded-full bg-[#F08B3E]" />
-        <p className="text-sm leading-7 text-[#69798A]">{t("description")}</p>
+        <p className="text-sm leading-7 text-[#52677A]">{t("description")}</p>
       </div>
 
       {process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1" && (
         <p className="mt-4 rounded-xl bg-orange-50 p-3 text-sm text-orange-950">{sessionText("demoOnly")}</p>
       )}
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
+      <form onSubmit={handleSubmit} className="mt-5 sm:mt-8 space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="identifier" className="text-sm font-semibold text-[#24384D]">{t("identifier")}</Label>
           <div className="relative">

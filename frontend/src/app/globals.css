@@ -310,3 +310,24 @@ html[dir="ltr"] .auth-bidi-input::placeholder {
   }
   .auth-screen button:hover svg { translate: none !important; }
 }
+
+.workspace-shell :is(a, button, input, select, textarea, summary, section[id]):focus-visible {
+  outline: 3px solid #2859c5;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+.workspace-shell :is(button, summary):not(:disabled) { cursor: pointer; }
+.workspace-shell button:disabled { cursor: not-allowed; }
+.workspace-shell :is(bdi, dd, li, label) { overflow-wrap: anywhere; }
+.workspace-shell summary { min-height: 44px; padding-block: 10px; }
+.workspace-shell input[type="checkbox"] { width: 20px; height: 20px; accent-color: #2859c5; }
+@media (max-width: 639px) {
+  .workspace-shell :is(input, select, textarea) { font-size: 16px; }
+  .workspace-shell main button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell *, .workspace-shell *::before, .workspace-shell *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

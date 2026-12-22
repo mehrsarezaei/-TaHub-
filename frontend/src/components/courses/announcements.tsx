@@ -59,7 +59,7 @@ export function Announcements({
   }
   return (
     <CoursePanel
-      title={t("announcements")}
+      id="announcements" title={t("announcements")}
       icon={Megaphone}
       meta={
         <button disabled={busy} className={small} onClick={refresh}>

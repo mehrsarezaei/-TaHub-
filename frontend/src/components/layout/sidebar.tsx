@@ -27,7 +27,7 @@ export default function Sidebar() {
           {navItems.map(({ title, href, icon: Icon }) => {
             const active = pathname === href || pathname.startsWith(href + "/");
             return (
-              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+              <Link key={href} href={href} aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-12 items-center gap-3 rounded-xl border-s-4 px-3 focus-visible:outline-2 focus-visible:outline-white",
                   active ? "border-[#FF9848] bg-white/10 font-bold" : "border-transparent text-[#D3DDE7] hover:bg-white/5"

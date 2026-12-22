@@ -12,7 +12,7 @@ type Props = {
 
 export default function CourseHero({ title, demo, icon: Icon, children, back }: Props) {
   return (
-    <header className="auth-enter relative isolate flex items-center justify-between gap-6 overflow-hidden rounded-[1.75rem] bg-[#24384D] px-6 py-7 text-white shadow-xl shadow-[#24384D]/10 sm:px-10 lg:px-12">
+    <header className="auth-enter relative isolate flex items-center justify-between gap-6 overflow-hidden rounded-2xl sm:rounded-[1.75rem] bg-[#24384D] px-5 py-4 sm:py-7 text-white shadow-xl shadow-[#24384D]/10 sm:px-10 lg:px-12">
       <div aria-hidden="true" className="auth-orb auth-orb-one -z-10" />
       <div aria-hidden="true" className="auth-orb auth-orb-two -z-10" />
       <div aria-hidden="true" className="auth-grid absolute inset-0 -z-10 opacity-60" />
@@ -26,8 +26,8 @@ export default function CourseHero({ title, demo, icon: Icon, children, back }: 
           )}
           <span className="text-[#D3DDE7]">{demo}</span>
         </div>
-        <h1 className="auth-tagline-3d mt-2 text-3xl font-black leading-relaxed wrap-anywhere sm:text-4xl">{title}</h1>
-        <div className="mt-4 leading-8 text-[#E7EDF4]">{children}</div>
+        <h1 className="auth-tagline-3d mt-1 text-2xl font-black leading-relaxed wrap-anywhere sm:text-4xl">{title}</h1>
+        <div className="mt-2 leading-7 text-[#E7EDF4]">{children}</div>
       </div>
       <div aria-hidden="true" className="relative hidden size-40 shrink-0 place-items-center rounded-full border border-white/10 bg-white/5 ring-[16px] ring-white/[.025] lg:grid">
         <Sparkles className="absolute start-0 top-3 size-6 text-[#FFAD6C]" />

@@ -10,15 +10,16 @@ type Props = {
   icon: LucideIcon;
   children: ReactNode;
   meta?: ReactNode;
+  id?: string;
 };
 
-export function CoursePanel({ title, icon: Icon, meta, children }: Props) {
+export function CoursePanel({ title, icon: Icon, meta, children, id }: Props) {
   return (
-    <section className="auth-enter auth-delay-1 relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white p-5 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] focus-within:border-[#7597C2] sm:p-8">
+    <section id={id} tabIndex={id ? -1 : undefined} className="scroll-mt-4 auth-enter auth-delay-1 relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl sm:rounded-[1.75rem] border border-[#CBD7E3] bg-white p-4 sm:gap-5 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] focus-within:border-[#7597C2] sm:p-8">
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
+          <span className="grid size-10 sm:size-12 shrink-0 place-items-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
             <Icon aria-hidden="true" className="size-6" />
           </span>
           <h2 className="text-xl font-bold wrap-anywhere sm:text-2xl">

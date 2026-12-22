@@ -40,7 +40,7 @@ export function LiveCourseList({ mine = false }: { mine?: boolean }) {
   const terms = useRead<{ results: Term[] }>("terms/");
   const data = useRead<Page<Offering>>(pagePath(mine && user?.role !== "admin" ? "my/offerings/" : "offerings/", page, query, term));
   return <>
-    <div className="grid gap-4 rounded-2xl border-2 border-[#B9C9D8] bg-white p-5 sm:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-2 rounded-2xl border border-[#CBD7E3] bg-white p-3 text-sm sm:gap-4 sm:p-5 sm:text-base">
       <label>{t("search")}<input type="search" dir="auto" className={courseField} value={query} placeholder={t("searchPlaceholder")}
         onChange={event => { setQuery(event.target.value); setPage(1); }} /></label>
       <label>{t("term")}<select className={courseField} value={term} onChange={event => { setTerm(event.target.value); setPage(1); }}>
@@ -48,11 +48,14 @@ export function LiveCourseList({ mine = false }: { mine?: boolean }) {
         {terms.data?.results.map(row => <option value={row.id} key={row.id}>{row.code}{row.is_active ? " — " + t("currentTerm") : ""}</option>)}
       </select></label>
       {terms.error && <Notice error={terms.error} />}
-      {mine && <Link className={courseAction} href={user?.role === "professor" ? "/courses/new" : "/courses"}>{t(user?.role === "professor" ? "create" : "browse")}</Link>}
+      {mine && <Link className={courseAction+" col-span-2"} href={user?.role === "professor" ? "/courses/new" : "/courses"}>{t(user?.role === "professor" ? "create" : "browse")}</Link>}
     </div>
     {!data.data ? <Notice error={data.error} /> : <>
       <p role="status">{t("resultCount", { count: data.data.count })}</p>
-      {!data.data.results.length && <p className="rounded-2xl bg-white p-8 text-center">{t("noResults")}</p>}
+      {!data.data.results.length && <div className="space-y-3 rounded-2xl bg-white p-6 text-center">
+        <p>{t("noResults")}</p>
+        {(query || term) && <button className="min-h-11 rounded-xl bg-blue-50 px-4 font-bold text-blue-900" onClick={() => {setQuery("");setTerm("");setPage(1)}}>{t("resetFilters")}</button>}
+      </div>}
       <div className="grid gap-5 lg:grid-cols-2">{data.data.results.map(item =>
         <CoursePanel key={item.id} title={item.course.name} icon={BookOpen} meta={<span className="rounded-full bg-[#EEF3F8] px-3 py-1 text-sm">
           {item.is_cancelled ? c("cancelled") : mine && user?.role !== "admin" ? item.term.is_active ? m(item.owner ? "teaching" : "joined") : m("archived") : t(item.enrollment_open ? "open" : "closed")}
@@ -61,7 +64,7 @@ export function LiveCourseList({ mine = false }: { mine?: boolean }) {
           {mine && item.owner && item.student_count !== undefined && <p>{l("studentCount", { count: item.student_count })}</p>}
           <Link className={courseAction} href={`/courses/${item.id}`}>{t("details")}</Link>
         </CoursePanel>)}</div>
-      <Pager data={data.data} page={page} setPage={setPage} />
+      {(data.data.next || data.data.previous) && <Pager data={data.data} page={page} setPage={setPage} />}
     </>}
   </>;
 }
@@ -147,9 +150,20 @@ function Members({ id }: { id: number }) {
       <ul>{data.data.results.map(row => <li key={row.id} className="flex flex-wrap justify-between gap-3 border-b py-3">
         <bdi>{row.full_name}</bdi><bdi dir="ltr">{row.student_number}</bdi><span>{l(row.status === "active" ? "active" : "inactive")}</span>
       </li>)}</ul>
-      <Pager data={data.data} page={page} setPage={setPage} />
+      {(data.data.next || data.data.previous) && <Pager data={data.data} page={page} setPage={setPage} />}
     </>}
   </CoursePanel>;
+}
+
+function SectionLinks({manager = false}: {manager?: boolean}) {
+  const t = useTranslations("Classroom");
+  const links = manager ? ["members", "announcements", "resources", "group"] : ["announcements", "resources", "group"];
+  return <nav aria-label={t("jump")} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+    {links.map(key => <a key={key} href={"#" + key}
+      className="flex min-h-11 items-center justify-center rounded-xl border border-[#CBD7E3] bg-white px-3 text-sm font-bold text-[#214FAF] hover:bg-blue-50">
+      {t(key)}
+    </a>)}
+  </nav>;
 }
 
 function DetailActions({ item }: { item: Offering }) {
@@ -205,6 +219,7 @@ function DetailActions({ item }: { item: Offering }) {
   if (mockClassroom && (owner || user.role === "admin")) {
     if (!personal || personal.error) return <Notice error={personal?.error}/>;
     return <>
+      <SectionLinks manager />
       <OfferingControls item={personal?.item ?? item} manager />
       <Announcements id={item.id} writable={item.term.is_active && !personal.item?.is_cancelled} />
       <Resources id={item.id} writable={item.term.is_active && !personal.item?.is_cancelled} />
@@ -221,6 +236,7 @@ function DetailActions({ item }: { item: Offering }) {
   if (!canJoin) return null;
   if (!personal || personal.error) return <Notice error={personal?.error} />;
   if (mockClassroom && (joined || personal.item?.joined)) return <>
+    <SectionLinks />
     <OfferingControls item={personal.item ?? item} manager={false}/>
     <Announcements id={item.id} writable={false}/>
     <Resources id={item.id} writable={false}/>

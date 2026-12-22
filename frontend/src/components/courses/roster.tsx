@@ -54,7 +54,7 @@ export function Roster({ id, writable }: { id: number; writable: boolean }) {
   }
   return (
     <CoursePanel
-      title={t("members")}
+      id="members" title={t("members")}
       icon={Users}
       meta={
         <button

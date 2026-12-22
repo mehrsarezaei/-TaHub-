@@ -17,6 +17,7 @@
     "passwordRequired": "Enter your password."
   },
   "Classroom": {
+    "jump": "Course sections",
     "cancel": "Cancel offering",
     "restore": "Restore",
     "rotate": "Generate new code",
@@ -67,6 +68,9 @@
     "bad": "Check your input."
   },
   "Admin": {
+    "copy": "Copy code",
+    "copied": "Code copied.",
+    "copyFailed": "Select the code and copy it manually.",
     "terms": "Terms",
     "majors": "Majors",
     "courses": "Courses",
@@ -111,6 +115,7 @@
     "expires": "Expires"
   },
   "Navigation": {
+    "skip": "Skip to main content",
     "admin": "Academic administration",
     "dashboard": "Dashboard",
     "logout": "Log out",
@@ -192,6 +197,7 @@
     "footer": "Built for better learning and academic collaboration"
   },
   "Courses": {
+    "resetFilters": "Clear filters",
     "adminTitle": "Academic administration",
     "adminDescription": "Manage terms, majors, courses and invitations.",
     "adminAction": "Open admin panel",

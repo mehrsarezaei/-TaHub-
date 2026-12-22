@@ -52,6 +52,8 @@ def run(browser):
     student.locator('input[maxlength="6"]').fill(code)
     student.locator("form button").click()
     expect(student.get_by_text("ترک درس")).to_be_visible()
+    owner.locator('a[href="#members"]').click()
+    expect(owner.locator("#members")).to_be_focused()
     owner.locator('textarea[aria-describedby="roster-help"]').fill(
         "۴۰۳۱۲۳۴۵۶۷۸،۴۰۳۱۱۱۱۱۱۱۱ abc"
     )
@@ -98,6 +100,22 @@ def run(browser):
 
     admin = session("demo.admin", 390)
     admin.locator('nav a[href="/admin"]:visible').click()
+    admin.locator('a[href="#main-content"]').focus()
+    admin.keyboard.press("Enter")
+    expect(admin.locator("#main-content")).to_be_focused()
+    click(admin, "دعوت استاد")
+    click(admin, "ساخت کد دعوت")
+    invitation = admin.locator("aside code")
+    expect(invitation).to_be_visible()
+    admin.evaluate("Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => {window.testCopy = text}}})")
+    click(admin, "کپی کد")
+    expect(admin.get_by_text("کد کپی شد.")).to_be_visible()
+    raw = invitation.inner_text()
+    assert admin.evaluate("window.testCopy") == raw
+    click(admin, "بستن")
+    expect(admin.locator("body")).not_to_contain_text(raw)
+    admin.evaluate("delete window.testCopy")
+    click(admin, "ترم‌ها")
     admin.locator("input[name=code]").fill("4052")
     admin.locator("input[name=current]").check()
     admin.locator("form button").first.click()

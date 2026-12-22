@@ -61,7 +61,7 @@ export function AccountMenu() {
   const nav = useTranslations("Navigation");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const style = "flex min-h-11 items-center gap-2 rounded-xl border border-[#CBD7E3] px-4 text-sm hover:bg-[#EEF3F8]";
+  const style = "flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[#CBD7E3] px-3 text-sm hover:bg-[#EEF3F8]";
   if (!user) return <Link href="/login" className={style}><LogOut aria-hidden="true" className="size-4 rtl:rotate-180" />{live("login")}</Link>;
 
   async function signOut() {
@@ -81,7 +81,7 @@ export function AccountMenu() {
 
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <span className="truncate text-sm"><bdi>{user.full_name}</bdi> · {t(user.role)}</span>
+      <span className="truncate text-xs sm:text-sm"><bdi>{user.full_name}</bdi> · {t(user.role)}</span>
       <button className={style} disabled={busy} onClick={signOut}>{nav("logout")}</button>
       {failed && <p role="alert" className="absolute inset-x-4 top-16 z-20 rounded-xl bg-red-50 p-3 text-red-800">{t("logoutFailed")}</p>}
     </div>

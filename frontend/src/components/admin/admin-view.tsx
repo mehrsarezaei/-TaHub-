@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Copy,
   CalendarDays,
   GraduationCap,
   BookOpen,
@@ -33,10 +34,10 @@ type Row = {
 type Settings = { digits: number; min_year: number; max_year: number };
 type List = { results: Row[]; next?: string | null };
 const field =
-  "mt-2 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:outline-blue-600";
+  "mt-2 block min-h-12 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:outline-blue-600";
 const button =
-  "rounded-xl px-4 py-2.5 font-medium text-blue-800 bg-blue-50 hover:bg-blue-100 disabled:opacity-50";
-const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
+  "min-h-11 rounded-xl px-4 py-2.5 font-medium text-blue-800 bg-blue-50 hover:bg-blue-100 disabled:opacity-50";
+const panel = "min-w-0 rounded-2xl border border-[#CBD7E3] bg-white p-4 shadow-sm sm:p-6";
 const states = ["active", "used", "expired", "revoked"];
 function reason(error: unknown) {
   if (error instanceof ApiError) {
@@ -57,14 +58,14 @@ export default function AdminPage() {
       <h1 className="border-s-4 border-orange-400 ps-3 text-2xl font-bold">
         {t("title")}
       </h1>
-      <nav aria-label={t("title")} className="flex flex-wrap gap-2">
+      <nav aria-label={t("title")} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {(Object.keys(sections) as Section[]).map((key) => {
           const Icon = sections[key];
           return (
             <button
               key={key}
               aria-pressed={section === key}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm aria-pressed:bg-[#24384D] aria-pressed:text-white"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#CBD7E3] bg-white px-2 py-2 last:col-span-2 sm:px-4 text-sm aria-pressed:bg-[#24384D] aria-pressed:text-white"
               onClick={() => select(key)}
             >
               <Icon size={18} aria-hidden />
@@ -76,6 +77,24 @@ export default function AdminPage() {
       <Manager key={section} section={section} />
     </div>
   );
+}
+function CopyInvitation({code}: {code: string}) {
+  const t = useTranslations("Admin");
+  const [result, setResult] = useState<"copied" | "copyFailed">();
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setResult("copied");
+    } catch {
+      setResult("copyFailed");
+    }
+  }
+  return <>
+    <button type="button" className={button+" inline-flex items-center gap-2 me-2"} onClick={copy}>
+      <Copy size={16} aria-hidden />{t("copy")}
+    </button>
+    {result && <span className="me-2" role="status">{t(result)}</span>}
+  </>;
 }
 function Manager({ section }: { section: Section }) {
   const t = useTranslations("Admin");
@@ -203,6 +222,7 @@ function Manager({ section }: { section: Section }) {
           >
             {issued.code}
           </code>
+          {issued.code && <CopyInvitation key={issued.code} code={issued.code} />}
           <button className={button} onClick={() => setIssued(undefined)}>
             {t("dismiss")}
           </button>
@@ -233,7 +253,7 @@ function Manager({ section }: { section: Section }) {
           }
         >
           <form className={panel} key={edit?.id ?? "new"} onSubmit={submit}>
-            <fieldset disabled={busy} className="space-y-4">
+            <fieldset disabled={busy} className="min-w-0 space-y-4">
               <legend className="text-lg font-bold">
                 {edit ? t("edit") + " · " : ""}
                 {t(section)}
@@ -273,8 +293,8 @@ function Manager({ section }: { section: Section }) {
                     </label>
                   )}
                   {terms ? (
-                    <label className="flex items-center gap-2">
-                      <input type="checkbox" name="current" />
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2">
+                      <input className="size-5" type="checkbox" name="current" />
                       {t("current")}
                     </label>
                   ) : (

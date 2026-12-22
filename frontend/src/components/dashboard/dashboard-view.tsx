@@ -43,8 +43,8 @@ export default function DashboardPage() {
   );
 
   return (
-    <section className="mx-auto max-w-5xl space-y-6">
-      <header className="auth-enter relative isolate flex items-center justify-between gap-6 overflow-hidden rounded-[1.75rem] bg-[#24384D] px-6 py-8 text-white shadow-xl shadow-[#24384D]/10 sm:px-10 lg:px-12">
+    <section className="mx-auto max-w-5xl space-y-4 sm:space-y-6">
+      <header className="auth-enter relative isolate flex items-center justify-between gap-6 overflow-hidden rounded-[1.75rem] bg-[#24384D] px-5 py-5 sm:py-8 text-white shadow-xl shadow-[#24384D]/10 sm:px-10 lg:px-12">
         <div aria-hidden="true" className="auth-orb auth-orb-one -z-10" />
         <div aria-hidden="true" className="auth-orb auth-orb-two -z-10" />
         <div aria-hidden="true" className="auth-grid absolute inset-0 -z-10 opacity-60" />
@@ -53,25 +53,25 @@ export default function DashboardPage() {
             {t("dashboardTitle")}
             <span className="auth-tagline-3d mt-1 block text-4xl font-black leading-snug sm:text-5xl">{t("welcomeAccent")}</span>
           </h1>
-          <p className="mt-5 leading-8 text-[#D3DDE7]">{user?.role === "admin" ? t("adminIntro") : liveCourses ? live("dashboardDescription") : t("dashboardDescription")}</p>
+          <p className="mt-3 leading-7 text-[#D3DDE7]">{user?.role === "admin" ? t("adminIntro") : liveCourses ? live("dashboardDescription") : t("dashboardDescription")}</p>
         </div>
         <ReadingIllustration />
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {visible.map(({ href, icon: Icon, title, description, action }) => (
           <article key={href} className="auth-enter auth-delay-1 flex">
-            <Link href={href} className="group relative flex w-full flex-col overflow-hidden rounded-[1.75rem] border-2 border-[#B9C9D8] bg-white p-6 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] transition duration-300 hover:border-[#7597C2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#356AE6] motion-safe:hover:-translate-y-1 motion-reduce:transition-none sm:p-8">
+            <Link href={href} className="group relative flex w-full flex-col overflow-hidden rounded-2xl sm:rounded-[1.75rem] border border-[#CBD7E3] bg-white p-4 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] transition duration-300 hover:border-[#7597C2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#356AE6] motion-safe:hover:-translate-y-1 motion-reduce:transition-none sm:p-8">
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#F08B3E] via-[#356AE6] to-[#24384D]" />
               <div className="flex items-center gap-4">
                 <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-[#24384D] text-white shadow-lg shadow-[#24384D]/20">
                   <Icon aria-hidden="true" className="size-6" />
                 </span>
-                <h2 className="text-2xl font-bold">{t(title)}
+                <h2 className="text-xl sm:text-2xl font-bold">{t(title)}
                   <span aria-hidden="true" className="mt-2 block h-1 w-10 rounded-full bg-[#F08B3E]" />
                 </h2>
               </div>
-              <p className="my-5 flex-1 leading-8 text-[#52677A]">{t(description)}</p>
+              <p className="my-3 flex-1 leading-8 text-[#52677A]">{t(description)}</p>
               <span className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-[#305FD0] px-5 font-bold text-white group-hover:bg-[#244EA9]">
                 {t(action)}
                 <ArrowRight aria-hidden="true" className="size-5 rtl:rotate-180" />

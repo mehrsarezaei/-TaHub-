@@ -57,7 +57,7 @@ function Telegram({ id, writable }: Props) {
     await write(path, { telegram_link: link || null }, "PATCH");
   }
   return (
-    <CoursePanel title={t("group")} icon={Send}>
+    <CoursePanel id="group" title={t("group")} icon={Send}>
       {!data ? (
         <Notice error={loadError} />
       ) : (
@@ -163,7 +163,7 @@ export function Resources({ id, writable }: Props) {
   return (
     <>
       <Telegram id={id} writable={writable} />
-      <CoursePanel title={t("resources")} icon={LibraryBig}>
+      <CoursePanel id="resources" title={t("resources")} icon={LibraryBig}>
         {writable && (
           <form key={edit?.id ?? 0} onSubmit={save}>
             <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">

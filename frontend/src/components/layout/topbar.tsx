@@ -14,9 +14,9 @@ export default function Topbar() {
   const current = navItems.find(({ href }) => pathname === href || pathname.startsWith(href + "/"));
 
   return (
-    <header className="border-b border-[#D8E1E8] bg-white px-5 text-[#24384D] sm:px-8">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between md:h-20">
-        <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold md:hidden">
+    <header className="border-b border-[#D8E1E8] bg-white px-3 text-[#24384D] sm:px-8">
+      <div className="mx-auto flex h-14 gap-3 max-w-5xl items-center justify-between md:h-20">
+        <Link href="/dashboard" className="flex shrink-0 items-center gap-1.5 text-lg font-bold md:hidden">
           <GraduationCap aria-hidden="true" className="size-7 text-[#356AE6]" /> TAHub
         </Link>
         <div className="hidden items-center gap-3 text-lg font-bold md:flex">
@@ -24,10 +24,11 @@ export default function Topbar() {
         </div>
         <AccountMenu />
       </div>
-      <nav className="flex flex-wrap gap-5 md:hidden">
-        {navItems.map(({ title, href }) => (
-          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
-            className={`border-b-[3px] py-3 text-sm ${current?.href === href ? "border-[#F08B3E] font-bold" : "border-transparent"}`}>
+      <nav className="grid grid-cols-3 gap-1 pb-2 md:hidden">
+        {navItems.map(({ title, href, icon: Icon }) => (
+          <Link key={href} href={href} aria-current={current?.href === href ? "page" : undefined}
+            className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-xs sm:text-sm ${current?.href === href ? "bg-[#EAF1FF] font-bold text-[#214FAF]" : "text-slate-600"}`}>
+            <Icon aria-hidden className="size-5" />
             {t(title)}
           </Link>
         ))}
