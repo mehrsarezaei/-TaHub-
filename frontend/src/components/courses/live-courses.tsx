@@ -11,6 +11,7 @@ import {
   type Page, type Offering, type Term, type Course, type Member,
 } from "@/lib/api/courses";
 import {useRead,Notice,Pager} from "./course-state";
+import {Roster} from "./roster";
 import {OfferingControls,GuestJoin} from "./offering-controls";
 import CourseHero from "./course-hero";
 import { CoursePanel, courseField, courseAction } from "./course-ui";
@@ -181,7 +182,7 @@ function DetailActions({ item }: { item: Offering }) {
     if (!personal || personal.error) return <Notice error={personal?.error}/>;
     return <>
       <OfferingControls item={personal?.item ?? item} manager />
-      <Members id={item.id} />
+      <Roster id={item.id} writable={item.term.is_active && !personal.item?.is_cancelled} />
     </>;
   }
   if (owner || user.role === "admin") return <>
