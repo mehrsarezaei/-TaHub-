@@ -149,6 +149,12 @@ Start a fresh `npm run dev:mock` and use separate browser profiles on the same o
 4. Publish an announcement, add grouped HTTP(S) resources and set an HTTPS group URL on t.me or telegram.me. Refresh the student's page to see updates. Leaving the course or losing active membership removes content access on the next read.
 5. Sign in as `demo.admin`, create and activate term 4052. Return to `/courses/new` as the original instructor and repeat a previous course. Only checked resources are copied. The old course remains read-only.
 
+### Creating an offering as an administrator
+
+In the mock dashboard, sign in as `demo.admin`. Choose the delegated offering card and enter professor ID `2` for `demo.prof`. Pick a catalog course that this instructor has not yet offered in the current term. The response names the owning professor. In another browser session, verify the offering under the professor's **My courses**. A student ID or an unknown ID should produce a validation error.
+
+The form sends a numeric `professor_id` only for an administrator. The current contract does not define a professor directory for this form. The seeded ID hint appears only in the development mock. Verify delegated creation against Django before closing WT-016.
+
 ### Browser regression
 
 Use a **fresh** mock server at `http://127.0.0.1:3000` with no existing offerings. The test creates temporary records and changes the active term. In a separate terminal with Python 3 and Playwright installed, run `python tests/classroom_smoke.py`. The script uses system Chromium if available or Playwright Chromium (`python -m playwright install chromium`). Restart the mock before each run. These tools are optional and are not runtime dependencies.
