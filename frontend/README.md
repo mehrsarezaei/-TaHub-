@@ -164,3 +164,8 @@ Use a **fresh** mock server at `http://127.0.0.1:3000` with no existing offering
 - Confirm the five class-list response keys (`enrolled`, `already`, `pending`, `rejected`, `invalid`), membership IDs, status transitions and pending pagination.
 - Verify timestamps, group URL validation, resource response envelopes and repeatable offering shapes. Confirm how admins retrieve existing join codes privately. Public metadata and course listings must never return a code.
 - Confirm TA permission flags with the backend before enabling delegated controls. Exercise concurrent operations, rate limits, permission failures and persistence against Django/PostgreSQL before enabling the mock-only features in API mode.
+
+
+### Responsive and keyboard checks
+
+After `python tests/classroom_smoke.py` succeeds, keep the same mock server running and run `python tests/responsive_smoke.py`. The second test uses the offering created in the first run. It checks RTL and document width across eight routes at 320, 360, 390, 768 and 1280 CSS pixels, and verifies empty-result filter reset. The classroom test covers keyboard skip navigation, course shortcuts and invitation copy/dismiss using a test clipboard.
