@@ -215,6 +215,22 @@ test("local rehearsal HTTP flow", async (t) => {
     assert.equal((await request("courses/",200)).results[0].name,"جدید");
     await request("admin/courses/999/",404,{name:"درس"},"PATCH");
   });
+  await t.test("admin creates for a professor only and the professor owns the result", async () => {
+    const payload = { course_id: 2, term_id: 2 };
+    for (const professor_id of [undefined, 1, 3, 999]) {
+      const error = await request("offerings/", 400, { ...payload, professor_id });
+      assert.equal(error.code, "INVALID_PROFESSOR");
+      assert.equal(error.field, "professor_id");
+    }
+    const created = await request("offerings/", 201, { ...payload, professor_id: 2 });
+    assert.equal(created.professor.id, 2);
+    await request("offerings/", 409, { ...payload, professor_id: 2 });
+    await login("demo.prof");
+    const mine = (await request("my/offerings/", 200)).results.find(row => row.id === created.id);
+    assert.equal(mine.owner, true);
+    assert.equal(mine.join_code, created.join_code);
+    await login("demo.admin");
+  });
   await t.test("invalid ranges fail and new settings apply to registration",async()=>{
     const path="admin/student-number-settings/";
     const settings={digits:10,min_year:401,max_year:404};

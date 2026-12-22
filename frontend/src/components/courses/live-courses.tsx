@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { BookOpen, KeyRound, Users } from "lucide-react";
+import { normalizeDigits } from "@/lib/auth/validation";
 import { useSessionUser } from "@/components/auth/session-gate";
 import {
   mockClassroom, courseWrite, courseError, pagePath, findPersonalOffering,
@@ -74,6 +75,8 @@ export function LiveCreateOffering() {
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const admin = user?.role === "admin";
+  const [professorId, setProfessorId] = useState("");
   const [created, setCreated] = useState<Offering>();
   const courses = useRead<Page<Course>>(pagePath("courses/", page, query));
   const terms = useRead<{ results: Term[] }>("terms/");
@@ -81,20 +84,36 @@ export function LiveCreateOffering() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !active || !courses.data?.results.some(row => String(row.id) === selected)) return;
+    if (admin && (!/^[1-9]\d*$/.test(professorId) || !Number.isSafeInteger(Number(professorId)))) {
+      setError("invalidProfessor");
+      return;
+    }
     setBusy(true); setError("");
     try {
-      setCreated(await courseWrite<Offering>("offerings/", { course_id: Number(selected), term_id: active.id }));
+      setCreated(await courseWrite<Offering>("offerings/", {
+        course_id: Number(selected), term_id: active.id,
+        ...(admin ? { professor_id: Number(professorId) } : {}),
+      }));
     } catch (e) { setError(courseError(e)); }
     finally { setBusy(false); }
   }
-  if (user?.role !== "professor") return <p role="alert">{l("denied")}</p>;
+  if (!admin && user?.role !== "professor") return <p role="alert">{l("denied")}</p>;
   if (created) return <div className="space-y-4">
     <p role="status">{l("created")}</p>
+    {admin && <p>{t("professor")} · <bdi>{created.professor.full_name}</bdi></p>}
     <p className="rounded-xl bg-blue-50 p-4">{t("joinCode")} <bdi dir="ltr" className="ms-3 select-all font-mono font-bold">{created.join_code}</bdi></p>
     <Link href={`/courses/${created.id}`} className={courseAction}>{t("details")}</Link>
   </div>;
   return <>
   <form className="space-y-5" onSubmit={submit}>
+    {admin && <label className="block">{t("professorId")}
+      <input className={courseField} name="professor_id" inputMode="numeric" dir="ltr" required
+        disabled={busy} value={professorId} onChange={event => {
+          setProfessorId(normalizeDigits(event.target.value.trim()));
+          setError("");
+        }} />
+      {mockClassroom && <span className="mt-2 block text-sm">{t("demoProfessor")}</span>}
+    </label>}
     <label className="block">{t("search")}<input type="search" className={courseField} disabled={busy} value={query}
       onChange={event => { setQuery(event.target.value); setPage(1); setSelected(""); }} /></label>
     {!courses.data ? <Notice error={courses.error} /> : <>
@@ -111,7 +130,7 @@ export function LiveCreateOffering() {
     <button className={courseAction + " disabled:opacity-50"} disabled={busy || !active || !selected || !courses.data}>{busy ? l("loading") : t("createSubmit")}</button>
     {error && <Notice error={error} />}
   </form>
-  {mockClassroom && <RepeatOffering/>}
+  {mockClassroom && !admin && <RepeatOffering/>}
   </>;
 }
 

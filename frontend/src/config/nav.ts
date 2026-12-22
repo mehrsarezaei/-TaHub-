@@ -14,6 +14,6 @@ export const navItems: NavItem[] = [
 ];
 export function navigationFor(role?: string): NavItem[] {
   return role === "admin"
-    ? [...navItems, { title: "admin", href: "/admin", icon: Settings }]
+    ? [...navItems.filter(item => item.href !== "/my-courses"), { title: "admin", href: "/admin", icon: Settings }]
     : navItems;
 }

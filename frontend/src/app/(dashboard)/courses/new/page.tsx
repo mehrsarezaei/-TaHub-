@@ -15,7 +15,7 @@ export default async function NewCoursePage() {
         back={{ href: "/dashboard", label: t("backToDashboard") }}>
         <p>{t("createDescription")}</p>
       </CourseHero>
-      <CoursePanel title={t("professorFlow")} icon={GraduationCap}>
+      <CoursePanel title={t("createSubmit")} icon={GraduationCap}>
         {liveCourses ? <LiveCreateOffering /> : <CreateOfferingForm />}
       </CoursePanel>
     </section>

@@ -192,6 +192,14 @@
     "footer": "Built for better learning and academic collaboration"
   },
   "Courses": {
+    "adminTitle": "Academic administration",
+    "adminDescription": "Manage terms, majors, courses and invitations.",
+    "adminAction": "Open admin panel",
+    "delegateTitle": "Offer a course for a professor",
+    "delegateDescription": "Enter the professor ID and select a course for the current term.",
+    "adminIntro": "Manage academic records or create an offering for a professor.",
+    "professorId": "Professor ID",
+    "demoProfessor": "The mock professor has ID 2.",
     "demo": "Demo preview",
     "dashboardTitle": "Welcome to your",
     "dashboardDescription": "Explore sample courses or create an offering. Changes in this preview are not saved.",
@@ -314,6 +322,7 @@
     "removed": "Your previous membership was removed.",
     "closed": "Enrollment is closed.",
     "invalidTerm": "No valid current term is available.",
+    "invalidProfessor": "Enter a valid professor ID.",
     "invalidCourse": "This reference course is unavailable.",
     "denied": "You do not have permission for this action.",
     "missing": "The requested offering or page was not found.",

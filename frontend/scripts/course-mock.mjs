@@ -150,8 +150,8 @@ export function createCourses({ terms, courses, settings }, users) {
               x.user.id === body.professor_id && x.user.role === "professor",
           )?.user
         : user;
-      if (!professor || !term || (!repeat && term.id !== body.term_id))
-        return invalid();
+      if (!professor) return fail(400, "INVALID_PROFESSOR", "professor_id");
+      if (!term || (!repeat && term.id !== body.term_id)) return fail(400, "INVALID_TERM", "term_id");
       const source =
         repeat && offerings.find((x) => x.id === body.source_offering_id);
       if (

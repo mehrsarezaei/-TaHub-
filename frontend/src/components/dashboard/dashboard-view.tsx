@@ -4,7 +4,7 @@ import { liveCourses } from "@/lib/api/courses";
 import { useTranslations } from "next-intl";
 import { useSessionUser } from "@/components/auth/session-gate";
 import Link from "next/link";
-import { ArrowRight, BookOpen, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowRight, Settings, BookOpen, GraduationCap, Sparkles } from "lucide-react";
 
 const paths = [
   { href: "/courses", icon: BookOpen, title: "studentFlow", description: "studentDescription", action: "browse" },
@@ -29,12 +29,18 @@ function ReadingIllustration() {
   );
 }
 
+const adminPaths = [
+  { href: "/admin", icon: Settings, title: "adminTitle", description: "adminDescription", action: "adminAction" },
+  { href: "/courses/new", icon: GraduationCap, title: "delegateTitle", description: "delegateDescription", action: "create" },
+] as const;
+
 export default function DashboardPage() {
   const t = useTranslations("Courses");
   const user = useSessionUser();
   const live = useTranslations("LiveCourses");
-  const visible = paths.filter((path) => !user || (user.role === "admin" && path.href === "/courses") ||
-    (user.role === "student" ? path.href === "/courses" : user.role === "professor" && path.href === "/courses/new"));
+  const visible = user?.role === "admin" ? adminPaths : paths.filter((path) =>
+    !user || (user.role === "student" ? path.href === "/courses" : path.href === "/courses/new")
+  );
 
   return (
     <section className="mx-auto max-w-5xl space-y-6">
@@ -47,7 +53,7 @@ export default function DashboardPage() {
             {t("dashboardTitle")}
             <span className="auth-tagline-3d mt-1 block text-4xl font-black leading-snug sm:text-5xl">{t("welcomeAccent")}</span>
           </h1>
-          <p className="mt-5 leading-8 text-[#D3DDE7]">{liveCourses ? live("dashboardDescription") : t("dashboardDescription")}</p>
+          <p className="mt-5 leading-8 text-[#D3DDE7]">{user?.role === "admin" ? t("adminIntro") : liveCourses ? live("dashboardDescription") : t("dashboardDescription")}</p>
         </div>
         <ReadingIllustration />
       </header>

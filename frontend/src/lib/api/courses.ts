@@ -63,6 +63,7 @@ export function courseError(error: unknown) {
     case "MEMBERSHIP_REMOVED": return "removed";
     case "ENROLLMENT_CLOSED": return "closed";
     case "INVALID_TERM": return "invalidTerm";
+    case "INVALID_PROFESSOR": return "invalidProfessor";
     case "INVALID_COURSE": return "invalidCourse";
     default: return error.status === 403 ? "denied" : error.status === 404 ? "missing" : "failure";
   }
