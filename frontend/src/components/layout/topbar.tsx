@@ -2,13 +2,14 @@
 
 import { GraduationCap } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { AccountMenu } from "@/components/auth/session-gate";
+import { AccountMenu, useSessionUser } from "@/components/auth/session-gate";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navItems } from "@/config/nav";
+import { navigationFor } from "@/config/nav";
 
 export default function Topbar() {
   const t = useTranslations("Navigation");
+  const navItems = navigationFor(useSessionUser()?.role);
   const pathname = usePathname();
   const current = navItems.find(({ href }) => pathname === href || pathname.startsWith(href + "/"));
 

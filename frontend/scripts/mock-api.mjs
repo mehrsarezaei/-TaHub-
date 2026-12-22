@@ -2,7 +2,9 @@
 import { createServer } from "node:http";
 import { randomUUID, scryptSync } from "node:crypto";
 
-const majors = [
+import { createCatalog } from "./admin-mock.mjs";
+
+const initialMajors = [
   "مهندسی کامپیوتر", "علوم کامپیوتر", "مهندسی برق", "مهندسی مکانیک",
   "ریاضی", "فیزیک", "شیمی", "مهندسی صنایع", "مهندسی عمران", "معماری",
   "مدیریت", "حسابداری", "زبان انگلیسی", "ادبیات فارسی", "اقتصاد", "حقوق",
@@ -13,7 +15,8 @@ export function createMockApi() {
   const users = new Map();
   const sessions = new Map();
   const offerings = new Map();
-  let inviteAvailable = true;
+  const majors = structuredClone(initialMajors);
+  const catalog = createCatalog(majors);
 
   function addUser(full_name, identifier, password, major) {
     const id = users.size + 1;
@@ -27,6 +30,8 @@ export function createMockApi() {
   }
   addUser("دانشجوی نمونه", "40312345678", "DemoOnly123!", majors[0]);
   addUser("استاد نمونه", "demo.prof", "DemoOnly123!", null);
+
+  addUser("مدیر نمونه", "demo.admin", "DemoOnly123!", null).role = "admin";
 
   return createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
@@ -60,6 +65,10 @@ export function createMockApi() {
           next: page * 20 < found.length ? link(page + 1) : null, previous: page > 1 ? link(page - 1) : null });
       }
       const account = sessions.get(sid);
+      const admin = url.pathname.startsWith("/api/v1/admin/");
+      if (req.method === "GET" && (admin || ["GET /api/v1/terms","GET /api/v1/courses"].includes(route))) {
+        return catalog.handle(req.method, url, account, null, send, fail);
+      }
       if (route === "GET /api/v1/offerings" || route === "GET /api/v1/my/offerings") {
         if (!account) return fail(401, "NOT_AUTHENTICATED");
         const mine = route.includes("/my/");
@@ -81,7 +90,7 @@ export function createMockApi() {
         if (item.owner.id !== account.id) return fail(403, "FORBIDDEN");
         return send(200, { results: [...item.members.values()] });
       }
-      if (req.method !== "POST") return fail(404, "NOT_FOUND");
+      if (req.method !== "POST" && !(admin && req.method === "PATCH")) return fail(404, "NOT_FOUND");
       const token = cookies.get("tahub_demo_csrf");
       if (!token || req.headers["x-csrftoken"] !== token) return fail(403, "CSRF_FAILED");
       if (route === "POST /api/v1/auth/logout") {
@@ -95,7 +104,8 @@ export function createMockApi() {
         raw += chunk;
         if (raw.length > 8192) return fail(413, "INVALID_INPUT");
       }
-      const body = JSON.parse(raw);
+      const body = JSON.parse(raw || "{}");
+      if (admin) return catalog.handle(req.method, url, account, body, send, fail);
       if (route === "POST /api/v1/offerings") {
         if (!account) return fail(401, "NOT_AUTHENTICATED");
         if (account.role !== "professor") return fail(403, "FORBIDDEN");
@@ -137,14 +147,18 @@ export function createMockApi() {
           const major = majors.find(m => m.id === body.major_id);
           if (!major) return fail(400, "INVALID_MAJOR", "major_id");
           if (typeof student_number !== "string" || !/^\d{4,20}$/.test(student_number)) return fail(400, "INVALID_STUDENT_NUMBER", "student_number");
+          const { digits, min_year, max_year } = catalog.settings;
+          const year = Number(student_number.slice(0, 3));
+          if (student_number.length !== digits || year < min_year || year > max_year) return fail(400, "INVALID_STUDENT_NUMBER", "student_number");
           if (users.has(student_number)) return fail(409, "STUDENT_NUMBER_ALREADY_EXISTS", "student_number");
           user = addUser(full_name.trim(), student_number, password, major);
         } else if (route === "POST /api/v1/auth/professors") {
-          if (!inviteAvailable || body.invite_code !== "DEMO123456") return fail(400, "INVALID_INVITE_CODE", "invite_code");
+          const invite = catalog.validInvite(body.invite_code);
+          if (!invite) return fail(400, "INVALID_INVITE_CODE", "invite_code");
           if (typeof username !== "string" || !/^(?!\d+$)[a-zA-Z0-9_.]{3,50}$/.test(username)) return fail(400, "INVALID_USERNAME", "username");
           if (users.has(username.toLowerCase())) return fail(409, "USERNAME_ALREADY_EXISTS", "username");
           user = addUser(full_name.trim(), username, password, null);
-          inviteAvailable = false;
+          invite.status = "used";
         } else return fail(404, "NOT_FOUND");
       }
       sessions.delete(sid);

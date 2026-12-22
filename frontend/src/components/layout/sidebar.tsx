@@ -4,11 +4,13 @@ import { GraduationCap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navItems } from "@/config/nav";
+import { useSessionUser } from "@/components/auth/session-gate";
+import { navigationFor } from "@/config/nav";
 import { cn } from "@/lib/utils";
 
 export default function Sidebar() {
   const t = useTranslations("Navigation");
+  const navItems = navigationFor(useSessionUser()?.role);
   const pathname = usePathname();
 
   return (
