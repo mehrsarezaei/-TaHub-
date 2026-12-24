@@ -114,7 +114,22 @@
     "failed": "Request failed. Check your connection and session.",
     "expires": "Expires"
   },
+  "Settings": {
+    "title": "Settings",
+    "language": "Interface language",
+    "account": "Your selection is saved for this account.",
+    "local": "Your selection is saved in this browser.",
+    "rtl": "Right to left",
+    "ltr": "Left to right",
+    "save": "Save language",
+    "saving": "Saving…",
+    "failed": "Could not save. Check your session and browser storage permissions.",
+    "description": "TAHub learning platform",
+    "fa": "فارسی",
+    "en": "English"
+  },
   "Navigation": {
+    "settings": "Settings",
     "skip": "Skip to main content",
     "admin": "Academic administration",
     "dashboard": "Dashboard",

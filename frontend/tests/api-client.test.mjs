@@ -234,3 +234,21 @@ test("live course contract with simulated browser and API", async (t) => {
     assert.equal(calls.length, 1);
   });
 });
+
+test("Persian and English interface keys and interpolation fields match", async () => {
+  const signature = async (locale) => {
+    const text = await readFile(new URL("../messages/" + locale + ".json", import.meta.url), "utf8");
+    const keys = {};
+    function visit(path, item) {
+      if (typeof item === "string") {
+        assert.ok(item.trim(), path);
+        keys[path] = [...item.matchAll(/\{(\w+)[,}]/g)].map(m => m[1]).sort();
+      } else {
+        for (const [key, value] of Object.entries(item)) visit(path + "." + key, value);
+      }
+    }
+    visit("", JSON.parse(text));
+    return keys;
+  };
+  assert.deepEqual(await signature("en"), await signature("fa"));
+});

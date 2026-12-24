@@ -5,6 +5,7 @@ export const liveAuth = process.env.NEXT_PUBLIC_AUTH_MODE === "api";
 export type SessionUser = {
   id: number;
   full_name: string;
+  preferred_language?: "fa" | "en";
   role: "student" | "professor" | "admin";
 };
 

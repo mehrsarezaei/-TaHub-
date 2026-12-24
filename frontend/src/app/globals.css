@@ -331,3 +331,5 @@ html[dir="ltr"] .auth-bidi-input::placeholder {
     transition: none !important;
   }
 }
+
+html[lang="en"] { font-family: var(--font-geist-sans), Arial, sans-serif; }

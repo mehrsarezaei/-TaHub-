@@ -73,7 +73,7 @@ export function createMockApi() {
       }
       const courseRoute = /^[/]api[/]v1[/](my[/]offerings|offerings|memberships|resources|announcements)([/]|$)/.test(url.pathname);
       if (courseRoute && req.method === "GET") return classroom.handle(req.method,url,account,null,send,fail);
-      if (req.method !== "POST" && !(admin && req.method === "PATCH") &&
+      if (req.method !== "POST" && route !== "PATCH /api/v1/auth/me" && !(admin && req.method === "PATCH") &&
           !(courseRoute && ["DELETE","PATCH"].includes(req.method))) return fail(404, "NOT_FOUND");
       const token = cookies.get("tahub_demo_csrf");
       if (!token || req.headers["x-csrftoken"] !== token) return fail(403, "CSRF_FAILED");
@@ -89,6 +89,13 @@ export function createMockApi() {
         if (raw.length > (courseRoute ? 32768 : 8192)) return fail(413, "INVALID_INPUT");
       }
       const body = JSON.parse(raw || "{}");
+      if (route === "PATCH /api/v1/auth/me") {
+        if (!account) return fail(401, "NOT_AUTHENTICATED");
+        if (account.id !== body.account_id) return fail(403, "FORBIDDEN");
+        if (!["fa", "en"].includes(body.preferred_language)) return fail(400, "INVALID_INPUT", "preferred_language");
+        account.preferred_language = body.preferred_language;
+        return send(200, account);
+      }
       if (admin) return catalog.handle(req.method, url, account, body, send, fail);
       if (courseRoute) return classroom.handle(req.method,url,account,body,send,fail);
       const { password, full_name, student_number, username } = body;

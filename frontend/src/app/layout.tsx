@@ -1,5 +1,6 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -14,12 +15,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "TAHub",
-  description: "سامانه آموزشی TAHub",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: "TAHub", description: (await getTranslations("Settings"))("description") };
+}
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return <Suspense fallback={null}><LocalizedDocument>{children}</LocalizedDocument></Suspense>;
+}
+
+async function LocalizedDocument({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
     <html

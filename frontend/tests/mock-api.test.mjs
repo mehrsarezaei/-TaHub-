@@ -256,4 +256,24 @@ test("local rehearsal HTTP flow", async (t) => {
     await csrf();
     assert.deepEqual(await request("auth/professors/",400,body),revoked);
   });
+  await t.test("language is scoped to the signed-in account and survives a new login", async () => {
+    await login("demo.admin");
+    const { id } = await request("auth/me/", 200);
+    const update = (language, status, account_id = id) =>
+      request("auth/me/", status, { preferred_language: language, account_id }, "PATCH");
+    token = "";
+    await update("en", 403);
+    await csrf();
+    await update("en", 403, id + 1);
+    await update("xx", 400);
+    assert.equal((await update("en", 200)).preferred_language, "en");
+    await request("auth/logout/", 204, {});
+    await csrf();
+    await update("fa", 401);
+    await login("demo.prof");
+    assert.equal((await request("auth/me/", 200)).preferred_language, "fa");
+    await login("demo.admin");
+    assert.equal((await request("auth/me/", 200)).preferred_language, "en");
+    await update("fa", 200);
+  });
 });
