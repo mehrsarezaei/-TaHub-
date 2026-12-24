@@ -168,7 +168,9 @@ Use a **fresh** mock server at `http://127.0.0.1:3000` with no existing offering
 
 ### Responsive and keyboard checks
 
-After `python tests/classroom_smoke.py` succeeds, keep the same mock server running and run `python tests/responsive_smoke.py`. The second test uses the offering created in the first run. It checks RTL and document width across eight routes at 320, 360, 390, 768 and 1280 CSS pixels, and verifies empty-result filter reset. The classroom test covers keyboard skip navigation, course shortcuts and invitation copy/dismiss using a test clipboard.
+After `python tests/classroom_smoke.py` succeeds, keep the same mock server running and run `python tests/responsive_smoke.py`. The second test uses the offering created in the first run. It checks RTL and document width across 13 routes at 320, 360, 390, 768 and 1280 CSS pixels, and verifies empty-result filter reset. The classroom test covers keyboard skip navigation, course shortcuts and invitation copy/dismiss using a test clipboard.
+
+On the same mock instance after classroom_smoke.py, run `python tests/signup_smoke.py`. It uses offering 2, creates temporary accounts and checks student registration with Persian digits, return to the intended offering, sign-in, admin invitation issuance, professor registration and rejection of a reused code. Restart the mock to clear the fixtures.
 
 
 ## WT-S02
