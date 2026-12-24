@@ -9,7 +9,12 @@ export function useAuthSubmit() {
   const t = useTranslations("Session");
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setMessage] = useState("");
+  const [inactive, setInactive] = useState(false);
+  function setNotice(message: string) {
+    setMessage(message);
+    setInactive(false);
+  }
 
   async function submit(input: AuthInput) {
     if (lock.current) return;
@@ -21,11 +26,13 @@ export function useAuthSubmit() {
       const course = new URLSearchParams(window.location.search).get("course");
       window.location.replace(account.role === "student" && course && /^[1-9]\d*$/.test(course) && Number.isSafeInteger(Number(course)) ? "/courses/" + course : "/dashboard");
     } catch (error) {
-      setNotice(t(authMessage(error)));
+      const reason = authMessage(error);
+      setNotice(t(reason));
+      setInactive(reason === "inactive");
       setBusy(false);
       lock.current = false;
     }
   }
 
-  return { busy, notice, setNotice, submit, busyLabel: t("busy") };
+  return { busy, inactive, notice, setNotice, submit, busyLabel: t("busy") };
 }

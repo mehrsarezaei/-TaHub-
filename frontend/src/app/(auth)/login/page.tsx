@@ -1,6 +1,7 @@
 "use client";
 
-import { liveAuth } from "@/lib/auth/session";
+import { apiRequest } from "@/lib/api/client";
+import { csrf, liveAuth } from "@/lib/auth/session";
 import { useAuthSubmit } from "@/lib/auth/use-auth-submit";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
@@ -15,11 +16,36 @@ export default function LoginPage() {
   const sessionText = useTranslations("Session");
   const t = useTranslations("Login");
   const [showPassword, setShowPassword] = useState(false);
-  const { busy, notice, setNotice, submit, busyLabel } = useAuthSubmit();
+  const a = useTranslations("Accounts");
+  const [requesting, setRequesting] = useState(false);
+  const { busy, inactive, notice, setNotice, submit, busyLabel } = useAuthSubmit();
   const [errors, setErrors] = useState<Partial<Record<"identifier" | "password", string>>>({});
+
+  async function requestReview(form: HTMLFormElement) {
+    if (busy || requesting || !inactive) return;
+    const data = new FormData(form);
+    setRequesting(true);
+    try {
+      await apiRequest("auth/reactivation-requests/", {
+        method: "POST", sameOrigin: true, csrfToken: await csrf(),
+        body: {
+          identifier: normalizeDigits(String(data.get("identifier")).trim()),
+          password: data.get("password"),
+        },
+      });
+      form.reset();
+      setShowPassword(false);
+      setNotice(a("sent"));
+    } catch {
+      setNotice(a("failed"));
+    } finally {
+      setRequesting(false);
+    }
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (requesting) return;
     setNotice("");
     const form = new FormData(event.currentTarget);
     const next: typeof errors = {};
@@ -55,7 +81,7 @@ export default function LoginPage() {
       {process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1" && (
         <p className="mt-4 rounded-xl bg-orange-50 p-3 text-sm text-orange-950">{sessionText("demoOnly")}</p>
       )}
-      <form onSubmit={handleSubmit} className="mt-5 sm:mt-8 space-y-5" noValidate>
+      <form onChange={() => { if (inactive) setNotice(""); }} onSubmit={handleSubmit} className="mt-5 sm:mt-8 space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="identifier" className="text-sm font-semibold text-[#24384D]">{t("identifier")}</Label>
           <div className="relative">
@@ -111,7 +137,7 @@ export default function LoginPage() {
 
         <Button
           type="submit"
-          disabled={busy}
+          disabled={busy || requesting}
           className="group h-13 w-full rounded-xl bg-[#24384D] text-sm font-bold text-white shadow-lg shadow-[#24384D]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#304C68] hover:shadow-xl"
         >
           <span>{busy ? busyLabel : t("submit")}</span>
@@ -122,6 +148,13 @@ export default function LoginPage() {
           <p role="status" aria-live="polite" className="rounded-xl border border-[#D8E7F5] bg-[#F1F6FC] px-4 py-3 text-sm leading-6 text-[#355A7A]">
             {notice}
           </p>
+        )}
+        {inactive && process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1" && (
+          <button type="button" disabled={busy || requesting}
+            className="min-h-12 w-full rounded-xl bg-blue-50 px-4 font-bold text-blue-900"
+            onClick={event => { if (event.currentTarget.form) void requestReview(event.currentTarget.form); }}>
+            {a("request")}
+          </button>
         )}
       </form>
 

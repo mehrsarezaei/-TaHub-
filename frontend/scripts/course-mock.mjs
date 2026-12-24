@@ -42,12 +42,20 @@ export function createCourses({ terms, courses, settings }, users) {
       enrollment_source,
       status: "active",
     };
-    members.push({ row, o });
+    members.push({ row, o, student: user });
     o.members.set(user.id, row);
     o.pending.delete(user.student_number);
     return row;
   }
+  function release(user) {
+    for (const o of offerings) {
+      o.pending.delete(user.student_number);
+      const row = o.members.get(user.id);
+      if (row?.status === "active") row.status = "removed";
+    }
+  }
   function registered(user) {
+    if (!user.is_active || !user.student_number) return;
     for (const o of offerings)
       if (
         o.term.is_active &&
@@ -147,7 +155,7 @@ export function createCourses({ terms, courses, settings }, users) {
       const professor = admin
         ? [...users.values()].find(
             (x) =>
-              x.user.id === body.professor_id && x.user.role === "professor",
+              x.user.is_active && x.user.id === body.professor_id && x.user.role === "professor",
           )?.user
         : user;
       if (!professor) return fail(400, "INVALID_PROFESSOR", "professor_id");
@@ -211,7 +219,7 @@ export function createCourses({ terms, courses, settings }, users) {
       const entry = members[Number(member[1]) - 1];
       if (!entry) return missing();
       if (!owner(entry.o) && !admin) return denied();
-      if (!entry.o.term.is_active || entry.o.is_cancelled) return conflict();
+      if (!entry.student.is_active || !entry.o.term.is_active || entry.o.is_cancelled) return conflict();
       const remove = member[2] === "remove";
       if (entry.row.status !== (remove ? "active" : "removed"))
         return conflict();
@@ -362,7 +370,7 @@ export function createCourses({ terms, courses, settings }, users) {
           continue;
         }
         const student = users.get(n)?.user;
-        if (!student) {
+        if (!student?.is_active && !o.members.has(student?.id)) {
           o.pending.add(n);
           result.pending.push(n);
           continue;
@@ -393,5 +401,5 @@ export function createCourses({ terms, courses, settings }, users) {
     }
     return missing();
   }
-  return { handle, registered };
+  return { handle, registered, release };
 }

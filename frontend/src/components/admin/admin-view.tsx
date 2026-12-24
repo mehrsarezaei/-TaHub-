@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Copy,
+  Users,
   CalendarDays,
   GraduationCap,
   BookOpen,
@@ -13,7 +14,11 @@ import { useSessionUser } from "@/components/auth/session-gate";
 import { apiRequest, ApiError } from "@/lib/api/client";
 import { csrf } from "@/lib/auth/session";
 
+import Accounts from "./accounts";
+
+const demoAccounts = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1";
 const sections = {
+  accounts: Users,
   terms: CalendarDays,
   majors: GraduationCap,
   courses: BookOpen,
@@ -59,13 +64,13 @@ export default function AdminPage() {
         {t("title")}
       </h1>
       <nav aria-label={t("title")} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        {(Object.keys(sections) as Section[]).map((key) => {
+        {(Object.keys(sections) as Section[]).filter(key => key !== "accounts" || demoAccounts).map((key) => {
           const Icon = sections[key];
           return (
             <button
               key={key}
               aria-pressed={section === key}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#CBD7E3] bg-white px-2 py-2 last:col-span-2 sm:px-4 text-sm aria-pressed:bg-[#24384D] aria-pressed:text-white"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#CBD7E3] bg-white px-2 py-2 last:odd:col-span-2 sm:px-4 text-sm aria-pressed:bg-[#24384D] aria-pressed:text-white"
               onClick={() => select(key)}
             >
               <Icon size={18} aria-hidden />
@@ -74,7 +79,7 @@ export default function AdminPage() {
           );
         })}
       </nav>
-      <Manager key={section} section={section} />
+      {demoAccounts && section === "accounts" ? <Accounts self={user.id} /> : <Manager key={section} section={section} />}
     </div>
   );
 }

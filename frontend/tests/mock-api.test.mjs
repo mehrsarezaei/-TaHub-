@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createMockApi } from "../scripts/mock-api.mjs";
 
-test("local rehearsal HTTP flow", async (t) => {
+async function setup(t) {
   const api = createMockApi().listen(0, "127.0.0.1");
   await once(api, "listening");
   t.after(() => { api.close(); api.closeAllConnections(); });
@@ -24,6 +24,11 @@ test("local rehearsal HTTP flow", async (t) => {
     if (status !== 204) return response.json();
   }
   async function csrf() { token = (await request("auth/csrf/", 200)).csrf_token; }
+  return { request, csrf, jar, clearToken: () => { token = ""; } };
+}
+
+test("local rehearsal HTTP flow", async (t) => {
+  const {request, csrf, jar, clearToken} = await setup(t);
   const credentials = { identifier: "40312345678", password: "DemoOnly123!" };
   await t.test("session and CSRF required", async () => {
     await request("auth/me/", 401);
@@ -179,7 +184,7 @@ test("local rehearsal HTTP flow", async (t) => {
     await login(credentials.identifier);
     await request("admin/terms/", 403, { code: "4052", start_as_current: true });
     await login("demo.admin");
-    token = "";
+    clearToken();
     await request("admin/majors/1/", 403, { name: "test" }, "PATCH");
     await csrf();
   });
@@ -261,7 +266,7 @@ test("local rehearsal HTTP flow", async (t) => {
     const { id } = await request("auth/me/", 200);
     const update = (language, status, account_id = id) =>
       request("auth/me/", status, { preferred_language: language, account_id }, "PATCH");
-    token = "";
+    clearToken();
     await update("en", 403);
     await csrf();
     await update("en", 403, id + 1);
@@ -275,5 +280,104 @@ test("local rehearsal HTTP flow", async (t) => {
     await login("demo.admin");
     assert.equal((await request("auth/me/", 200)).preferred_language, "en");
     await update("fa", 200);
+  });
+});
+
+test("account administration and membership isolation", async (t) => {
+  const { request, csrf, jar, clearToken } = await setup(t);
+  const password = "DemoOnly123!";
+  const number = "40312345678";
+  const credentials = { identifier: number, password };
+  const accounts = "admin/accounts/";
+  const student = accounts + "1/";
+  const review = "auth/reactivation-requests/";
+  async function login(identifier) {
+    await csrf();
+    const user = await request("auth/login/", 200, { identifier, password });
+    await csrf();
+    return user;
+  }
+  await t.test("only admins can list accounts or change status", async () => {
+    await request(accounts, 401);
+    await login("demo.prof");
+    await request(accounts, 403);
+    await request(student + "deactivate/", 403, {});
+    const offering = await request("offerings/", 201, { course_id: 1, term_id: 1 });
+    await login(number);
+    await request("offerings/1/join/", 201, {join_code: offering.join_code});
+    await request(review, 409, credentials);
+    jar.clear();
+    await login("demo.admin");
+    await request(accounts + "3/deactivate/", 403, {});
+    await request(student + "release/", 409, {student_number: number});
+    clearToken();
+    await request(student + "deactivate/", 403, {});
+    await csrf();
+    await request(accounts + "2/deactivate/", 200, {});
+    await request(accounts + "2/release/", 409, {student_number: number});
+    await request(accounts + "2/activate/", 200, {});
+  });
+  await t.test("inactive status is private, review is idempotent and rejection keeps access blocked", async () => {
+    await request(student + "deactivate/", 200, {});
+    await request("auth/logout/", 204, {});
+    await csrf();
+    const wrong = {...credentials, password:"wrong"};
+    assert.equal((await request("auth/login/", 400, wrong)).code, "INVALID_CREDENTIALS");
+    await request(review, 400, wrong);
+    assert.equal((await request("auth/login/", 403, credentials)).code, "ACCOUNT_INACTIVE");
+    await request(review, 201, credentials);
+    await request(review, 200, credentials);
+    await request("auth/me/", 401);
+    await login("demo.admin");
+    assert.equal((await request(accounts+"?status=pending",200)).count, 1);
+    await request(student+"reject/", 200, {});
+    await request(student+"approve/", 409, {});
+    await request("auth/login/",403,credentials);
+    await request(review, 201, credentials);
+    await request(student+"approve/", 200, {});
+    await login(number);
+    assert.equal((await request("my/offerings/",200)).count,1);
+  });
+  await t.test("release requires matching digits and prevents history and pending transfer", async () => {
+    await login("demo.admin");
+    await request(student+"deactivate/",200,{});
+    const course = await request("admin/courses/", 201, {name:"Pending",code:"CS999"});
+    const offering = await request("offerings/", 201, {course_id:course.id,term_id:1,professor_id:2});
+    const path = "offerings/"+offering.id+"/class-list/";
+    const batch = await request(path,200,{student_numbers:[number]});
+    assert.deepEqual(batch.pending,[number]);
+    await request(student+"release/",400,{student_number:"40300000000"});
+    const old=await request(student+"release/",200,{student_number:number});
+    assert.equal((await request(path+"pending/",200)).count,0);
+    assert.equal(old.student_number,null);
+    assert.equal(old.released_student_number,number);
+    assert.equal(old.is_active,false);
+    await request(student+"release/",409,{student_number:number});
+    await request(student+"activate/",409,{});
+    await request("auth/login/",400,credentials);
+    const roster=await request("offerings/1/members/",200);
+    assert.equal(roster.results[0].status,"removed");
+    await request("memberships/1/restore/",409,{});
+    const replacement=await request("auth/students/",201,{
+      full_name:"Replacement",major_id:1,password,password_confirm:password,student_number:number
+    });
+    assert.notEqual(replacement.id,old.id);
+    assert.equal((await request("my/offerings/",200)).count,0);
+    await request("offerings/1/resources/",403);
+  });
+  await t.test("search precedes pagination and exposes no password hashes",async()=>{
+    for(let index=0;index<18;index++){
+      await csrf();
+      await request("auth/students/",201,{full_name:"Record "+index,major_id:1,password,
+        password_confirm:password,student_number:String(40399000000+index)});
+    }
+    await login("demo.admin");
+    const first=await request(accounts,200);
+    assert.equal(first.results.length,20);
+    assert.equal((await request(accounts+"?page=2",200)).results.length,2);
+    assert.equal((await request(accounts+"?query=record%2017",200)).count,1);
+    assert.equal((await request(accounts+"?query=demo.prof",200)).count,1);
+    assert.equal((await request(accounts+"?query="+number,200)).count,2);
+    assert(!JSON.stringify(first).includes("hash"));
   });
 });

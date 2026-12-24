@@ -1,3 +1,4 @@
+import { createAccounts } from "./accounts-mock.mjs";
 import { createCourses } from "./course-mock.mjs";
 // Local rehearsal only. No database or production credentials.
 import { createServer } from "node:http";
@@ -19,10 +20,11 @@ export function createMockApi() {
   const catalog = createCatalog(majors);
 
   const classroom = createCourses(catalog, users);
+  const accounts = createAccounts(users, sessions, classroom);
   function addUser(full_name, identifier, password, major) {
-    const id = users.size + 1;
+    const id = accounts.size() + 1;
     const user = {
-      id, full_name, role: major ? "student" : "professor", preferred_language: "fa",
+      id, full_name, is_active: true, role: major ? "student" : "professor", preferred_language: "fa",
       student_number: major ? identifier : null, username: major ? null : identifier, major,
     };
     const salt = randomUUID();
@@ -67,6 +69,8 @@ export function createMockApi() {
           next: page * 20 < found.length ? link(page + 1) : null, previous: page > 1 ? link(page - 1) : null });
       }
       const account = sessions.get(sid);
+      const accountRoute = /^[/]api[/]v1[/]admin[/]accounts(?:[/]|$)/.test(url.pathname);
+      if (accountRoute && req.method === "GET") return accounts.handle("GET", url, account, null, send, fail);
       const admin = url.pathname.startsWith("/api/v1/admin/");
       if (req.method === "GET" && (admin || ["GET /api/v1/terms","GET /api/v1/courses"].includes(route))) {
         return catalog.handle(req.method, url, account, null, send, fail);
@@ -89,6 +93,8 @@ export function createMockApi() {
         if (raw.length > (courseRoute ? 32768 : 8192)) return fail(413, "INVALID_INPUT");
       }
       const body = JSON.parse(raw || "{}");
+      if (account && sessions.get(sid) !== account) return fail(401, "NOT_AUTHENTICATED");
+      if (accountRoute) return accounts.handle(req.method, url, account, body, send, fail);
       if (route === "PATCH /api/v1/auth/me") {
         if (!account) return fail(401, "NOT_AUTHENTICATED");
         if (account.id !== body.account_id) return fail(403, "FORBIDDEN");
@@ -102,10 +108,13 @@ export function createMockApi() {
       if (typeof password !== "string" || !password) return fail(400, "INVALID_PASSWORD", "password");
       let user;
       const login = route === "POST /api/v1/auth/login";
-      if (login) {
+      const requestReview = route === "POST /api/v1/auth/reactivation-requests";
+      if (login || requestReview) {
         const record = users.get(String(body.identifier).trim().toLowerCase());
         if (!record || !record.hash.equals(scryptSync(password, record.salt, 32))) return fail(400, "INVALID_CREDENTIALS");
         user = record.user;
+        if (requestReview) return accounts.request(user, send, fail);
+        if (!user.is_active) return fail(403, "ACCOUNT_INACTIVE");
       } else {
         if (typeof full_name !== "string" || !full_name.trim() || full_name.length > 100) return fail(400, "INVALID_FULL_NAME", "full_name");
         if (password.length < 8 || password.length > 64) return fail(400, "INVALID_PASSWORD", "password");
