@@ -1,11 +1,12 @@
 "use client";
 
+import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { rehearsal, useOfferings } from "./rehearsal";
 import { useState } from "react";
 import { useSessionUser } from "@/components/auth/session-gate";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, BookOpen, GraduationCap, LibraryBig } from "lucide-react";
+import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
 import { demoTerm, getPreviewCourses, previewTerms, type PreviewRole } from "@/lib/mock/courses";
 import { CoursePanel, courseField } from "./course-ui";
 
@@ -58,13 +59,9 @@ export default function MyCourses() {
       </div>
       <p role="status" className="sr-only">{courses("resultCount", { count: items.length })}</p>
       {items.length === 0 ? (
-        <div className="rounded-3xl border-2 border-dashed border-[#B9C9D8] bg-white p-8 text-center text-[#24384D]">
-          <LibraryBig aria-hidden="true" className="mx-auto mb-4 size-10 text-[#355A7A]" />
-          <p>{t(student ? "emptyStudent" : "emptyProfessor")}</p>
-          {!rehearsal && <button type="button" onClick={() => setTerm("all")} className="mt-4 min-h-11 px-3 font-bold text-[#305FD0] underline">
-            {t("all")}
-          </button>}
-        </div>
+        <Feedback kind="empty" message={t(student ? "emptyStudent" : "emptyProfessor")}>
+          {!rehearsal && term !== "all" && <button type="button" onClick={() => setTerm("all")} className={feedbackAction}>{t("all")}</button>}
+        </Feedback>
       ) : (
         <div className="grid gap-5 lg:grid-cols-2">
           {items.map((item) => (

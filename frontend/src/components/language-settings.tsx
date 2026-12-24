@@ -1,5 +1,6 @@
 "use client";
 
+import { Feedback } from "@/components/ui/feedback";
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Languages } from "lucide-react";
@@ -41,7 +42,7 @@ export default function LanguageSettings() {
             {(["fa", "en"] as const).map(value => (
               <label key={value} className="flex min-h-20 cursor-pointer items-center gap-3 rounded-xl border-2 border-slate-200 px-4 has-checked:border-blue-600 has-checked:bg-blue-50">
                 <input type="radio" name="language" value={value} checked={choice === value}
-                  onChange={() => choose(value)} className="size-5 accent-blue-700" />
+                  onChange={() => { setFailed(false); choose(value); }} className="size-5 accent-blue-700" />
                 <span>
                   <bdi lang={value} className="font-bold">{t(value)}</bdi>
                   <span className="block text-sm text-slate-600">{t(value === "fa" ? "rtl" : "ltr")}</span>
@@ -50,7 +51,7 @@ export default function LanguageSettings() {
               </label>
             ))}
           </div>
-          {failed && <p role="alert" className="text-red-800">{t("failed")}</p>}
+          {failed && <Feedback kind="error" message={t("failed")} />}
           <button disabled={choice === locale || busy} className="min-h-12 w-full rounded-xl bg-[#2859C5] px-5 py-3 font-bold text-white disabled:bg-slate-600 sm:w-auto">
             {t(busy ? "saving" : "save")}
           </button>

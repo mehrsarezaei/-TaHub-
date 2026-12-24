@@ -1,4 +1,5 @@
 "use client";
+import { Feedback } from "@/components/ui/feedback";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -33,8 +34,8 @@ function Feed() {
       window.removeEventListener("focus", update);
     };
   }, []);
-  const { data, error } = useRead<Post[]>("bulletins/", revision + m.revision);
-  if (error) return <Notice error={error} />;
+  const { data, error, retry } = useRead<Post[]>("bulletins/", revision + m.revision);
+  if (error) return <Notice error={error} retry={retry} />;
   return (
     <>
       {m.error && <Notice error={m.error} />}
@@ -62,9 +63,10 @@ function Feed() {
   );
 }
 export function BulletinManager() {
+  const f = useTranslations("Feedback");
   const t = useTranslations("Community");
   const m = useMutation();
-  const { data, error } = useRead<Post[]>("bulletins/?manage=1", m.revision);
+  const { data, error, retry } = useRead<Post[]>("bulletins/?manage=1", m.revision);
   const [edit, setEdit] = useState<Post>();
   return (
     <CoursePanel title={t("news")} icon={Megaphone}>
@@ -142,8 +144,9 @@ export function BulletinManager() {
           </button>
         )}
       </form>
+      {data?.length === 0 && <Feedback kind="empty" message={f("bulletins")} />}
       {!data ? (
-        <Notice error={error} />
+        <Notice error={error} retry={retry} />
       ) : (
         data.map((p) => (
           <div

@@ -1,4 +1,5 @@
 "use client";
+import { Feedback } from "@/components/ui/feedback";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -38,7 +39,7 @@ function Telegram({ id, writable }: Props) {
   const t = useTranslations("Classroom");
   const path = "offerings/" + id + "/telegram-link/";
   const { write, error, busy, revision } = useMutation();
-  const { data, error: loadError } = useRead<{ telegram_link: string | null }>(
+  const { data, error: loadError, retry } = useRead<{ telegram_link: string | null }>(
     path,
     revision,
   );
@@ -59,7 +60,7 @@ function Telegram({ id, writable }: Props) {
   return (
     <CoursePanel id="group" title={t("group")} icon={Send}>
       {!data ? (
-        <Notice error={loadError} />
+        <Notice error={loadError} retry={retry} />
       ) : (
         <>
           {url && valid(url, true) ? (
@@ -72,7 +73,7 @@ function Telegram({ id, writable }: Props) {
               {t("open")}
             </a>
           ) : (
-            <p>{t("empty")}</p>
+            <Feedback kind="empty" message={t("empty")} />
           )}
           {writable && (
             <form className="space-y-3" onSubmit={save}>
@@ -125,7 +126,7 @@ export function Resources({ id, writable }: Props) {
   const [bad, setBad] = useState(false);
   const { write, busy, error, revision } = useMutation();
   const path = resourcePath(id);
-  const { data, error: loadError } = useRead<List<Resource>>(path, revision);
+  const { data, error: loadError, retry } = useRead<List<Resource>>(path, revision);
   const groups = new Map<string, Resource[]>();
   for (const row of data?.results ?? []) {
     const name = row.category || "";
@@ -209,9 +210,9 @@ export function Resources({ id, writable }: Props) {
         {bad && <p role="alert">{t("bad")}</p>}
         {error && <Notice error={error} />}
         {!data ? (
-          <Notice error={loadError} />
+          <Notice error={loadError} retry={retry} />
         ) : !groups.size ? (
-          <p>{t("empty")}</p>
+          <Feedback kind="empty" message={t("empty")} />
         ) : (
           Array.from(groups, ([key, rows]) => (
             <div key={key} className="space-y-3 [overflow-wrap:anywhere]">
@@ -289,7 +290,7 @@ export function Resources({ id, writable }: Props) {
 function CopyResources({ source }: { source: number }) {
   const t = useTranslations("Classroom");
   const c = useTranslations("Courses");
-  const { data, error: loadError } = useRead<List<Resource>>(
+  const { data, error: loadError, retry } = useRead<List<Resource>>(
     resourcePath(source),
   );
   const { write, error, busy } = useMutation();
@@ -309,11 +310,11 @@ function CopyResources({ source }: { source: number }) {
         {c("details")} · {created.course.name}
       </Link>
     );
-  if (!data) return <Notice error={loadError} />;
+  if (!data) return <Notice error={loadError} retry={retry} />;
   return (
     <form className="space-y-4" onSubmit={repeat}>
       <p>{t("copy")}</p>
-      {!data.results.length && <p>{t("empty")}</p>}
+      {!data.results.length && <Feedback kind="empty" message={t("empty")} />}
       {data.results.map((r) => (
         <label
           key={r.id}
@@ -339,8 +340,8 @@ function CopyResources({ source }: { source: number }) {
 export function RepeatOffering() {
   const t = useTranslations("Classroom");
   const [source, setSource] = useState("");
-  const { data, error } = useRead<List<Offering>>("offerings/repeatable/");
-  if (!data) return <Notice error={error} />;
+  const { data, error, retry } = useRead<List<Offering>>("offerings/repeatable/");
+  if (!data) return <Notice error={error} retry={retry} />;
   if (!data.results.length) return null;
   return (
     <CoursePanel title={t("repeat")} icon={Copy}>

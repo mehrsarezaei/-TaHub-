@@ -1,5 +1,6 @@
 "use client";
 
+import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -47,15 +48,14 @@ export function LiveCourseList({ mine = false }: { mine?: boolean }) {
         <option value="">{m("all")}</option>
         {terms.data?.results.map(row => <option value={row.id} key={row.id}>{row.code}{row.is_active ? " — " + t("currentTerm") : ""}</option>)}
       </select></label>
-      {terms.error && <Notice error={terms.error} />}
+      {terms.error && <Notice error={terms.error} retry={terms.retry} />}
       {mine && <Link className={courseAction+" col-span-full"} href={user?.role === "professor" ? "/courses/new" : "/courses"}>{t(user?.role === "professor" ? "create" : "browse")}</Link>}
     </div>
-    {!data.data ? <Notice error={data.error} /> : <>
+    {!data.data ? <Notice error={data.error} retry={data.retry} /> : <>
       <p role="status">{t("resultCount", { count: data.data.count })}</p>
-      {!data.data.results.length && <div className="space-y-3 rounded-2xl bg-white p-6 text-center">
-        <p>{t("noResults")}</p>
-        {(query || term) && <button className="min-h-11 rounded-xl bg-blue-50 px-4 font-bold text-blue-900" onClick={() => {setQuery("");setTerm("");setPage(1)}}>{t("resetFilters")}</button>}
-      </div>}
+      {!data.data.results.length && <Feedback kind="empty" message={mine && !term && !query && user?.role !== "admin" ? m(user?.role === "professor" ? "emptyProfessor" : "emptyStudent") : t("noResults")}>
+        {(query || term) && <button className={feedbackAction} onClick={() => {setQuery("");setTerm("");setPage(1)}}>{t("resetFilters")}</button>}
+      </Feedback>}
       <div className="grid gap-5 lg:grid-cols-2">{data.data.results.map(item =>
         <CoursePanel key={item.id} title={item.course.name} icon={BookOpen} meta={<span className="rounded-full bg-[#EEF3F8] px-3 py-1 text-sm">
           {item.is_cancelled ? c("cancelled") : mine && user?.role !== "admin" ? item.term.is_active ? m(item.owner ? "teaching" : "joined") : m("archived") : t(item.enrollment_open ? "open" : "closed")}
@@ -70,6 +70,7 @@ export function LiveCourseList({ mine = false }: { mine?: boolean }) {
 }
 
 export function LiveCreateOffering() {
+  const f = useTranslations("Feedback");
   const t = useTranslations("Courses");
   const l = useTranslations("LiveCourses");
   const user = useSessionUser();
@@ -119,8 +120,11 @@ export function LiveCreateOffering() {
     </label>}
     <label className="block">{t("search")}<input type="search" className={courseField} disabled={busy} value={query}
       onChange={event => { setQuery(event.target.value); setPage(1); setSelected(""); }} /></label>
-    {!courses.data ? <Notice error={courses.error} /> : <>
-      <label className="block">{t("referenceCourse")}<select className={courseField} value={selected} required disabled={busy}
+    {!courses.data ? <Notice error={courses.error} retry={courses.retry} /> : <>
+      {!courses.data.results.length && <Feedback kind="empty" message={f("catalog")}>
+        {query && <button type="button" className={feedbackAction} onClick={() => { setQuery(""); setPage(1); setSelected(""); }}>{f("clear")}</button>}
+      </Feedback>}
+      <label className="block">{t("referenceCourse")}<select className={courseField} value={selected} required disabled={busy || !courses.data.results.length}
         onChange={event => setSelected(event.target.value)}>
         <option value="">{t("selectCourse")}</option>
         {courses.data.results.map(row => <option key={row.id} value={row.id}>{row.name} — ⁦{row.code}⁩</option>)}
@@ -128,7 +132,7 @@ export function LiveCreateOffering() {
       <Pager data={courses.data} page={page} setPage={value => { if (!busy) { setSelected(""); setPage(value); } }} />
     </>}
     <div><p>{t("currentTerm")}</p>
-      {!terms.data ? <Notice error={terms.error} /> : active ? <p className="rounded-xl bg-[#F5F7FA] p-4"><bdi dir="ltr">{active.code}</bdi></p> : <p role="alert">{l("invalidTerm")}</p>}
+      {!terms.data ? <Notice error={terms.error} retry={terms.retry} /> : active ? <p className="rounded-xl bg-[#F5F7FA] p-4"><bdi dir="ltr">{active.code}</bdi></p> : <p role="alert">{l("invalidTerm")}</p>}
     </div>
     <button className={courseAction + " disabled:opacity-50"} disabled={busy || !active || !selected || !courses.data}>{busy ? l("loading") : t("createSubmit")}</button>
     {error && <Notice error={error} />}
@@ -145,8 +149,8 @@ function Members({ id }: { id: number }) {
   const data = useRead<Page<Member>>(pagePath(`offerings/${id}/members/`, page), revision);
   return <CoursePanel title={r("members")} icon={Users}>
     <button className={courseAction} onClick={() => { setPage(1); setRevision(value => value + 1); }}>{r("refresh")}</button>
-    {!data.data ? <Notice error={data.error} /> : <>
-      {!data.data.results.length && <p>{r("empty")}</p>}
+    {!data.data ? <Notice error={data.error} retry={data.retry} /> : <>
+      {!data.data.results.length && <Feedback kind="empty" message={r("empty")} />}
       <ul>{data.data.results.map(row => <li key={row.id} className="flex flex-wrap justify-between gap-3 border-b py-3">
         <bdi>{row.full_name}</bdi><bdi dir="ltr">{row.student_number}</bdi><span>{l(row.status === "active" ? "active" : "inactive")}</span>
       </li>)}</ul>
@@ -170,6 +174,11 @@ function DetailActions({ item }: { item: Offering }) {
   const t = useTranslations("Courses");
   const l = useTranslations("LiveCourses");
   const user = useSessionUser();
+  const [attempt, setAttempt] = useState(0);
+  function retryPersonal() {
+    setPersonal(undefined);
+    setAttempt(n => n + 1);
+  }
   const [personal, setPersonal] = useState<{ item?: Offering; error?: string }>();
   const [joined, setJoined] = useState(false);
   const [code, setCode] = useState("");
@@ -196,7 +205,7 @@ function DetailActions({ item }: { item: Offering }) {
       if (!controller.signal.aborted) setPersonal({ error: courseError(e) });
     });
     return () => controller.abort();
-  }, [item, owner, canJoin, admin]);
+  }, [item, owner, canJoin, admin, attempt]);
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !user || !canJoin) return;
@@ -217,7 +226,7 @@ function DetailActions({ item }: { item: Offering }) {
   }
   if (!user) return <GuestJoin item={item}/>;
   if (mockClassroom && (owner || user.role === "admin")) {
-    if (!personal || personal.error) return <Notice error={personal?.error}/>;
+    if (!personal || personal.error) return <Notice retry={retryPersonal} error={personal?.error}/>;
     return <>
       <SectionLinks manager />
       <OfferingControls item={personal?.item ?? item} manager />
@@ -228,13 +237,13 @@ function DetailActions({ item }: { item: Offering }) {
   }
   if (owner || user.role === "admin") return <>
     {owner && <CoursePanel title={t("joinCode")} icon={KeyRound}>
-      {!personal || personal.error ? <Notice error={personal?.error} /> :
+      {!personal || personal.error ? <Notice retry={retryPersonal} error={personal?.error} /> :
         personal.item?.join_code ? <bdi className="select-all rounded-xl bg-[#F5F7FA] p-4 text-center font-mono text-2xl font-bold" dir="ltr">{personal.item.join_code}</bdi> : <p>{l("noCode")}</p>}
     </CoursePanel>}
     <Members id={item.id} />
   </>;
   if (!canJoin) return null;
-  if (!personal || personal.error) return <Notice error={personal?.error} />;
+  if (!personal || personal.error) return <Notice retry={retryPersonal} error={personal?.error} />;
   if (mockClassroom && (joined || personal.item?.joined)) return <>
     <SectionLinks />
     <OfferingControls item={personal.item ?? item} manager={false}/>
@@ -260,7 +269,7 @@ export function LiveCourseDetails({ id }: { id: string }) {
   const t = useTranslations("Courses");
   const l = useTranslations("LiveCourses");
   const result = useRead<Offering>(`offerings/${id}/public-info/`);
-  if (!result.data) return <Notice error={result.error} />;
+  if (!result.data) return <Notice error={result.error} retry={result.retry} />;
   const item = result.data;
   return <section className="mx-auto max-w-5xl space-y-6">
     <CourseHero title={item.course.name} demo={l("connected")} icon={BookOpen} back={{ href: "/courses", label: t("backToCourses") }}>

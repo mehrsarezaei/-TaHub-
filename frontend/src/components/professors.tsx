@@ -1,4 +1,5 @@
 "use client";
+import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -38,9 +39,10 @@ export function Directory() {
 }
 function List() {
   const t = useTranslations("Community");
+  const f = useTranslations("Feedback");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const { data, error } = useRead<Page<Person>>(
+  const { data, error, retry } = useRead<Page<Person>>(
     pagePath("professors/", page, query),
   );
   return (
@@ -58,7 +60,7 @@ function List() {
           }}
         />
         {!data ? (
-          <Notice error={error} />
+          <Notice error={error} retry={retry} />
         ) : (
           <>
             {data.results.map((p) => (
@@ -66,7 +68,11 @@ function List() {
                 {p.full_name}
               </Link>
             ))}
-            {!data.count && <p>{t("empty")}</p>}
+            {!data.count && (
+              <Feedback kind="empty" message={query ? f("faculty") : t("empty")}>
+                {query && <button className={feedbackAction} onClick={() => { setQuery(""); setPage(1); }}>{f("clear")}</button>}
+              </Feedback>
+            )}
             {data.count > 20 && (
               <Pager data={data} page={page} setPage={setPage} />
             )}
@@ -91,10 +97,11 @@ export function Profile({ id }: { id: string }) {
 }
 function Office({ path, editable }: { path: string; editable: boolean }) {
   const t = useTranslations("Community");
+  const f = useTranslations("Feedback");
   const [edit, setEdit] = useState(false);
   const m = useMutation();
-  const { data, error } = useRead<Details>(path, m.revision);
-  if (!data) return <Notice error={error} />;
+  const { data, error, retry } = useRead<Details>(path, m.revision);
+  if (!data) return <Notice error={error} retry={retry} />;
   return (
     <div className="mx-auto max-w-3xl space-y-5 wrap-anywhere">
       <Link className={small} href="/professors">
@@ -175,7 +182,7 @@ function Office({ path, editable }: { path: string; editable: boolean }) {
                   </div>
                 ),
             )}
-            {!Object.values(data.office).some(Boolean) && <p>{t("empty")}</p>}
+            {!Object.values(data.office).some(Boolean) && <Feedback kind="empty" message={f("office")} />}
             {editable && (
               <button className={small} onClick={() => setEdit(true)}>
                 {t("edit")}
@@ -190,7 +197,7 @@ function Office({ path, editable }: { path: string; editable: boolean }) {
             {o.name} · {o.term}
           </Link>
         ))}
-        {!data.offerings.length && <p>{t("empty")}</p>}
+        {!data.offerings.length && <Feedback kind="empty" message={f("offerings")} />}
       </CoursePanel>
     </div>
   );

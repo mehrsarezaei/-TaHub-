@@ -1,4 +1,5 @@
 "use client";
+import { Feedback } from "@/components/ui/feedback";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Users } from "lucide-react";
@@ -120,7 +121,7 @@ export function Roster({ id, writable }: { id: number; writable: boolean }) {
         </div>
       )}
       {!pending.data ? (
-        <Notice error={pending.error} />
+        <Notice error={pending.error} retry={pending.retry} />
       ) : (
         <details>
           <summary className="cursor-pointer font-bold">
@@ -143,10 +144,10 @@ export function Roster({ id, writable }: { id: number; writable: boolean }) {
         </details>
       )}
       {!rows.data ? (
-        <Notice error={rows.error} />
+        <Notice error={rows.error} retry={rows.retry} />
       ) : (
         <>
-          {!rows.data.count && <p>{t("empty")}</p>}
+          {!rows.data.count && <Feedback kind="empty" message={t("empty")} />}
           <ul className="divide-y divide-slate-200">
             {rows.data.results.map((row) => {
               const remove = row.status === "active";

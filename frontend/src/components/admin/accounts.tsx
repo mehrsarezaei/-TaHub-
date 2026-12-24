@@ -1,4 +1,5 @@
 "use client";
+import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { normalizeDigits } from "@/lib/auth/validation";
@@ -25,6 +26,7 @@ type Action = "activate" | "deactivate" | "release" | "approve" | "reject";
 const field = "w-full min-w-0 rounded-xl border border-slate-300 bg-white p-3";
 const filters = ["all", "active", "inactive", "pending", "released"] as const;
 export default function Accounts({ self }: { self: number }) {
+  const f = useTranslations("Feedback");
   const t = useTranslations("Accounts"),
     role = useTranslations("Session");
   const [query, setQuery] = useState(""),
@@ -120,12 +122,21 @@ export default function Accounts({ self }: { self: number }) {
         </p>
       )}
       {!list.data ? (
-        <Notice error={list.error} />
+        <Notice error={list.error} retry={list.retry} />
       ) : (
         <>
           <p className="text-sm text-slate-600">
             {t("count", { count: list.data.count })}
           </p>
+          {!list.data.count && (
+            <Feedback kind="empty" message={f("accounts")}>
+              {(query || filter !== "all") && (
+                <button type="button" className={feedbackAction} onClick={() => { reset(); setQuery(""); setFilter("all"); }}>
+                  {f("clear")}
+                </button>
+              )}
+            </Feedback>
+          )}
           <ul className="divide-y divide-slate-200">
             {list.data.results.map((row) => {
               const released = !!row.released_student_number;

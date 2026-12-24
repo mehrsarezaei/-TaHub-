@@ -1,4 +1,5 @@
 "use client";
+import { Feedback } from "@/components/ui/feedback";
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -60,7 +61,7 @@ export default function AdminPage() {
   const t = useTranslations("Admin");
   const [section, select] = useState<Section>("terms");
   const user = useSessionUser();
-  if (user?.role !== "admin") return <p role="alert">{t("forbidden")}</p>;
+  if (user?.role !== "admin") return <Feedback kind="error" message={t("forbidden")} />;
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <h1 className="border-s-4 border-orange-400 ps-3 text-2xl font-bold">
@@ -242,16 +243,15 @@ function Manager({ section }: { section: Section }) {
         </p>
       )}
       {error && (
-        <div role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">
-          {t(error)}{" "}
+        <Feedback kind="error" message={t(error)}>
           {!data && (
             <button className="underline" onClick={() => reload(1)}>
               {t("retry")}
             </button>
           )}
-        </div>
+        </Feedback>
       )}
-      {!data && !error && <p role="status">{t("loading")}</p>}
+      {!data && !error && <Feedback kind="loading" message={t("loading")} />}
       {data && (
         <div
           className={
@@ -360,7 +360,7 @@ function Manager({ section }: { section: Section }) {
                 </select>
               )}
               {!data.results.length && (
-                <p className="py-6 text-center">{t("empty")}</p>
+                <Feedback kind="empty" message={t("empty")} />
               )}
               <ul className="divide-y divide-slate-100">
                 {data.results.map((row) => (

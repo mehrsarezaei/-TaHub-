@@ -1,4 +1,17 @@
 {
+  "Feedback": {
+    "pageError": "This page could not load. Please try again.",
+    "retry": "Try again",
+    "home": "Back to dashboard",
+    "missing": "Page not found. Check the address.",
+    "clear": "Clear filters",
+    "accounts": "No matching accounts.",
+    "bulletins": "No announcements yet. Use the form above to create the first one.",
+    "faculty": "No matching professors.",
+    "office": "Office details have not been added yet.",
+    "offerings": "This professor has no offerings yet.",
+    "catalog": "No matching courses in the catalog."
+  },
   "Community": {
     "people": "Faculty",
     "search": "Search by professor name",

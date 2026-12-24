@@ -1,4 +1,5 @@
 "use client";
+import { Feedback } from "@/components/ui/feedback";
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Megaphone } from "lucide-react";
@@ -35,7 +36,7 @@ export function Announcements({
   const [edit, setEdit] = useState<Post>();
   const base = "offerings/" + id + "/announcements/";
   const { write, busy, error, revision, refresh } = useMutation();
-  const { data, error: loadError } = useRead<Page<Post>>(
+  const { data, error: loadError, retry } = useRead<Page<Post>>(
     pagePath(base, page),
     revision,
   );
@@ -108,10 +109,10 @@ export function Announcements({
       )}
       {error && <Notice error={error} />}
       {!data ? (
-        <Notice error={loadError} />
+        <Notice error={loadError} retry={retry} />
       ) : (
         <>
-          {!data.results.length && <p>{t("empty")}</p>}
+          {!data.results.length && <Feedback kind="empty" message={t("empty")} />}
           {data.results.map((row) => (
             <article
               key={row.id}

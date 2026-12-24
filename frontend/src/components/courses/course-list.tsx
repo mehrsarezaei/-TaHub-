@@ -1,11 +1,12 @@
 "use client";
 
+import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { rehearsal, useOfferings } from "./rehearsal";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { courseAction, CoursePanel } from "./course-ui";
-import { ArrowRight, BookOpen, Search, SearchX } from "lucide-react";
+import { ArrowRight, BookOpen, Search } from "lucide-react";
 import { demoOfferings, demoTerm } from "@/lib/mock/courses";
 
 export default function CourseList() {
@@ -32,10 +33,9 @@ export default function CourseList() {
         <p className="text-sm font-bold text-[#355A7A]" role="status">{t("resultCount", { count: offerings.length })}</p>
       </div>
       {offerings.length === 0 ? (
-        <div className="rounded-3xl border-2 border-dashed border-[#B9C9D8] bg-white p-8 text-center text-[#52677A]">
-          <SearchX aria-hidden="true" className="mx-auto mb-3 size-8 text-[#355A7A]" />
-          {t("noResults")}
-        </div>
+        <Feedback kind="empty" message={t("noResults")}>
+          {query && <button type="button" className={feedbackAction} onClick={() => setQuery("")}>{t("resetFilters")}</button>}
+        </Feedback>
       ) : (
         <div className="grid gap-5 lg:grid-cols-2">
           {offerings.map(({ id, course, professor, enrollmentOpen }) => (

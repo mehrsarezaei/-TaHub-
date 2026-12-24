@@ -1,4 +1,5 @@
 "use client";
+import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -7,8 +8,9 @@ import { csrf } from "@/lib/auth/session";
 import { courseError, courseRead, type Page } from "@/lib/api/courses";
 type ReadResult<T> = { data?: T; error?: string };
 
-export function useRead<T>(path: string, revision = 0): ReadResult<T> {
-  const key = path + "#" + revision;
+export function useRead<T>(path: string, revision = 0): ReadResult<T> & { retry: () => void } {
+  const [attempt, setAttempt] = useState(0);
+  const key = path + "#" + revision + ":" + attempt;
   const [state, setState] = useState<ReadResult<T> & { key: string }>();
   useEffect(() => {
     const controller = new AbortController();
@@ -22,29 +24,23 @@ export function useRead<T>(path: string, revision = 0): ReadResult<T> {
       });
     return () => controller.abort();
   }, [key, path]);
-  return state?.key === key ? state : {};
+  return { ...(state?.key === key ? state : {}), retry: () => setAttempt(n => n + 1) };
 }
 
-export function Notice({ error }: { error?: string }) {
+export function Notice({ error, retry }: { error?: string; retry?: () => void }) {
   const l = useTranslations("LiveCourses");
-  return error ? (
-    <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
-      {l(error)}
-      {error === "expired" && (
-        <Link href="/login" className="ms-2 underline">
-          {l("login")}
-        </Link>
-      )}
-      <button
-        type="button"
-        className="ms-3 underline"
-        onClick={() => window.location.reload()}
-      >
-        {l("retry")}
-      </button>
-    </div>
-  ) : (
-    <p role="status">{l("loading")}</p>
+  const t = useTranslations("Feedback");
+  if (!error) return <Feedback kind="loading" message={l("loading")} />;
+  return (
+    <Feedback kind="error" message={l(error)}>
+      {error === "expired" ? (
+        <Link href="/login" className={feedbackAction}>{l("login")}</Link>
+      ) : error === "missing" || error === "denied" ? (
+        <Link href="/dashboard" className={feedbackAction}>{t("home")}</Link>
+      ) : retry ? (
+        <button type="button" className={feedbackAction} onClick={retry}>{t("retry")}</button>
+      ) : null}
+    </Feedback>
   );
 }
 
@@ -58,6 +54,7 @@ export function Pager({
   setPage: (page: number) => void;
 }) {
   const l = useTranslations("LiveCourses");
+  if (!data.next && !data.previous) return null;
   return (
     <div className="flex items-center justify-between gap-3">
       <button

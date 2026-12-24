@@ -1,5 +1,6 @@
 "use client";
 
+import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -37,8 +38,9 @@ function CheckSession({ children, path }: { children: ReactNode; path: string })
   if (user === null) return <>{children}</>;
   if (!user) return (
     <main className="m-auto p-6 text-center">
-      <p role="status">{t(failed ? "unavailable" : "loading")}</p>
-      {failed && <button className="mt-4 underline" onClick={() => window.location.reload()}>{t("retry")}</button>}
+      <Feedback kind={failed ? "error" : "loading"} message={t(failed ? "unavailable" : "loading")}>
+        {failed && <button className={feedbackAction} onClick={() => window.location.reload()}>{t("retry")}</button>}
+      </Feedback>
     </main>
   );
   const denied = path === "/courses/new" && user.role === "student";
@@ -46,8 +48,9 @@ function CheckSession({ children, path }: { children: ReactNode; path: string })
     <Session.Provider value={user}>
       {denied ? (
         <main className="m-auto p-6 text-center">
-          <p>{t("denied")}</p>
-          <Link className="underline" href="/dashboard">{t("back")}</Link>
+          <Feedback kind="error" message={t("denied")}>
+            <Link className={feedbackAction} href="/dashboard">{t("back")}</Link>
+          </Feedback>
         </main>
       ) : children}
     </Session.Provider>
