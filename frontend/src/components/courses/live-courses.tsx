@@ -40,7 +40,7 @@ export function LiveCourseList({ mine = false }: { mine?: boolean }) {
   const terms = useRead<{ results: Term[] }>("terms/");
   const data = useRead<Page<Offering>>(pagePath(mine && user?.role !== "admin" ? "my/offerings/" : "offerings/", page, query, term));
   return <>
-    <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-2 rounded-2xl border border-[#CBD7E3] bg-white p-3 text-sm sm:gap-4 sm:p-5 sm:text-base">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-4 rounded-2xl border border-[#CBD7E3] bg-white p-3 text-sm sm:p-5 sm:text-base">
       <label>{t("search")}<input type="search" dir="auto" className={courseField} value={query} placeholder={t("searchPlaceholder")}
         onChange={event => { setQuery(event.target.value); setPage(1); }} /></label>
       <label>{t("term")}<select className={courseField} value={term} onChange={event => { setTerm(event.target.value); setPage(1); }}>
@@ -48,7 +48,7 @@ export function LiveCourseList({ mine = false }: { mine?: boolean }) {
         {terms.data?.results.map(row => <option value={row.id} key={row.id}>{row.code}{row.is_active ? " — " + t("currentTerm") : ""}</option>)}
       </select></label>
       {terms.error && <Notice error={terms.error} />}
-      {mine && <Link className={courseAction+" col-span-2"} href={user?.role === "professor" ? "/courses/new" : "/courses"}>{t(user?.role === "professor" ? "create" : "browse")}</Link>}
+      {mine && <Link className={courseAction+" col-span-full"} href={user?.role === "professor" ? "/courses/new" : "/courses"}>{t(user?.role === "professor" ? "create" : "browse")}</Link>}
     </div>
     {!data.data ? <Notice error={data.error} /> : <>
       <p role="status">{t("resultCount", { count: data.data.count })}</p>

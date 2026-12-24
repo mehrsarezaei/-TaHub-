@@ -333,3 +333,108 @@ html[dir="ltr"] .auth-bidi-input::placeholder {
 }
 
 html[lang="en"] { font-family: var(--font-geist-sans), Arial, sans-serif; }
+
+/* Reserve space for focus without moving the label or the next control. */
+:is(.workspace-shell, .auth-screen) label:has(> :is(input:not([type="checkbox"], [type="radio"]), select, textarea)) {
+  display: block;
+  min-inline-size: 0;
+}
+:is(.workspace-shell, .auth-screen) label > :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  margin-block-start: 0.5rem;
+}
+:is(.workspace-shell, .auth-screen) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+  border-color: #2859c5;
+  box-shadow: 0 0 0 3px rgb(40 89 197 / 15%);
+}
+:is(.workspace-shell, .auth-screen) [aria-invalid="true"]:focus {
+  border-color: #b91c1c;
+  box-shadow: 0 0 0 3px rgb(185 28 28 / 12%);
+}
+
+/* Keep native form semantics, validation, typeahead and viewport positioning. */
+:is(.workspace-shell, .auth-screen) select {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 2.75rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232859c5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-size: 1.25rem;
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+}
+:is(.workspace-shell, .auth-screen) select:dir(rtl) {
+  background-position: left 0.875rem center;
+}
+:is(.workspace-shell, .auth-screen) select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+  :is(.workspace-shell, .auth-screen) select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  :is(.workspace-shell, .auth-screen) select {
+    align-items: center;
+    background-image: none;
+    justify-content: space-between;
+    padding-inline-end: 1rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+  select::picker-icon {
+    content: "";
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border: solid #2859c5;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    margin: 0 0.25rem 0.25rem;
+    margin-inline-start: auto;
+  }
+  select:open::picker-icon {
+    rotate: 225deg;
+    margin-block: 0.25rem 0;
+  }
+  select::picker(select) {
+    margin-block: 0.5rem;
+    inline-size: anchor-size(width);
+    position-area: bottom center !important;
+    position-try-order: normal !important;
+    position-try-fallbacks: flip-block;
+    max-inline-size: calc(100vw - 1.5rem);
+    max-block-size: min(16rem, 34dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #cbd7e3;
+    border-radius: 1rem;
+    padding: 0.375rem;
+    background: white;
+    color: #24384d;
+    box-shadow: 0 12px 32px rgb(24 40 58 / 16%);
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.875rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.6875rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: #2859c5;
+  }
+  select option:hover { background: #f2f6fc; }
+  select option:checked { background: #e7efff; color: #214fae; font-weight: 700; }
+  select option:focus-visible { outline: 2px solid #2859c5; outline-offset: -2px; }
+  select option:disabled { color: #64748b; cursor: not-allowed; }
+}
