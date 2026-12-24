@@ -59,7 +59,7 @@ Smoke check: fetch majors, register or sign in, verify CSRF renewal and /auth/me
 - Login displays an integration-pending notice and does not authenticate or redirect. The mock dashboard is not protected.
 - The HTML document defaults to `lang="fa"` and `dir="rtl"`. shadcn's component generator is configured for RTL; the sidebar border uses a direction-aware logical utility.
 - Existing UI components still require a detailed Figma review and Persian visual QA.
-- `next-intl` 4.17.4 is selected. Translation dictionaries live in `messages/fa.json` and `messages/en.json`; `src/i18n/request.ts` currently selects Persian with Asia/Tehran time zone. Login, dashboard and navigation use translation keys. English messages are prepared, but runtime language switching is not implemented. Existing URLs and Cache Components settings are preserved.
+- The `next-intl` dictionaries in `messages/fa.json` and `messages/en.json` use the Asia/Tehran time zone. See [WT-S02](#wt-s02).
 - Preview mode skips network authentication and role checks. Do not treat the mock dashboard as protected.
 - Yekan Regular is configured; font redistribution permission and weight rendering remain to be verified.
 
@@ -74,13 +74,13 @@ Smoke check: fetch majors, register or sign in, verify CSRF renewal and /auth/me
 - Added staged entrance, floating-card and ambient-orb animations, with `prefers-reduced-motion` support. The original Persian tagline is emphasized with a dimensional orange extruded-text treatment. Hover and focus states remain usable without animation.
 - In static preview, the page displays an explicit integration-pending notice and never redirects to the mock dashboard.
 - Student and professor registration pages exist with preliminary local validation and shared page-entry motion. API mode posts to the agreed registration endpoints. Live verification is pending.
-- The auth layout, login and both registration pages use the `next-intl` Persian and English dictionaries. English copy is prepared, but runtime locale switching remains out of scope.
+- The auth layout, login and both registration pages use the `next-intl` Persian and English dictionaries.
 
 ## WT-005 implementation notes
 
 - `WT-005.01`: Next.js + TypeScript scaffold exists.
 - `WT-005.02`: shadcn/ui and Tailwind configuration exist.
-- `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure is implemented; post-change lint/build passed locally on d8d73fa per frontend lead; runtime language switching and visual QA remain pending.
+- `WT-005.03`: base Persian HTML/RTL and RTL generator setting prepared on `feature/WT-005-rtl-foundation`; translation infrastructure is implemented; post-change lint/build passed locally on d8d73fa per frontend lead.
 - `WT-005.04`: layout and API base URL/client prepared; lint/build passed on a821f50; mocked transport tests passed on ff7cc80; real integration pending.
 - `WT-005.05`: local lint/build passed on a821f50 (2026-12-17), including TypeScript and six static pages; final local lint/build and all eight mocked API scenarios passed on ff7cc80 (9/9 including parent test); working tree clean and .env.local ignored. WT-005 merged in fe263cc.
 
@@ -102,7 +102,7 @@ See [WT-005 in the project plan](../docs/planning/work-tasks-p0-p1.md) and the [
 - `/courses` shows sample offerings and local search. `/courses/[id]` renders only public metadata; join form is shown only when enrollment is open. Try `/courses/demo-1` (open) and `/courses/demo-2` (closed).
 - `/courses/new` selects a reference course and displays a read-only sample current term, consistent with the planned `POST /offerings/` payload.
 - In static preview, form submissions perform local checks only. They neither call APIs nor create data or validate/generate join codes. No secret codes are embedded in fixtures.
-- Both translation dictionaries are supplied; Persian remains the default. Runtime language switching remains pending.
+- Both translation dictionaries are supplied; Persian remains the default.
 - Backend integration, authorization, real data/search, and WT-011 acceptance tests remain pending. Do not mark WT-011.05 complete until the real endpoints are wired and verified. Verify lint, build, API transport tests and mobile/RTL rendering locally.
 
 ## My courses preview (WT-016.02)
@@ -169,3 +169,12 @@ Use a **fresh** mock server at `http://127.0.0.1:3000` with no existing offering
 ### Responsive and keyboard checks
 
 After `python tests/classroom_smoke.py` succeeds, keep the same mock server running and run `python tests/responsive_smoke.py`. The second test uses the offering created in the first run. It checks RTL and document width across eight routes at 320, 360, 390, 768 and 1280 CSS pixels, and verifies empty-result filter reset. The classroom test covers keyboard skip navigation, course shortcuts and invitation copy/dismiss using a test clipboard.
+
+
+## WT-S02
+
+Open Settings at `/settings`, select فارسی or English and save. Persian (RTL) is the default. English uses LTR. The app reloads the current route and reads the `tahub_locale` cookie during server rendering. Routes now render on demand and require the Next.js server. User-entered names and course content retain their original language.
+
+- In `npm run dev:mock`, the provisional CSRF-protected `PATCH /api/v1/auth/me/` updates only the current mock account. Preferences survive a new browser login until the mock process stops.
+- In Django mode the frontend makes no preference writes to the server. It reads `preferred_language` at sign-in and applies any browser override for that account. Cross-device persistence requires an agreed backend write contract for FR-26.2.
+- Run `python tests/language_smoke.py` on a fresh mock server with Playwright and Chromium. It checks language, direction, account isolation, new-session login and responsive layout. It restores the admin preference to Persian. The Node tests check dictionary keys and placeholders, invalid languages, CSRF and mismatched account IDs.
