@@ -26,7 +26,7 @@ export function Roster({ id, writable }: { id: number; writable: boolean }) {
   const [report, setReport] = useState<Report>();
   const [page, setPage] = useState(1);
   const [pendingPage, setPendingPage] = useState(1);
-  const { write, busy, error, revision, refresh } = useMutation();
+  const { ask, write, busy, error, revision, refresh } = useMutation();
   const base = "offerings/" + id + "/";
   const rows = useRead<Page<Student>>(
     pagePath(base + "members/", page),
@@ -170,8 +170,8 @@ export function Roster({ id, writable }: { id: number; writable: boolean }) {
                     <button
                       disabled={busy}
                       className={small}
-                      onClick={() => {
-                        if (window.confirm(t("confirm") + " " + row.full_name))
+                      onClick={async () => {
+                        if (await ask(t(remove ? "remove" : "restore"), row.full_name + "\n" + t("confirm")))
                           void write(
                             "memberships/" +
                               row.id +

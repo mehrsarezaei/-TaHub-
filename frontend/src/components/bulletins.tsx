@@ -23,7 +23,7 @@ export function Banner() {
 }
 function Feed() {
   const t = useTranslations("Community");
-  const m = useMutation();
+  const m = useMutation(false);
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     const update = () => setRevision((n) => n + 1);

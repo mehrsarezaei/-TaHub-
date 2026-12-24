@@ -1,4 +1,22 @@
 {
+  "Workspace": {
+    "cancel": "Cancel",
+    "accept": "Confirm",
+    "dismiss": "Dismiss message",
+    "saved": "Changes saved.",
+    "current": "Current term",
+    "none": "You have no offerings this term yet.",
+    "student": "Follow your courses and find class resources for this term.",
+    "professor": "Manage your classes and access each roster and its resources.",
+    "admin": "Manage academic records and offerings for the current term.",
+    "office": "My office details",
+    "faculty": "Faculty directory",
+    "all": "View all",
+    "managed": "No offerings have been created this term.",
+    "studying": "My courses",
+    "managing": "My classes",
+    "available": "University offerings"
+  },
   "Feedback": {
     "pageError": "This page could not load. Please try again.",
     "retry": "Try again",

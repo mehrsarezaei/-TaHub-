@@ -59,10 +59,11 @@ export function OfferingControls({
 }) {
   const t = useTranslations("Classroom");
   const c = useTranslations("Courses");
-  const { write, error, busy } = useMutation();
+  const { ask, write, error, busy } = useMutation();
   const [code, setCode] = useState(item.join_code);
   async function run(action: string) {
-    if (!window.confirm(t("confirm"))) return;
+    const label = action === "join-code" ? "close" : action === "join-code/rotate" ? "rotate" : action;
+    if (!(await ask(t(label), item.course.name + "\n" + t("confirm")))) return;
     const result = await write<{ join_code?: string }>(
       "offerings/" + item.id + "/" + action + "/",
       {},

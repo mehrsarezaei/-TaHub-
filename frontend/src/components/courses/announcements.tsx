@@ -35,7 +35,7 @@ export function Announcements({
   const [page, setPage] = useState(1);
   const [edit, setEdit] = useState<Post>();
   const base = "offerings/" + id + "/announcements/";
-  const { write, busy, error, revision, refresh } = useMutation();
+  const { ask, write, busy, error, revision, refresh } = useMutation();
   const { data, error: loadError, retry } = useRead<Page<Post>>(
     pagePath(base, page),
     revision,
@@ -141,7 +141,7 @@ export function Announcements({
                     disabled={busy}
                     onClick={async () => {
                       if (
-                        window.confirm(t("confirm") + " " + row.title) &&
+                        await ask(t("delete"), row.title + "\n" + t("confirm")) &&
                         (await write(
                           "announcements/" + row.id + "/",
                           undefined,

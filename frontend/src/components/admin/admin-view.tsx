@@ -1,4 +1,7 @@
 "use client";
+import { useSearchParams } from "next/navigation";
+import { courseField } from "@/components/courses/course-ui";
+import { useWorkspaceActions } from "@/components/ui/workspace-actions";
 import { Feedback } from "@/components/ui/feedback";
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -42,8 +45,7 @@ type Row = {
 };
 type Settings = { digits: number; min_year: number; max_year: number };
 type List = { results: Row[]; next?: string | null };
-const field =
-  "mt-2 block min-h-12 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:outline-blue-600";
+const field = courseField + " mt-2 block";
 const button =
   "min-h-11 rounded-xl px-4 py-2.5 font-medium text-blue-800 bg-blue-50 hover:bg-blue-100 disabled:opacity-50";
 const panel = "min-w-0 rounded-2xl border border-[#CBD7E3] bg-white p-4 shadow-sm sm:p-6";
@@ -59,7 +61,14 @@ function reason(error: unknown) {
 }
 export default function AdminPage() {
   const t = useTranslations("Admin");
-  const [section, select] = useState<Section>("terms");
+  const params = useSearchParams();
+  const requested = params.get("section");
+  const section = (Object.keys(sections) as Section[]).find(key =>
+    key === requested && (demoAccounts || !["accounts", "bulletins"].includes(key))
+  ) ?? "terms";
+  function select(key: Section) {
+    if (key !== section) window.history.pushState(null, "", "/admin?section=" + key);
+  }
   const user = useSessionUser();
   if (user?.role !== "admin") return <Feedback kind="error" message={t("forbidden")} />;
   return (
@@ -106,6 +115,7 @@ function CopyInvitation({code}: {code: string}) {
   </>;
 }
 function Manager({ section }: { section: Section }) {
+  const { ask, notify } = useWorkspaceActions();
   const t = useTranslations("Admin");
   const locale = useLocale();
   const terms = section === "terms",
@@ -119,7 +129,6 @@ function Manager({ section }: { section: Section }) {
   const [edit, setEdit] = useState<Row>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [issued, setIssued] = useState<Row>();
   const base = "admin/" + section + "/";
   const path =
@@ -159,7 +168,6 @@ function Manager({ section }: { section: Section }) {
     if (busy) return;
     setBusy(true);
     setError("");
-    setSaved(false);
     setIssued(undefined);
     try {
       const result = await apiRequest<Row | Settings>(base + suffix, {
@@ -174,7 +182,7 @@ function Manager({ section }: { section: Section }) {
         setIssued(result);
         setFilter("");
       }
-      setSaved(true);
+      notify(t("saved"));
       reload(patch ? page : 1);
     } catch (e) {
       setError(reason(e));
@@ -182,7 +190,7 @@ function Manager({ section }: { section: Section }) {
       setBusy(false);
     }
   }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const value = (key: string) => String(form.get(key) ?? "").trim();
@@ -191,7 +199,6 @@ function Manager({ section }: { section: Section }) {
         min_year = Number(value("min_year")),
         max_year = Number(value("max_year"));
       if (min_year > max_year) {
-        setSaved(false);
         setError("invalid");
         return;
       }
@@ -199,12 +206,11 @@ function Manager({ section }: { section: Section }) {
     }
     if (terms) {
       const start_as_current = form.has("current");
-      if (start_as_current && !window.confirm(t("confirm"))) return;
+      if (start_as_current && !(await ask(t("activate"), value("code") + "\n" + t("confirm")))) return;
       return void write("", { code: value("code"), start_as_current });
     }
     if (invite) return void write("", { for_name: value("for_name") });
     if (!value("name") || (course && !value("code"))) {
-      setSaved(false);
       setError("invalid");
       return;
     }
@@ -236,11 +242,6 @@ function Manager({ section }: { section: Section }) {
             {t("dismiss")}
           </button>
         </aside>
-      )}
-      {saved && !issued && (
-        <p role="status" className="text-emerald-800">
-          {t("saved")}
-        </p>
       )}
       {error && (
         <Feedback kind="error" message={t(error)}>
@@ -395,17 +396,16 @@ function Manager({ section }: { section: Section }) {
                         <button
                           className={button}
                           disabled={busy}
-                          onClick={() => {
+                          onClick={async () => {
                             if (!invite && !terms) {
                               setEdit(row);
-                              setSaved(false);
                               setError("");
                               document
                                 .querySelector("main form")
                                 ?.scrollIntoView({ block: "nearest" });
                               return;
                             }
-                            if (window.confirm(t(invite ? "sure" : "confirm")))
+                            if (await ask(t(invite ? "revoke" : "activate"), (row.masked_code || row.code || "") + "\n" + t(invite ? "sure" : "confirm")))
                               void write(
                                 row.id + (invite ? "/revoke/" : "/activate/"),
                                 {},

@@ -1,4 +1,5 @@
 "use client";
+import { courseField } from "@/components/courses/course-ui";
 import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -23,7 +24,7 @@ type Account = {
   pending: boolean;
 };
 type Action = "activate" | "deactivate" | "release" | "approve" | "reject";
-const field = "w-full min-w-0 rounded-xl border border-slate-300 bg-white p-3";
+const field = courseField;
 const filters = ["all", "active", "inactive", "pending", "released"] as const;
 export default function Accounts({ self }: { self: number }) {
   const f = useTranslations("Feedback");
@@ -37,8 +38,7 @@ export default function Accounts({ self }: { self: number }) {
     action: Action;
   }>();
   const [number, setNumber] = useState("");
-  const [saved, setSaved] = useState(false);
-  const { busy, revision, write, refresh, error } = useMutation();
+  const { busy, revision, write, refresh, error } = useMutation(t("saved"));
   const base = "admin/accounts/";
   const params = new URLSearchParams({
     query: normalizeDigits(query.trim()),
@@ -48,7 +48,6 @@ export default function Accounts({ self }: { self: number }) {
   const list = useRead<Page<Account>>(base + "?" + params, revision);
   function reset() {
     setPage(1);
-    setSaved(false);
     setConfirmation(undefined);
     setNumber("");
   }
@@ -63,7 +62,6 @@ export default function Accounts({ self }: { self: number }) {
     if (result) {
       setConfirmation(undefined);
       setNumber("");
-      setSaved(true);
       if (page > 1 && list.data?.results.length === 1) setPage(page - 1);
     }
   }
@@ -116,11 +114,6 @@ export default function Accounts({ self }: { self: number }) {
           </select>
         </label>
       </fieldset>
-      {saved && (
-        <p role="status" className="text-emerald-800">
-          {t("saved")}
-        </p>
-      )}
       {!list.data ? (
         <Notice error={list.error} retry={list.retry} />
       ) : (
@@ -261,7 +254,6 @@ export default function Accounts({ self }: { self: number }) {
                           }
                           disabled={busy}
                           onClick={() => {
-                            setSaved(false);
                             setNumber("");
                             setConfirmation({ row, action });
                           }}

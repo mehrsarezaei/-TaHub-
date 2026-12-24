@@ -17,7 +17,6 @@ def run(browser):
     def session(identifier=None, width=1200):
         page = browser.new_page(viewport={"width": width, "height": 840})
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.on("dialog", lambda dialog: dialog.accept())
         if identifier:
             page.goto(BASE + "/login")
             page.locator("input[name=identifier]").fill(identifier)
@@ -34,6 +33,7 @@ def run(browser):
     code_field = owner.locator("bdi.select-all")
     previous = code_field.inner_text()
     click(owner, "ساخت کد تازه")
+    owner.locator("dialog[open] [data-confirm]").click()
     expect(code_field).not_to_have_text(previous)
     code = code_field.inner_text()
 
@@ -61,11 +61,13 @@ def run(browser):
     for label in ["قبلاً عضو بود · 1", "منتظر ثبت‌نام · 1", "نامعتبر · 1"]:
         expect(owner.get_by_text(label).first).to_be_visible()
     click(owner, "حذف از کلاس")
+    owner.locator("dialog[open] [data-confirm]").click()
     expect(owner.get_by_text("حذف‌شده", exact=True)).to_be_visible()
     student.reload()
     expect(student.locator('input[maxlength="6"]')).to_be_visible()
     expect(student.locator("article")).to_have_count(0)
     click(owner, "بازگردانی")
+    owner.locator("dialog[open] [data-confirm]").click()
     expect(owner.get_by_text("فعال", exact=True)).to_be_visible()
     print("PASS guest, enrollment, roster, removal and restoration")
 
@@ -95,6 +97,7 @@ def run(browser):
     expect(student.locator("input[name=title]")).to_have_count(0)
     assert student.evaluate("document.documentElement.scrollWidth <= innerWidth")
     click(owner.locator("article").filter(has_text="جلسه جبرانی"), "حذف")
+    owner.locator("dialog[open] [data-confirm]").click()
     expect(owner.get_by_text("جلسه جبرانی")).to_have_count(0)
     print("PASS member content and mobile layout")
 
@@ -119,6 +122,7 @@ def run(browser):
     admin.locator("input[name=code]").fill("4052")
     admin.locator("input[name=current]").check()
     admin.locator("form button").first.click()
+    admin.locator("dialog[open] [data-confirm]").click()
     expect(admin.get_by_text("4052", exact=True)).to_be_visible()
     owner.goto(BASE + "/courses/new")
     owner.locator("select").nth(1).select_option(index=1)
@@ -129,8 +133,10 @@ def run(browser):
     expect(owner.locator('a[href="https://example.org/b"]')).to_have_count(0)
     expect(owner.locator('a[href="https://t.me/class"]')).to_have_count(0)
     click(owner, "لغو ارائه")
+    owner.locator("dialog[open] [data-confirm]").click()
     expect(owner.get_by_text("ارائه لغو شده است")).to_be_visible()
     click(owner, "بازگردانی")
+    owner.locator("dialog[open] [data-confirm]").click()
     expect(code_field).to_be_visible()
     click(admin, "درس‌ها")
     admin.locator("input[name=code]").fill("CS202")

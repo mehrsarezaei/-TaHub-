@@ -1,4 +1,5 @@
 "use client";
+import { useWorkspaceActions } from "@/components/ui/workspace-actions";
 import { Feedback, feedbackAction } from "@/components/ui/feedback";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -80,7 +81,8 @@ export function Pager({
 
 export const small =
   "rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-900 hover:bg-blue-100 disabled:opacity-50";
-export function useMutation() {
+export function useMutation(success: string | boolean = true) {
+  const { ask, notify } = useWorkspaceActions();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [revision, update] = useState(0);
@@ -101,6 +103,7 @@ export function useMutation() {
       });
       if (method !== "DELETE" && value === undefined) throw Error();
       update((n) => n + 1);
+      if (success) notify(typeof success === "string" ? success : undefined);
       return { value };
     } catch (e) {
       setError(courseError(e));
@@ -108,5 +111,5 @@ export function useMutation() {
       setBusy(false);
     }
   }
-  return { busy, error, revision, write, refresh: () => update((n) => n + 1) };
+  return { ask, busy, error, revision, write, refresh: () => update((n) => n + 1) };
 }

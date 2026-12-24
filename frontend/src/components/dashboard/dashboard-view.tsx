@@ -1,5 +1,6 @@
 "use client";
 
+import CurrentTerm from "./current-term";
 import { liveCourses } from "@/lib/api/courses";
 import { useTranslations } from "next-intl";
 import { useSessionUser } from "@/components/auth/session-gate";
@@ -37,7 +38,8 @@ const adminPaths = [
 export default function DashboardPage() {
   const t = useTranslations("Courses");
   const user = useSessionUser();
-  const live = useTranslations("LiveCourses");
+  const w = useTranslations("Workspace");
+  const role = useTranslations("Session");
   const visible = user?.role === "admin" ? adminPaths : paths.filter((path) =>
     !user || (user.role === "student" ? path.href === "/courses" : path.href === "/courses/new")
   );
@@ -48,17 +50,22 @@ export default function DashboardPage() {
         <div aria-hidden="true" className="auth-orb auth-orb-one -z-10" />
         <div aria-hidden="true" className="auth-orb auth-orb-two -z-10" />
         <div aria-hidden="true" className="auth-grid absolute inset-0 -z-10 opacity-60" />
-        <div className="max-w-lg">
+        <div className="min-w-0 max-w-lg wrap-anywhere">
+          {user && <p className="mb-3 flex flex-wrap items-center gap-2 text-blue-100">
+            <span className="rounded-full bg-white/10 px-3 py-1 text-sm">{role(user.role)}</span>
+            <bdi>{user.full_name}</bdi>
+          </p>}
           <h1 className="text-2xl font-bold leading-relaxed sm:text-3xl">
             {t("dashboardTitle")}
             <span className="auth-tagline-3d mt-1 block text-4xl font-black leading-snug sm:text-5xl">{t("welcomeAccent")}</span>
           </h1>
-          <p className="mt-3 leading-7 text-[#D3DDE7]">{user?.role === "admin" ? t("adminIntro") : liveCourses ? live("dashboardDescription") : t("dashboardDescription")}</p>
+          <p className="mt-3 leading-7 text-[#D3DDE7]">{user ? w(user.role) : t("dashboardDescription")}</p>
         </div>
         <ReadingIllustration />
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {liveCourses && user && <div className={user.role === "admin" ? "lg:col-span-2" : "min-w-0"}><CurrentTerm /></div>}
         {visible.map(({ href, icon: Icon, title, description, action }) => (
           <article key={href} className="auth-enter auth-delay-1 flex">
             <Link href={href} className="group relative flex w-full flex-col overflow-hidden rounded-2xl sm:rounded-[1.75rem] border border-[#CBD7E3] bg-white p-4 text-[#24384D] shadow-[0_24px_70px_-35px_rgba(36,56,77,0.35)] transition duration-300 hover:border-[#7597C2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#356AE6] motion-safe:hover:-translate-y-1 motion-reduce:transition-none sm:p-8">

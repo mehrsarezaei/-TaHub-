@@ -38,7 +38,7 @@ function valid(value: string, group = false) {
 function Telegram({ id, writable }: Props) {
   const t = useTranslations("Classroom");
   const path = "offerings/" + id + "/telegram-link/";
-  const { write, error, busy, revision } = useMutation();
+  const { ask, write, error, busy, revision } = useMutation();
   const { data, error: loadError, retry } = useRead<{ telegram_link: string | null }>(
     path,
     revision,
@@ -99,8 +99,8 @@ function Telegram({ id, writable }: Props) {
                     type="button"
                     className={small}
                     disabled={busy}
-                    onClick={() => {
-                      if (window.confirm(t("confirm"))) {
+                    onClick={async () => {
+                      if (await ask(t("delete"), url + "\n" + t("confirm"))) {
                         setBad(false);
                         void write(path, { telegram_link: null }, "PATCH");
                       }
@@ -124,7 +124,7 @@ export function Resources({ id, writable }: Props) {
   const t = useTranslations("Classroom");
   const [edit, setEdit] = useState<Resource>();
   const [bad, setBad] = useState(false);
-  const { write, busy, error, revision } = useMutation();
+  const { ask, write, busy, error, revision } = useMutation();
   const path = resourcePath(id);
   const { data, error: loadError, retry } = useRead<List<Resource>>(path, revision);
   const groups = new Map<string, Resource[]>();
@@ -262,7 +262,7 @@ export function Resources({ id, writable }: Props) {
                         disabled={busy}
                         onClick={async () => {
                           if (
-                            window.confirm(t("confirm") + " " + row.title) &&
+                            await ask(t("delete"), row.title + "\n" + t("confirm")) &&
                             (await write(
                               "resources/" + row.id + "/",
                               undefined,
