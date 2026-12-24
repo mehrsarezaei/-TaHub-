@@ -24,7 +24,7 @@ export default function Topbar() {
         </div>
         <AccountMenu />
       </div>
-      <nav className="grid grid-cols-4 gap-1 pb-2 md:hidden">
+      <nav className="grid grid-flow-col auto-cols-fr gap-1 pb-2 md:hidden">
         {navItems.map(({ title, href, icon: Icon }) => (
           <Link key={href} href={href} aria-current={current?.href === href ? "page" : undefined}
             className={`flex min-h-14 min-w-0 wrap-anywhere flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-xs sm:text-sm ${current?.href === href ? "bg-[#EAF1FF] font-bold text-[#214FAF]" : "text-slate-600"}`}>

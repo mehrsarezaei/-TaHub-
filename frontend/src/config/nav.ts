@@ -1,7 +1,7 @@
-import { Languages, Settings, BookOpen, LibraryBig, LayoutDashboard, type LucideIcon } from "lucide-react";
+import { Users, Languages, Settings, BookOpen, LibraryBig, LayoutDashboard, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
-  title: "dashboard" | "courses" | "myCourses" | "admin" | "settings";
+  title: "professors" | "dashboard" | "courses" | "myCourses" | "admin" | "settings";
   href: string;
   icon: LucideIcon;
 };
@@ -16,5 +16,8 @@ export function navigationFor(role?: string): NavItem[] {
   const items: NavItem[] = role === "admin"
     ? [...navItems.filter(item => item.href !== "/my-courses"), { title: "admin", href: "/admin", icon: Settings }]
     : navItems;
+  if (role && process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1") {
+    return [...items, { title: "professors", href: "/professors", icon: Users }, { title: "settings", href: "/settings", icon: Languages }];
+  }
   return [...items, { title: "settings", href: "/settings", icon: Languages }];
 }

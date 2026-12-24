@@ -401,5 +401,6 @@ export function createCourses({ terms, courses, settings }, users) {
     }
     return missing();
   }
-  return { handle, registered, release };
+  const taught = id => offerings.filter(o => o.professor.id === id).map(({id,course,term}) => ({id,name:course.name,term:term.code}));
+  return { handle, registered, release, taught };
 }

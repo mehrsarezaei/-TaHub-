@@ -1,3 +1,4 @@
+import { Banner } from "@/components/bulletins";
 import { getTranslations } from "next-intl/server";
 import SessionGate from "@/components/auth/session-gate";
 import Sidebar from "@/components/layout/sidebar";
@@ -12,7 +13,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
-        <main id="main-content" tabIndex={-1} className="auth-pattern flex-1 bg-[#F5F7FA] p-3 text-[#18283A] sm:p-8">{children}</main>
+        <main id="main-content" tabIndex={-1} className="auth-pattern flex-1 bg-[#F5F7FA] p-3 text-[#18283A] sm:p-8"><Banner />{children}</main>
       </div>
     </div>
     </SessionGate>

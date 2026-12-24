@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Copy,
+  Megaphone,
   Users,
   CalendarDays,
   GraduationCap,
@@ -15,10 +16,12 @@ import { apiRequest, ApiError } from "@/lib/api/client";
 import { csrf } from "@/lib/auth/session";
 
 import Accounts from "./accounts";
+import { BulletinManager } from "@/components/bulletins";
 
 const demoAccounts = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEMO_AUTH === "1";
 const sections = {
   accounts: Users,
+  bulletins: Megaphone,
   terms: CalendarDays,
   majors: GraduationCap,
   courses: BookOpen,
@@ -64,7 +67,7 @@ export default function AdminPage() {
         {t("title")}
       </h1>
       <nav aria-label={t("title")} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        {(Object.keys(sections) as Section[]).filter(key => key !== "accounts" || demoAccounts).map((key) => {
+        {(Object.keys(sections) as Section[]).filter(key => demoAccounts || !["accounts", "bulletins"].includes(key)).map((key) => {
           const Icon = sections[key];
           return (
             <button
@@ -79,7 +82,7 @@ export default function AdminPage() {
           );
         })}
       </nav>
-      {demoAccounts && section === "accounts" ? <Accounts self={user.id} /> : <Manager key={section} section={section} />}
+      {demoAccounts && section === "bulletins" ? <BulletinManager /> : demoAccounts && section === "accounts" ? <Accounts self={user.id} /> : <Manager key={section} section={section} />}
     </div>
   );
 }

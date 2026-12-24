@@ -381,3 +381,46 @@ test("account administration and membership isolation", async (t) => {
     assert(!JSON.stringify(first).includes("hash"));
   });
 });
+
+test("office ownership, term freshness and per-user bulletin dismissal", async t => {
+  const { request, csrf } = await setup(t);
+  async function login(identifier) {
+    await csrf();
+    await request("auth/login/", 200, { identifier, password: "DemoOnly123!" });
+    await csrf();
+  }
+  const office = "professors/2/", feed = "bulletins/";
+  await request("professors/", 401);
+  await request(feed, 401);
+  await login("demo.prof");
+  assert.equal((await request("professors/?query=missing", 200)).count, 0);
+  for (const body of [{phone:"abc"}, {telegram:"test"}, {email:"@"}, {website:"http://example.org"}, {hours:"a".repeat(301)}])
+    await request(office, 400, body, "PATCH");
+  await request(office, 200, {room:"42"}, "PATCH");
+  assert.equal((await request(office, 200)).stale, false);
+  await login("demo.admin");
+  await request("admin/terms/", 201, {code:"4052", start_as_current:true});
+  assert.equal((await request(office, 200)).stale, true);
+  await request(office, 200, {room:"43"}, "PATCH");
+  const body = {active:true,title:"Test",text:"News"};
+  await request(feed, 400, {...body,text:"a".repeat(2001)});
+  await request(feed, 400, {...body,title:"a".repeat(101)});
+  const {version} = await request(feed, 201, body);
+  await login("40312345678");
+  await request(office, 403, {room:"44"}, "PATCH");
+  assert.equal((await request(office, 200)).office.room, "43");
+  await request(feed, 403, body);
+  await request(feed+"?manage=1", 403);
+  await request(feed+"1/dismiss/", 200, {version});
+  assert.deepEqual(await request(feed, 200), []);
+  await login("demo.admin");
+  assert.equal((await request(feed, 200)).length, 1);
+  await request(feed+"1/", 200, {title:"Edited"}, "PATCH");
+  await login("40312345678");
+  assert.deepEqual(await request(feed, 200), []);
+  await login("demo.admin");
+  await request(feed+"1/", 200, {redisplay:true}, "PATCH");
+  await login("40312345678");
+  await request(feed+"1/dismiss/", 409, {version});
+  assert.equal((await request(feed, 200))[0].title, "Edited");
+});

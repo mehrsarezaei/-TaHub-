@@ -1,4 +1,32 @@
 {
+  "Community": {
+    "people": "Faculty",
+    "search": "Search by professor name",
+    "empty": "Nothing to display.",
+    "building": "Building",
+    "room": "Room",
+    "hours": "Office hours",
+    "email": "Email",
+    "phone": "Phone",
+    "telegram": "Telegram",
+    "website": "Website (https://)",
+    "note": "Note",
+    "guide": "For guidance only. Hours may change.",
+    "stale": "May be outdated",
+    "courses": "Offerings",
+    "edit": "Edit office details",
+    "save": "Save",
+    "cancel": "Cancel",
+    "news": "Global announcements",
+    "title": "Title",
+    "text": "Announcement text",
+    "active": "Active",
+    "inactive": "Inactive",
+    "again": "Show again to everyone",
+    "dismiss": "Dismiss announcement",
+    "create": "Create announcement",
+    "change": "Edit announcement"
+  },
   "Login": {
     "title": "Welcome back",
     "eyebrow": "SIGN IN TO YOUR ACCOUNT",
@@ -99,6 +127,7 @@
     "sent": "Request pending admin review. The account remains inactive until approved."
   },
   "Admin": {
+    "bulletins": "Global announcements",
     "accounts": "Accounts",
     "copy": "Copy code",
     "copied": "Code copied.",
@@ -161,6 +190,7 @@
     "en": "English"
   },
   "Navigation": {
+    "professors": "Faculty",
     "settings": "Settings",
     "skip": "Skip to main content",
     "admin": "Academic administration",

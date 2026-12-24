@@ -1,3 +1,4 @@
+import { createCommunity } from "./community-mock.mjs";
 import { createAccounts } from "./accounts-mock.mjs";
 import { createCourses } from "./course-mock.mjs";
 // Local rehearsal only. No database or production credentials.
@@ -20,6 +21,7 @@ export function createMockApi() {
   const catalog = createCatalog(majors);
 
   const classroom = createCourses(catalog, users);
+  const community = createCommunity(users, catalog, classroom);
   const accounts = createAccounts(users, sessions, classroom);
   function addUser(full_name, identifier, password, major) {
     const id = accounts.size() + 1;
@@ -69,6 +71,8 @@ export function createMockApi() {
           next: page * 20 < found.length ? link(page + 1) : null, previous: page > 1 ? link(page - 1) : null });
       }
       const account = sessions.get(sid);
+      const shared = /^[/]api[/]v1[/](professors|bulletins)([/]|$)/.test(url.pathname);
+      if (shared && req.method === "GET") return community(req.method,url,account,null,send,fail);
       const accountRoute = /^[/]api[/]v1[/]admin[/]accounts(?:[/]|$)/.test(url.pathname);
       if (accountRoute && req.method === "GET") return accounts.handle("GET", url, account, null, send, fail);
       const admin = url.pathname.startsWith("/api/v1/admin/");
@@ -77,7 +81,7 @@ export function createMockApi() {
       }
       const courseRoute = /^[/]api[/]v1[/](my[/]offerings|offerings|memberships|resources|announcements)([/]|$)/.test(url.pathname);
       if (courseRoute && req.method === "GET") return classroom.handle(req.method,url,account,null,send,fail);
-      if (req.method !== "POST" && route !== "PATCH /api/v1/auth/me" && !(admin && req.method === "PATCH") &&
+      if (!(shared && req.method === "PATCH") && req.method !== "POST" && route !== "PATCH /api/v1/auth/me" && !(admin && req.method === "PATCH") &&
           !(courseRoute && ["DELETE","PATCH"].includes(req.method))) return fail(404, "NOT_FOUND");
       const token = cookies.get("tahub_demo_csrf");
       if (!token || req.headers["x-csrftoken"] !== token) return fail(403, "CSRF_FAILED");
@@ -94,6 +98,7 @@ export function createMockApi() {
       }
       const body = JSON.parse(raw || "{}");
       if (account && sessions.get(sid) !== account) return fail(401, "NOT_AUTHENTICATED");
+      if (shared) return community(req.method,url,account,body,send,fail);
       if (accountRoute) return accounts.handle(req.method, url, account, body, send, fail);
       if (route === "PATCH /api/v1/auth/me") {
         if (!account) return fail(401, "NOT_AUTHENTICATED");
