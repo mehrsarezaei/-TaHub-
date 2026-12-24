@@ -189,3 +189,14 @@ Use a fresh `npm run dev:mock` instance and fictional data. In the admin panel, 
 - Run `python tests/accounts_smoke.py` with Chromium and Playwright. This changes the seeded student. Restart the mock before other browser checks. Run `npm run test:mock` for isolation, permissions, CSRF, pagination and rejection cases.
 
 Provisional mock routes under `/api/v1/` are `GET admin/accounts/` (query, status, page), `POST admin/accounts/{id}/{action}/` (activate, deactivate, approve, reject or release with student_number), and `POST auth/reactivation-requests/` (identifier and password, checked again without creating a session). No Django calls are enabled for these actions. Agree the real API, transactional release, TA cleanup, old account reassignment procedure and concurrent session checks before production use.
+
+
+### Faculty and global announcements (WT-S03 / WT-S04)
+
+Use `npm run dev:mock`. Sign in and open /professors. Search by name, select a professor and view offerings. The owner or an admin can update the optional office fields. A change of active term flags earlier entries as potentially outdated.
+
+In /admin, choose Global announcements to create or edit a message. Clear Active to hide it. Editing preserves individual dismissals unless Show again to everyone is selected. Other sessions refresh on navigation, window focus or reload. Restarting the mock clears all changes.
+
+Temporary paths relative to /api/v1/ are GET professors/?query=&page=1, GET/PATCH professors/{id}/, GET/POST bulletins/, GET bulletins/?manage=1, PATCH bulletins/{id}/ and POST bulletins/{id}/dismiss/ with the displayed version. These development features await backend contracts.
+
+Run `python tests/community_smoke.py` against a fresh mock with Playwright and Chromium installed. Run `node --test tests/*.mjs` for validation, authorization, stale office details and dismissal isolation.
