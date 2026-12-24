@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { restoreLanguage } from "@/i18n/preference";
+import { courseId } from "./validation";
 import { authenticate, authMessage, type AuthInput } from "./session";
 
 export function useAuthSubmit() {
@@ -23,8 +24,8 @@ export function useAuthSubmit() {
     try {
       const account = await authenticate(input);
       restoreLanguage(account);
-      const course = new URLSearchParams(window.location.search).get("course");
-      window.location.replace(account.role === "student" && course && /^[1-9]\d*$/.test(course) && Number.isSafeInteger(Number(course)) ? "/courses/" + course : "/dashboard");
+      const course = courseId(new URLSearchParams(window.location.search).get("course"));
+      window.location.replace(account.role === "student" && course ? "/courses/" + course : "/dashboard");
     } catch (error) {
       const reason = authMessage(error);
       setNotice(t(reason));

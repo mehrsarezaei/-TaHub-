@@ -8,6 +8,7 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { normalizeDigits } from "@/lib/auth/validation";
 import Link from "next/link";
+import StudentAuthLink from "@/components/auth/student-auth-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -161,7 +162,7 @@ export default function LoginPage() {
       <div className="mt-7 space-y-3 border-t border-[#E8EDF2] pt-6 text-center">
         <p className="text-sm text-[#596B7D]">{t("noAccount")}</p>
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-bold text-[#356AE6]">
-          <Link href="/register/student" className="transition hover:text-[#24384D] hover:underline underline-offset-4">{t("studentRegister")}</Link>
+          <StudentAuthLink href="/register/student" className="transition hover:text-[#24384D] hover:underline underline-offset-4">{t("studentRegister")}</StudentAuthLink>
           <span className="text-[#CBD5DF]" aria-hidden="true">|</span>
           <Link href="/register/professor" className="transition hover:text-[#24384D] hover:underline underline-offset-4">{t("professorRegister")}</Link>
         </div>

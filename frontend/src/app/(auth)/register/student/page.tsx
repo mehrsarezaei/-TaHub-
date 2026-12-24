@@ -4,7 +4,7 @@ import { liveAuth } from "@/lib/auth/session";
 import { useAuthSubmit } from "@/lib/auth/use-auth-submit";
 import { useState, type FormEvent } from "react";
 import MajorPicker from "@/components/auth/major-picker";
-import Link from "next/link";
+import StudentAuthLink from "@/components/auth/student-auth-link";
 import { normalizeDigits } from "@/lib/auth/validation";
 import { useTranslations } from "next-intl";
 import {
@@ -248,12 +248,12 @@ export default function StudentRegisterPage() {
         <p className="text-sm text-[#596B7D]">
           {shared("hasAccount")}
         </p>
-        <Link
+        <StudentAuthLink
           href="/login"
           className="mt-3 inline-block text-sm font-bold text-[#356AE6] hover:underline"
         >
           {shared("back")}
-        </Link>
+        </StudentAuthLink>
       </div>
     </div>
   );
