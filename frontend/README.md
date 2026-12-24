@@ -178,3 +178,14 @@ Open Settings at `/settings`, select فارسی or English and save. Persian (RT
 - In `npm run dev:mock`, the provisional CSRF-protected `PATCH /api/v1/auth/me/` updates only the current mock account. Preferences survive a new browser login until the mock process stops.
 - In Django mode the frontend makes no preference writes to the server. It reads `preferred_language` at sign-in and applies any browser override for that account. Cross-device persistence requires an agreed backend write contract for FR-26.2.
 - Run `python tests/language_smoke.py` on a fresh mock server with Playwright and Chromium. It checks language, direction, account isolation, new-session login and responsive layout. It restores the admin preference to Persian. The Node tests check dictionary keys and placeholders, invalid languages, CSRF and mismatched account IDs.
+
+
+## WT-S01
+
+Use a fresh `npm run dev:mock` instance and fictional data. In the admin panel, open Accounts. Search matches names, student numbers (including released ones) and usernames before pagination. Each page shows up to 20 results. Filter by status to review pending requests.
+
+- Deactivation ends existing sessions and preserves membership states. An inactive user who supplies valid credentials on the login screen can request review. An approval reactivates the account. A rejection leaves it inactive. The admin cannot deactivate their own account.
+- Releasing a student number requires an inactive student and exact typed confirmation. The mock keeps the archived identity separate, removes active memberships, clears pending class entries for the number and prevents restoration of the released account. A new registration receives a distinct ID.
+- Run `python tests/accounts_smoke.py` with Chromium and Playwright. This changes the seeded student. Restart the mock before other browser checks. Run `npm run test:mock` for isolation, permissions, CSRF, pagination and rejection cases.
+
+Provisional mock routes under `/api/v1/` are `GET admin/accounts/` (query, status, page), `POST admin/accounts/{id}/{action}/` (activate, deactivate, approve, reject or release with student_number), and `POST auth/reactivation-requests/` (identifier and password, checked again without creating a session). No Django calls are enabled for these actions. Agree the real API, transactional release, TA cleanup, old account reassignment procedure and concurrent session checks before production use.
